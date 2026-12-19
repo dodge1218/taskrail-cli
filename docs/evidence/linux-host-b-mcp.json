@@ -1,0 +1,87 @@
+{
+ "results": [
+  {
+   "check": "initialize returns serverInfo, capabilities.tools, protocolVersion",
+   "ok": true,
+   "evidence": "2025-06-18"
+  },
+  {
+   "check": "tools/list: every tool has name, description and an object inputSchema",
+   "ok": true,
+   "evidence": "['taskrail_context', 'taskrail_gate', 'taskrail_init', 'taskrail_new', 'taskrail_proof', 'taskrail_review', 'taskrail_run', 'taskrail_status', 'taskrail_tasks', 'taskrail_use']"
+  },
+  {
+   "check": "approval tools are NOT exposed (an agent cannot approve its own work)",
+   "ok": true,
+   "evidence": ""
+  },
+  {
+   "check": "tools/call taskrail_init bootstraps a fresh project (MCP-only clients need no terminal)",
+   "ok": true,
+   "evidence": "stdout:\nInitialized TaskRail state at /tmp/tmp6ucbvfmv/.taskrail"
+  },
+  {
+   "check": "tools/call taskrail_new succeeds in an empty directory",
+   "ok": true,
+   "evidence": "stdout:\nWrote /tmp/tmp6ucbvfmv/.taskrail/tasks/task-1797706939822073035.json\nActive task: task-17977"
+  },
+  {
+   "check": "tools/call taskrail_status reflects the task just created",
+   "ok": true,
+   "evidence": "stdout:\nproject: tmp6ucbvfmv\ntask: task-1797706939822073035\nstate: draft\napproval: pending\ncontext f"
+  },
+  {
+   "check": "terminal `taskrail status` output is contained verbatim in the MCP result",
+   "ok": true,
+   "evidence": "project: tmp6ucbvfmv\ntask: task-1797706939822073035\nstate: draft\napproval: pendi"
+  },
+  {
+   "check": "unknown tool yields a JSON-RPC error, not a crash",
+   "ok": true,
+   "evidence": "{'code': -32602, 'message': 'unknown tool: no_such_tool'}"
+  },
+  {
+   "check": "invalid arguments yield a JSON-RPC error",
+   "ok": true,
+   "evidence": "{'code': -32602, 'message': 'goal must be a non-empty string'}"
+  },
+  {
+   "check": "unknown method yields -32601",
+   "ok": true,
+   "evidence": "{'code': -32601, 'message': 'Method not found: no/such/method'}"
+  },
+  {
+   "check": "server survives malformed input and still answers ping",
+   "ok": true,
+   "evidence": ""
+  },
+  {
+   "check": "negotiation: a client asking for 2024-11-05 is answered with 2024-11-05",
+   "ok": true,
+   "evidence": "2024-11-05"
+  },
+  {
+   "check": "negotiation: a client asking for 2025-03-26 is answered with 2025-03-26",
+   "ok": true,
+   "evidence": "2025-03-26"
+  },
+  {
+   "check": "negotiation: a client asking for 2025-06-18 is answered with 2025-06-18",
+   "ok": true,
+   "evidence": "2025-06-18"
+  },
+  {
+   "check": "negotiation: an unknown version is answered with a version the server supports",
+   "ok": true,
+   "evidence": "2025-06-18"
+  },
+  {
+   "check": "initialize without protocolVersion (out of spec) still answers with a supported version",
+   "ok": true,
+   "evidence": "2025-06-18"
+  }
+ ],
+ "notes": [
+  "tool invocation only: no resources, prompts, sampling or notifications are offered; the server cannot observe or steer the calling agent"
+ ]
+}

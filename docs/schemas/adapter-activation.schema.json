@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail Adapter Activation Receipt",
+  "type": "object",
+  "required": [
+    "created_at",
+    "adapter",
+    "command",
+    "policy",
+    "bundle_manifest_path",
+    "bundle_manifest_sha256",
+    "credentials_reminder"
+  ],
+  "properties": {
+    "created_at": {"type": "string"},
+    "adapter": {"enum": ["codex", "gemini", "local-agent"]},
+    "command": {"type": "string"},
+    "policy": {"type": "object"},
+    "bundle_manifest_path": {"type": "string"},
+    "bundle_manifest_sha256": {"type": "string"},
+    "credentials_reminder": {"type": "string"}
+  }
+}

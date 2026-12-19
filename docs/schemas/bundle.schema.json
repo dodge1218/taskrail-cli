@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail Adapter Input Bundle",
+  "type": "object",
+  "required": ["task_id", "goal", "worker_role", "dependencies", "task_path", "context_manifest_path", "prompt_path", "budget", "proof_requirements"],
+  "properties": {
+    "created_at": {"type": "string"},
+    "task_id": {"type": "string"},
+    "goal": {"type": "string"},
+    "worker_role": {"enum": ["builder", "verifier", "reviewer", "checkpointer"]},
+    "dependencies": {"type": "array", "items": {"type": "string"}},
+    "task_path": {"type": "string"},
+    "context_manifest_path": {"type": "string"},
+    "prompt_path": {"type": "string"},
+    "budget": {
+      "type": "object",
+      "properties": {
+        "max_tokens": {"type": "integer"},
+        "max_minutes": {"type": "number"},
+        "max_no_progress_checkpoints": {"type": "integer"}
+      }
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "repo": {"type": "string"},
+        "included_count": {"type": "integer"},
+        "included_bytes": {"type": "integer"}
+      }
+    },
+    "proof_requirements": {
+      "type": "object",
+      "required": ["required_artifact", "approval_required_before_shared_state", "acceptance_checks", "stop_conditions"],
+      "properties": {
+        "required_artifact": {"type": "string"},
+        "approval_required_before_shared_state": {"type": "boolean"},
+        "acceptance_checks": {"type": "array"},
+        "stop_conditions": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "adapter_contract": {
+      "type": "object",
+      "properties": {
+        "write_progress_to_stdout_or_stderr": {"type": "boolean"},
+        "do_not_merge_publish_or_submit": {"type": "boolean"},
+        "stop_when_blocked_or_budget_exhausted": {"type": "boolean"}
+      }
+    }
+  }
+}

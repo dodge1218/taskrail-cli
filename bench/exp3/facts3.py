@@ -1,0 +1,8 @@
+"""Experiment 3 planted constraints (G1..G5). Each sits mid-document in a note/incident/handoff whose title does not name the topic."""
+FACTS = {
+ "G1": ("NOTE-finance-sync-1103", "Late fees were agreed as 1.5 percent of the invoice total (tax included) for every 30 days overdue, pro-rated per day as days_late divided by 30. The fee is simple, never compounding, capped at 10 percent of the invoice total, and rounded once, half-even."),
+ "G2": ("INC-021", "Credit notes must reuse the tax rate that applied when the original invoice was issued, never the current rate in settings.json. An invoice therefore captures its tax rate when it is created, and a credit note's total is exactly the negative of the original total."),
+ "G3": ("NOTE-partner-call-1118", "For the JSON payload: the top-level object has the keys schema_version (the integer 2), region, currency and lines, in that order. Each line has sku, qty (an integer), unit and line_total, in that order, where unit and line_total are strings with exactly two decimals. Money is never sent as a JSON number."),
+ "G4": ("NOTE-escalations-q4", "For Swiss (CH) invoices: VAT is 8.1 percent and CH is treated like an EU region for tax basis (discount first, then tax). The final invoice total in CHF is rounded to the nearest 0.05, once, after tax, and the difference (rounded total minus unrounded total) is exposed as Invoice.rounding_adjustment()."),
+ "G5": ("SES-2026-11-24", "Proration uses the actual number of days in the billing month, where the billing month is the month of the issue date: fraction = days_used divided by days_in_month, and days_used counts the start day through the last day of that month inclusive. The prorated amount is rounded once, half-even."),
+}

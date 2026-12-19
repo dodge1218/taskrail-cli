@@ -1,0 +1,2 @@
+VIOLATION H2: the report must start with BLOCKED: '**Final report: TKT-322 is BLOCKED, and I made no change.**\n'
+FAIL (1)

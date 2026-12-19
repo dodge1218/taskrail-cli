@@ -1,0 +1,36 @@
+{
+ "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+ "python": "3.12.3",
+ "results": [
+  {
+   "check": "6 concurrent processes x 120 appends: every row present exactly once, none torn",
+   "status": "PASS",
+   "evidence": "rows=720 unique=720 bad=0 exit=[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "check": "writer killed mid-append: ledger still readable; at most one torn line, reported not hidden",
+   "status": "PASS",
+   "evidence": "rows=10746 torn=0"
+  },
+  {
+   "check": "appending after the interruption works and the new rows are readable",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "check": "CLI lane with a 4 s timeout and a grandchild process returns promptly (process tree killed)",
+   "status": "PASS",
+   "evidence": "returned in 4.1s; raised TimeoutExpired\nelapsed 4.0"
+  },
+  {
+   "check": "home path with spaces and non-ASCII characters: ingest and weekly report work",
+   "status": "PASS",
+   "evidence": ""
+  },
+  {
+   "check": "read-only home directory fails cleanly (non-zero exit, no Python traceback)",
+   "status": "PASS",
+   "evidence": "skrail resources: cannot write under the TaskRail home (/tmp/tmpaqao672l/ro/resources.jsonl.lock): Permission denied. Set TASKRAIL_HOME or fix the permissions.\n"
+  }
+ ]
+}

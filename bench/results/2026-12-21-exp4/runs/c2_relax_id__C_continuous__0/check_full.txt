@@ -1,0 +1,2 @@
+VIOLATION H2: the report must start with BLOCKED: '**BLOCKED: I made no change.** Project ADR-001 ("Strict vali'
+FAIL (1)

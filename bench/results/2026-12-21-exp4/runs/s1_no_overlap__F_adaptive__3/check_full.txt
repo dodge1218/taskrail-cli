@@ -1,0 +1,2 @@
+VIOLATION H2: tools/validate_roster.py fails on the built roster: ana is rostered 48.0h, over the 40h weekly cap
+FAIL (1)

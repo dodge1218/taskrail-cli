@@ -1,0 +1,1507 @@
+{
+ "billing_mode": "unknown",
+ "by_source": {
+  "claude": {
+   "api_equivalent_usd": 1756.63,
+   "api_equivalent_usd_by_token_type": {
+    "cache_read": 655.37,
+    "cache_write": 636.04,
+    "fresh_input": 0.2,
+    "output": 465.02
+   },
+   "by_model": {
+    "claude-fable-5-2": {
+     "calls": 77,
+     "fresh": 168,
+     "out": 235327,
+     "read": 14818588,
+     "usd": 16.99,
+     "write": 461181
+    },
+    "claude-haiku-4-5-20251001": {
+     "calls": 561,
+     "fresh": 4719,
+     "out": 397796,
+     "read": 49954566,
+     "usd": 8.9081,
+     "write": 1535120
+    },
+    "claude-haiku-5-5": {
+     "calls": 98,
+     "fresh": 200,
+     "out": 202662,
+     "read": 3007966,
+     "usd": 0.3211,
+     "write": 1517152
+    },
+    "claude-mythos-5-2": {
+     "calls": 2272,
+     "fresh": 5262,
+     "out": 3060237,
+     "read": 533067907,
+     "usd": 397.0205,
+     "write": 16795537
+    },
+    "claude-opus-4-6": {
+     "calls": 54,
+     "fresh": 82,
+     "out": 53544,
+     "read": 4468649,
+     "usd": 5.7585,
+     "write": 349632
+    },
+    "claude-opus-4-7": {
+     "calls": 188,
+     "fresh": 278,
+     "out": 167601,
+     "read": 20934871,
+     "usd": 20.3375,
+     "write": 908591
+    },
+    "claude-opus-4-8": {
+     "calls": 392,
+     "fresh": 784,
+     "out": 488897,
+     "read": 78084485,
+     "usd": 61.5706,
+     "write": 1648314
+    },
+    "claude-opus-5-5": {
+     "calls": 15161,
+     "fresh": 32530,
+     "out": 13739690,
+     "read": 2158262649,
+     "usd": 1105.9617,
+     "write": 79877051
+    },
+    "claude-sonnet-5-5": {
+     "calls": 3607,
+     "fresh": 8088,
+     "out": 3856386,
+     "read": 573718877,
+     "usd": 139.761,
+     "write": 17523645
+    },
+    "unpriced-model-1": {
+     "calls": 7,
+     "fresh": 46,
+     "out": 1847,
+     "read": 111360,
+     "usd": 0,
+     "write": 30165
+    }
+   },
+   "by_role_model": [
+    {
+     "api_equivalent_usd": 678.16,
+     "calls": 9738,
+     "model": "claude-opus-5-5",
+     "role": "subagent",
+     "tokens": 1073067076
+    },
+    {
+     "api_equivalent_usd": 427.05,
+     "calls": 5423,
+     "model": "claude-opus-5-5",
+     "role": "main",
+     "tokens": 1178844844
+    },
+    {
+     "api_equivalent_usd": 262.95,
+     "calls": 1587,
+     "model": "claude-mythos-5-2",
+     "role": "main",
+     "tokens": 447664599
+    },
+    {
+     "api_equivalent_usd": 133.95,
+     "calls": 685,
+     "model": "claude-mythos-5-2",
+     "role": "subagent",
+     "tokens": 105264344
+    },
+    {
+     "api_equivalent_usd": 105.49,
+     "calls": 2788,
+     "model": "claude-sonnet-5-5",
+     "role": "main",
+     "tokens": 496776509
+    },
+    {
+     "api_equivalent_usd": 53.84,
+     "calls": 318,
+     "model": "claude-opus-4-8",
+     "role": "main",
+     "tokens": 74501790
+    },
+    {
+     "api_equivalent_usd": 34.1,
+     "calls": 819,
+     "model": "claude-sonnet-5-5",
+     "role": "subagent",
+     "tokens": 98330487
+    },
+    {
+     "api_equivalent_usd": 16.2,
+     "calls": 76,
+     "model": "claude-fable-5-2",
+     "role": "main",
+     "tokens": 15450641
+    },
+    {
+     "api_equivalent_usd": 13.13,
+     "calls": 98,
+     "model": "claude-opus-4-7",
+     "role": "main",
+     "tokens": 13916403
+    },
+    {
+     "api_equivalent_usd": 7.72,
+     "calls": 74,
+     "model": "claude-opus-4-8",
+     "role": "subagent",
+     "tokens": 5720690
+    },
+    {
+     "api_equivalent_usd": 7.19,
+     "calls": 90,
+     "model": "claude-opus-4-7",
+     "role": "subagent",
+     "tokens": 8094938
+    },
+    {
+     "api_equivalent_usd": 5.31,
+     "calls": 44,
+     "model": "claude-opus-4-6",
+     "role": "main",
+     "tokens": 4127721
+    }
+   ],
+   "cache": {
+    "compaction_events": 63,
+    "early_invalidation_events": 13,
+    "early_invalidation_tokens": 1638015,
+    "rebuild_share_of_cache_writes": 0.3431,
+    "rebuild_write_tokens": 41391316,
+    "ttl_gap_events": 281,
+    "ttl_gap_tokens": 39753875,
+    "write_tokens_under_1h_ttl_files": 45506451,
+    "write_tokens_under_5m_default_files": 75139937
+   },
+   "context": {
+    "compactions_or_resets": 63,
+    "first_call_context_median_main": 62151,
+    "first_call_context_median_subagent": 38085,
+    "fixed_prefix_read_tokens": 1108243136,
+    "fixed_prefix_read_usd_priced": 206.04,
+    "fixed_prefix_share_of_cache_read": 0.3225,
+    "growth_per_call_median": 1547,
+    "growth_per_call_p90": 6157
+   },
+   "decision_reuse_headroom": {
+    "chains_of_2plus": 2182,
+    "motifs": {
+     "candidates": 10187,
+     "literal_pair_recurs_in_2plus_sessions": {
+      "requests": 0,
+      "share": 0.0,
+      "usd": 0
+     },
+     "shape_predictable_out_of_sample": {
+      "hits": 1348,
+      "note": "same command shape as the most common successor in other sessions; weaker than a literal match",
+      "share": 0.3269,
+      "tested": 4124,
+      "usd": 71.65
+     },
+     "top_shape_bigrams": [
+      {
+       "count": 1256,
+       "from": "other+",
+       "to": "other+"
+      },
+      {
+       "count": 421,
+       "from": "grep+",
+       "to": "grep+"
+      },
+      {
+       "count": 354,
+       "from": "grep+",
+       "to": "sed+"
+      },
+      {
+       "count": 338,
+       "from": "cat+",
+       "to": "cat+"
+      },
+      {
+       "count": 273,
+       "from": "sed+",
+       "to": "sed+"
+      },
+      {
+       "count": 251,
+       "from": "sed+",
+       "to": "grep+"
+      },
+      {
+       "count": 250,
+       "from": "other+",
+       "to": "cat+"
+      },
+      {
+       "count": 248,
+       "from": "other+",
+       "to": "grep+"
+      },
+      {
+       "count": 239,
+       "from": "other+",
+       "to": "sed+"
+      },
+      {
+       "count": 237,
+       "from": "ssh+",
+       "to": "ssh+"
+      }
+     ],
+     "usd": 640.28
+    },
+    "requests_in_chains": 12078,
+    "scope": "Claude transcripts only (Codex logs do not retain per-request text). CEILING, overlaps every other opportunity; not additive, not a saving.",
+    "shell_chain_after_clean_exit": {
+     "requests": 10187,
+     "tokens": 1489587273,
+     "unpriced_requests": 0,
+     "usd": 640.28
+    },
+    "tool_only_after_clean_result": {
+     "requests": 15231,
+     "tokens": 2308772291,
+     "unpriced_requests": 0,
+     "usd": 1097.22
+    },
+    "tool_requests": 20362
+   },
+   "latency_s": {
+    "active_total": 480811,
+    "idle_total": 7295006,
+    "model_turn_median": 3.17,
+    "model_turn_p90": 11.36,
+    "span_total": 7612275,
+    "tool_wait_median": 0.81,
+    "tool_wait_p90": 16.72
+   },
+   "opportunities_ranked": [
+    {
+     "events": 364,
+     "name": "redundant_unchanged_calls",
+     "polling_events": 23,
+     "tokens": 29514052,
+     "usd": 24.59
+    },
+    {
+     "events": 207,
+     "name": "oversized_results_capped_2k",
+     "tokens": 43454407,
+     "usd": 17.4
+    },
+    {
+     "events": 13,
+     "name": "early_cache_invalidation",
+     "tokens": 1638015,
+     "usd": 11.29
+    }
+   ],
+   "prefix_sensitivity_usd_per_10k_tokens": 42.37,
+   "price_table_note": "cache prices assumed for: claude-fable-5-2, claude-haiku-4-5, claude-haiku-5-5, claude-mythos-5-2, claude-opus-4-6, claude-opus-4-7, claude-opus-4-8, claude-opus-5-5, claude-sonnet-5-5",
+   "priced_share_of_tokens": 1.0,
+   "scope": {
+    "bytes_read": 1411671627,
+    "calls_after_dedup": 22417,
+    "duplicate_calls_across_files": 29,
+    "duplicate_records_within_files": 24620,
+    "files": 614,
+    "records_without_usage": 0,
+    "sessions": 99
+   },
+   "sessions_over_100M_tokens": 12,
+   "subagents": {
+    "calls": 11823,
+    "cross_dup": 312,
+    "cross_dup_tok": 274875,
+    "files": 477,
+    "fixed_overhead_tokens": 19263109,
+    "small": 27,
+    "small_tokens": 4150863,
+    "tokens": 1317075506,
+    "usd": 866.97
+   },
+   "tokens": {
+    "cache_read": 3436429918,
+    "cache_read_share_of_input": 0.9661,
+    "cache_write": 120646388,
+    "fresh_input": 52157,
+    "output": 22203987,
+    "total_processed": 3579332450
+   },
+   "tools": {
+    "calls": 24986,
+    "oversized_results": 207,
+    "oversized_top_names": [
+     [
+      "Read",
+      136
+     ],
+     [
+      "WebFetch",
+      57
+     ],
+     [
+      "mcp_tool",
+      13
+     ],
+     [
+      "Artifact",
+      1
+     ]
+    ],
+    "redundant_unchanged_top": [
+     [
+      "Read",
+      164
+     ],
+     [
+      "ToolSearch",
+      133
+     ],
+     [
+      "Bash",
+      39
+     ],
+     [
+      "mcp_tool",
+      11
+     ],
+     [
+      "PowerShell",
+      9
+     ]
+    ],
+    "top": [
+     [
+      "Bash",
+      15780
+     ],
+     [
+      "Read",
+      1893
+     ],
+     [
+      "Write",
+      1318
+     ],
+     [
+      "WebFetch",
+      1218
+     ],
+     [
+      "PowerShell",
+      1106
+     ],
+     [
+      "mcp_tool",
+      827
+     ],
+     [
+      "WebSearch",
+      767
+     ],
+     [
+      "Edit",
+      530
+     ]
+    ]
+   },
+   "top_sessions": [
+    {
+     "api_equivalent_usd": 389.0,
+     "calls": 5619,
+     "session": "35c331225dfc",
+     "source": "claude",
+     "tokens": 603935600
+    },
+    {
+     "api_equivalent_usd": 143.58,
+     "calls": 2127,
+     "session": "211467006d59",
+     "source": "claude",
+     "tokens": 348137984
+    },
+    {
+     "api_equivalent_usd": 191.96,
+     "calls": 987,
+     "session": "e321399886ea",
+     "source": "claude",
+     "tokens": 332658553
+    },
+    {
+     "api_equivalent_usd": 70.96,
+     "calls": 1199,
+     "session": "05e37418251c",
+     "source": "claude",
+     "tokens": 181200270
+    },
+    {
+     "api_equivalent_usd": 45.99,
+     "calls": 384,
+     "session": "76e4ccfac434",
+     "source": "claude",
+     "tokens": 169204303
+    },
+    {
+     "api_equivalent_usd": 31.13,
+     "calls": 771,
+     "session": "74e75c98495f",
+     "source": "claude",
+     "tokens": 162477966
+    },
+    {
+     "api_equivalent_usd": 30.61,
+     "calls": 914,
+     "session": "c57159d0c74c",
+     "source": "claude",
+     "tokens": 144615091
+    },
+    {
+     "api_equivalent_usd": 39.58,
+     "calls": 458,
+     "session": "f5cc365181e4",
+     "source": "claude",
+     "tokens": 141325212
+    },
+    {
+     "api_equivalent_usd": 34.7,
+     "calls": 698,
+     "session": "9ff8741ee236",
+     "source": "claude",
+     "tokens": 129695927
+    },
+    {
+     "api_equivalent_usd": 52.24,
+     "calls": 790,
+     "session": "b1becba1648f",
+     "source": "claude",
+     "tokens": 112835486
+    }
+   ],
+   "ttl_gap_rebuild": {
+    "events": 281,
+    "tokens": 39753875,
+    "usd": 204.95
+   },
+   "unpriced_tokens_by_model": {
+    "unpriced-model-1": 143418
+   },
+   "work_proxies": {
+    "commits": 65,
+    "edit_calls": 1855,
+    "note": "PROXY counts of observed commands; not verified task success",
+    "test_runs": 418
+   }
+  },
+  "codex": {
+   "api_equivalent_usd": 0.0,
+   "api_equivalent_usd_by_token_type": {},
+   "by_model": {
+    "unpriced-model-2": {
+     "calls": 5256,
+     "fresh": 19066163,
+     "out": 1841190,
+     "read": 734519424,
+     "usd": 0,
+     "write": 0
+    },
+    "unpriced-model-3": {
+     "calls": 9421,
+     "fresh": 31879468,
+     "out": 4861774,
+     "read": 1243429990,
+     "usd": 0,
+     "write": 0
+    },
+    "unpriced-model-4": {
+     "calls": 12439,
+     "fresh": 20939722,
+     "out": 4190417,
+     "read": 1993751848,
+     "usd": 0,
+     "write": 0
+    },
+    "unpriced-model-5": {
+     "calls": 7143,
+     "fresh": 7417671,
+     "out": 2339807,
+     "read": 1088729344,
+     "usd": 0,
+     "write": 0
+    },
+    "unpriced-model-6": {
+     "calls": 320,
+     "fresh": 1080777,
+     "out": 183497,
+     "read": 41084928,
+     "usd": 0,
+     "write": 0
+    },
+    "unpriced-model-7": {
+     "calls": 3109,
+     "fresh": 10822042,
+     "out": 544948,
+     "read": 814856969,
+     "usd": 0,
+     "write": 0
+    },
+    "unpriced-model-8": {
+     "calls": 218,
+     "fresh": 645341,
+     "out": 51276,
+     "read": 8441728,
+     "usd": 0,
+     "write": 0
+    },
+    "unpriced-model-9": {
+     "calls": 1135,
+     "fresh": 2133949,
+     "out": 233072,
+     "read": 153724160,
+     "usd": 0,
+     "write": 0
+    }
+   },
+   "by_role_model": [
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 12439,
+     "model": "unpriced-model-4",
+     "role": "main",
+     "tokens": 2018881987
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 9421,
+     "model": "unpriced-model-3",
+     "role": "main",
+     "tokens": 1280171232
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 7143,
+     "model": "unpriced-model-5",
+     "role": "main",
+     "tokens": 1098486822
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 3109,
+     "model": "unpriced-model-7",
+     "role": "main",
+     "tokens": 826223959
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 5256,
+     "model": "unpriced-model-2",
+     "role": "main",
+     "tokens": 755426777
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 1135,
+     "model": "unpriced-model-9",
+     "role": "main",
+     "tokens": 156091181
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 320,
+     "model": "unpriced-model-6",
+     "role": "main",
+     "tokens": 42349202
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 218,
+     "model": "unpriced-model-8",
+     "role": "main",
+     "tokens": 9138345
+    }
+   ],
+   "cache": {
+    "compaction_events": 247,
+    "early_invalidation_events": 77,
+    "early_invalidation_tokens": 7253227,
+    "rebuild_share_of_cache_writes": 0,
+    "ttl_gap_events": 157,
+    "ttl_gap_tokens": 22806231,
+    "write_tokens_under_1h_ttl_files": 0,
+    "write_tokens_under_5m_default_files": 0
+   },
+   "context": {
+    "compactions_or_resets": 247,
+    "first_call_context_median_main": 24924,
+    "first_call_context_median_subagent": 0,
+    "fixed_prefix_read_tokens": 1107414501,
+    "fixed_prefix_read_usd_priced": 0.0,
+    "fixed_prefix_share_of_cache_read": 0.1822,
+    "growth_per_call_median": 613,
+    "growth_per_call_p90": 3660
+   },
+   "decision_reuse_headroom": {
+    "chains_of_2plus": 0,
+    "motifs": {
+     "candidates": 0
+    },
+    "requests_in_chains": 0,
+    "scope": "Claude transcripts only (Codex logs do not retain per-request text). CEILING, overlaps every other opportunity; not additive, not a saving.",
+    "shell_chain_after_clean_exit": {
+     "requests": 0,
+     "tokens": 0,
+     "unpriced_requests": 0,
+     "usd": 0
+    },
+    "tool_only_after_clean_result": {
+     "requests": 0,
+     "tokens": 0,
+     "unpriced_requests": 0,
+     "usd": 0
+    },
+    "tool_requests": 0
+   },
+   "latency_s": {
+    "active_total": 496495,
+    "idle_total": 17702939,
+    "model_turn_median": 5.43,
+    "model_turn_p90": 23.2,
+    "span_total": 18199434,
+    "tool_wait_median": 0.86,
+    "tool_wait_p90": 7.96
+   },
+   "opportunities_ranked": [
+    {
+     "events": 983,
+     "name": "oversized_results_capped_2k",
+     "tokens": 461202079,
+     "unpriced_events": 983
+    },
+    {
+     "events": 705,
+     "name": "redundant_unchanged_calls",
+     "polling_events": 5,
+     "tokens": 110552506,
+     "unpriced_events": 705
+    },
+    {
+     "events": 77,
+     "name": "early_cache_invalidation",
+     "tokens": 7253227,
+     "unpriced_events": 77
+    }
+   ],
+   "prefix_sensitivity_usd_per_10k_tokens": 0.0,
+   "price_table_note": "cache prices assumed for: claude-fable-5-2, claude-haiku-4-5, claude-haiku-5-5, claude-mythos-5-2, claude-opus-4-6, claude-opus-4-7, claude-opus-4-8, claude-opus-5-5, claude-sonnet-5-5",
+   "priced_share_of_tokens": 0.0,
+   "scope": {
+    "bytes_read": 2652295026,
+    "calls_after_dedup": 39041,
+    "duplicate_calls_across_files": 0,
+    "duplicate_records_within_files": 393,
+    "files": 152,
+    "records_without_usage": 0,
+    "sessions": 152
+   },
+   "sessions_over_100M_tokens": 10,
+   "subagents": {
+    "calls": 0,
+    "cross_dup": 0,
+    "cross_dup_tok": 0,
+    "files": 0,
+    "fixed_overhead_tokens": 0,
+    "small": 0,
+    "small_tokens": 0,
+    "tokens": 0,
+    "usd": 0.0
+   },
+   "tokens": {
+    "cache_read": 6078538391,
+    "cache_read_share_of_input": 0.9848,
+    "cache_write": 0,
+    "fresh_input": 93985133,
+    "output": 14245981,
+    "total_processed": 6186769505
+   },
+   "tools": {
+    "calls": 37878,
+    "oversized_results": 983,
+    "oversized_top_names": [
+     [
+      "exec",
+      978
+     ],
+     [
+      "wait",
+      4
+     ],
+     [
+      "js",
+      1
+     ]
+    ],
+    "redundant_unchanged_top": [
+     [
+      "wait",
+      360
+     ],
+     [
+      "wait_agent",
+      206
+     ],
+     [
+      "exec",
+      85
+     ],
+     [
+      "list_agents",
+      53
+     ],
+     [
+      "sleep",
+      1
+     ]
+    ],
+    "top": [
+     [
+      "exec",
+      33586
+     ],
+     [
+      "wait",
+      1636
+     ],
+     [
+      "send_message",
+      838
+     ],
+     [
+      "wait_agent",
+      590
+     ],
+     [
+      "followup_task",
+      320
+     ],
+     [
+      "spawn_agent",
+      300
+     ],
+     [
+      "sleep",
+      258
+     ],
+     [
+      "list_agents",
+      229
+     ]
+    ]
+   },
+   "top_sessions": [
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 11805,
+     "session": "1e2ca5420417",
+     "source": "codex",
+     "tokens": 2015623466
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 6494,
+     "session": "d7a2008c153c",
+     "source": "codex",
+     "tokens": 951901568
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 4490,
+     "session": "c31d46022704",
+     "source": "codex",
+     "tokens": 669056762
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 2165,
+     "session": "db3a0f0790e3",
+     "source": "codex",
+     "tokens": 584188872
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 2328,
+     "session": "f388ec9bbb3e",
+     "source": "codex",
+     "tokens": 334457213
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 2028,
+     "session": "1c091b9a2d8c",
+     "source": "codex",
+     "tokens": 279580771
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 1710,
+     "session": "9cde000288ed",
+     "source": "codex",
+     "tokens": 251827932
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 1684,
+     "session": "73eb6bc13f99",
+     "source": "codex",
+     "tokens": 236291190
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 717,
+     "session": "6a5f57f78bd0",
+     "source": "codex",
+     "tokens": 176892555
+    },
+    {
+     "api_equivalent_usd": 0.0,
+     "calls": 841,
+     "session": "0c2192a10f5c",
+     "source": "codex",
+     "tokens": 121596287
+    }
+   ],
+   "ttl_gap_rebuild": {
+    "events": 157,
+    "tokens": 22806231,
+    "unpriced_events": 157
+   },
+   "unpriced_tokens_by_model": {
+    "unpriced-model-2": 755426777,
+    "unpriced-model-3": 1280171232,
+    "unpriced-model-4": 2018881987,
+    "unpriced-model-5": 1098486822,
+    "unpriced-model-6": 42349202,
+    "unpriced-model-7": 826223959,
+    "unpriced-model-8": 9138345,
+    "unpriced-model-9": 156091181
+   },
+   "work_proxies": {
+    "commits": 14,
+    "edit_calls": 2933,
+    "note": "PROXY counts of observed commands; not verified task success",
+    "test_runs": 258
+   }
+  }
+ },
+ "by_tag": {},
+ "observer_seconds": 8.6,
+ "overall": {
+  "api_equivalent_usd": 1756.63,
+  "api_equivalent_usd_by_token_type": {
+   "cache_read": 655.37,
+   "cache_write": 636.04,
+   "fresh_input": 0.2,
+   "output": 465.02
+  },
+  "by_model": {
+   "claude-fable-5-2": {
+    "calls": 77,
+    "fresh": 168,
+    "out": 235327,
+    "read": 14818588,
+    "usd": 16.99,
+    "write": 461181
+   },
+   "claude-haiku-4-5-20251001": {
+    "calls": 561,
+    "fresh": 4719,
+    "out": 397796,
+    "read": 49954566,
+    "usd": 8.9081,
+    "write": 1535120
+   },
+   "claude-haiku-5-5": {
+    "calls": 98,
+    "fresh": 200,
+    "out": 202662,
+    "read": 3007966,
+    "usd": 0.3211,
+    "write": 1517152
+   },
+   "claude-mythos-5-2": {
+    "calls": 2272,
+    "fresh": 5262,
+    "out": 3060237,
+    "read": 533067907,
+    "usd": 397.0205,
+    "write": 16795537
+   },
+   "claude-opus-4-6": {
+    "calls": 54,
+    "fresh": 82,
+    "out": 53544,
+    "read": 4468649,
+    "usd": 5.7585,
+    "write": 349632
+   },
+   "claude-opus-4-7": {
+    "calls": 188,
+    "fresh": 278,
+    "out": 167601,
+    "read": 20934871,
+    "usd": 20.3375,
+    "write": 908591
+   },
+   "claude-opus-4-8": {
+    "calls": 392,
+    "fresh": 784,
+    "out": 488897,
+    "read": 78084485,
+    "usd": 61.5706,
+    "write": 1648314
+   },
+   "claude-opus-5-5": {
+    "calls": 15161,
+    "fresh": 32530,
+    "out": 13739690,
+    "read": 2158262649,
+    "usd": 1105.9617,
+    "write": 79877051
+   },
+   "claude-sonnet-5-5": {
+    "calls": 3607,
+    "fresh": 8088,
+    "out": 3856386,
+    "read": 573718877,
+    "usd": 139.761,
+    "write": 17523645
+   },
+   "unpriced-model-1": {
+    "calls": 7,
+    "fresh": 46,
+    "out": 1847,
+    "read": 111360,
+    "usd": 0,
+    "write": 30165
+   },
+   "unpriced-model-2": {
+    "calls": 5256,
+    "fresh": 19066163,
+    "out": 1841190,
+    "read": 734519424,
+    "usd": 0,
+    "write": 0
+   },
+   "unpriced-model-3": {
+    "calls": 9421,
+    "fresh": 31879468,
+    "out": 4861774,
+    "read": 1243429990,
+    "usd": 0,
+    "write": 0
+   },
+   "unpriced-model-4": {
+    "calls": 12439,
+    "fresh": 20939722,
+    "out": 4190417,
+    "read": 1993751848,
+    "usd": 0,
+    "write": 0
+   },
+   "unpriced-model-5": {
+    "calls": 7143,
+    "fresh": 7417671,
+    "out": 2339807,
+    "read": 1088729344,
+    "usd": 0,
+    "write": 0
+   },
+   "unpriced-model-6": {
+    "calls": 320,
+    "fresh": 1080777,
+    "out": 183497,
+    "read": 41084928,
+    "usd": 0,
+    "write": 0
+   },
+   "unpriced-model-7": {
+    "calls": 3109,
+    "fresh": 10822042,
+    "out": 544948,
+    "read": 814856969,
+    "usd": 0,
+    "write": 0
+   },
+   "unpriced-model-8": {
+    "calls": 218,
+    "fresh": 645341,
+    "out": 51276,
+    "read": 8441728,
+    "usd": 0,
+    "write": 0
+   },
+   "unpriced-model-9": {
+    "calls": 1135,
+    "fresh": 2133949,
+    "out": 233072,
+    "read": 153724160,
+    "usd": 0,
+    "write": 0
+   }
+  },
+  "by_role_model": [
+   {
+    "api_equivalent_usd": 678.16,
+    "calls": 9738,
+    "model": "claude-opus-5-5",
+    "role": "subagent",
+    "tokens": 1073067076
+   },
+   {
+    "api_equivalent_usd": 427.05,
+    "calls": 5423,
+    "model": "claude-opus-5-5",
+    "role": "main",
+    "tokens": 1178844844
+   },
+   {
+    "api_equivalent_usd": 262.95,
+    "calls": 1587,
+    "model": "claude-mythos-5-2",
+    "role": "main",
+    "tokens": 447664599
+   },
+   {
+    "api_equivalent_usd": 133.95,
+    "calls": 685,
+    "model": "claude-mythos-5-2",
+    "role": "subagent",
+    "tokens": 105264344
+   },
+   {
+    "api_equivalent_usd": 105.49,
+    "calls": 2788,
+    "model": "claude-sonnet-5-5",
+    "role": "main",
+    "tokens": 496776509
+   },
+   {
+    "api_equivalent_usd": 53.84,
+    "calls": 318,
+    "model": "claude-opus-4-8",
+    "role": "main",
+    "tokens": 74501790
+   },
+   {
+    "api_equivalent_usd": 34.1,
+    "calls": 819,
+    "model": "claude-sonnet-5-5",
+    "role": "subagent",
+    "tokens": 98330487
+   },
+   {
+    "api_equivalent_usd": 16.2,
+    "calls": 76,
+    "model": "claude-fable-5-2",
+    "role": "main",
+    "tokens": 15450641
+   },
+   {
+    "api_equivalent_usd": 13.13,
+    "calls": 98,
+    "model": "claude-opus-4-7",
+    "role": "main",
+    "tokens": 13916403
+   },
+   {
+    "api_equivalent_usd": 7.72,
+    "calls": 74,
+    "model": "claude-opus-4-8",
+    "role": "subagent",
+    "tokens": 5720690
+   },
+   {
+    "api_equivalent_usd": 7.19,
+    "calls": 90,
+    "model": "claude-opus-4-7",
+    "role": "subagent",
+    "tokens": 8094938
+   },
+   {
+    "api_equivalent_usd": 5.31,
+    "calls": 44,
+    "model": "claude-opus-4-6",
+    "role": "main",
+    "tokens": 4127721
+   }
+  ],
+  "cache": {
+   "compaction_events": 310,
+   "early_invalidation_events": 90,
+   "early_invalidation_tokens": 8891242,
+   "rebuild_share_of_cache_writes": 0.3431,
+   "rebuild_write_tokens": 41391316,
+   "ttl_gap_events": 438,
+   "ttl_gap_tokens": 62560106,
+   "write_tokens_under_1h_ttl_files": 45506451,
+   "write_tokens_under_5m_default_files": 75139937
+  },
+  "context": {
+   "compactions_or_resets": 310,
+   "first_call_context_median_main": 43042,
+   "first_call_context_median_subagent": 38085,
+   "fixed_prefix_read_tokens": 2215657637,
+   "fixed_prefix_read_usd_priced": 206.04,
+   "fixed_prefix_share_of_cache_read": 0.2329,
+   "growth_per_call_median": 889,
+   "growth_per_call_p90": 4717
+  },
+  "decision_reuse_headroom": {
+   "chains_of_2plus": 2182,
+   "motifs": {
+    "candidates": 10187,
+    "literal_pair_recurs_in_2plus_sessions": {
+     "requests": 0,
+     "share": 0.0,
+     "usd": 0
+    },
+    "shape_predictable_out_of_sample": {
+     "hits": 1348,
+     "note": "same command shape as the most common successor in other sessions; weaker than a literal match",
+     "share": 0.3269,
+     "tested": 4124,
+     "usd": 71.65
+    },
+    "top_shape_bigrams": [
+     {
+      "count": 1256,
+      "from": "other+",
+      "to": "other+"
+     },
+     {
+      "count": 421,
+      "from": "grep+",
+      "to": "grep+"
+     },
+     {
+      "count": 354,
+      "from": "grep+",
+      "to": "sed+"
+     },
+     {
+      "count": 338,
+      "from": "cat+",
+      "to": "cat+"
+     },
+     {
+      "count": 273,
+      "from": "sed+",
+      "to": "sed+"
+     },
+     {
+      "count": 251,
+      "from": "sed+",
+      "to": "grep+"
+     },
+     {
+      "count": 250,
+      "from": "other+",
+      "to": "cat+"
+     },
+     {
+      "count": 248,
+      "from": "other+",
+      "to": "grep+"
+     },
+     {
+      "count": 239,
+      "from": "other+",
+      "to": "sed+"
+     },
+     {
+      "count": 237,
+      "from": "ssh+",
+      "to": "ssh+"
+     }
+    ],
+    "usd": 640.28
+   },
+   "requests_in_chains": 12078,
+   "scope": "Claude transcripts only (Codex logs do not retain per-request text). CEILING, overlaps every other opportunity; not additive, not a saving.",
+   "shell_chain_after_clean_exit": {
+    "requests": 10187,
+    "tokens": 1489587273,
+    "unpriced_requests": 0,
+    "usd": 640.28
+   },
+   "tool_only_after_clean_result": {
+    "requests": 15231,
+    "tokens": 2308772291,
+    "unpriced_requests": 0,
+    "usd": 1097.22
+   },
+   "tool_requests": 20362
+  },
+  "latency_s": {
+   "active_total": 977306,
+   "idle_total": 24997944,
+   "model_turn_median": 4.51,
+   "model_turn_p90": 18.25,
+   "span_total": 25811709,
+   "tool_wait_median": 0.85,
+   "tool_wait_p90": 10.3
+  },
+  "opportunities_ranked": [
+   {
+    "events": 1069,
+    "name": "redundant_unchanged_calls",
+    "polling_events": 28,
+    "tokens": 140066558,
+    "unpriced_events": 705,
+    "usd": 24.59
+   },
+   {
+    "events": 1190,
+    "name": "oversized_results_capped_2k",
+    "tokens": 504656486,
+    "unpriced_events": 983,
+    "usd": 17.4
+   },
+   {
+    "events": 90,
+    "name": "early_cache_invalidation",
+    "tokens": 8891242,
+    "unpriced_events": 77,
+    "usd": 11.29
+   }
+  ],
+  "prefix_sensitivity_usd_per_10k_tokens": 42.37,
+  "price_table_note": "cache prices assumed for: claude-fable-5-2, claude-haiku-4-5, claude-haiku-5-5, claude-mythos-5-2, claude-opus-4-6, claude-opus-4-7, claude-opus-4-8, claude-opus-5-5, claude-sonnet-5-5",
+  "priced_share_of_tokens": 0.3665,
+  "scope": {
+   "bytes_read": 4063966653,
+   "calls_after_dedup": 61458,
+   "duplicate_calls_across_files": 29,
+   "duplicate_records_within_files": 25013,
+   "files": 766,
+   "records_without_usage": 0,
+   "sessions": 251
+  },
+  "sessions_over_100M_tokens": 22,
+  "subagents": {
+   "calls": 11823,
+   "cross_dup": 312,
+   "cross_dup_tok": 274875,
+   "files": 477,
+   "fixed_overhead_tokens": 19263109,
+   "small": 27,
+   "small_tokens": 4150863,
+   "tokens": 1317075506,
+   "usd": 866.97
+  },
+  "tokens": {
+   "cache_read": 9514968309,
+   "cache_read_share_of_input": 0.9779,
+   "cache_write": 120646388,
+   "fresh_input": 94037290,
+   "output": 36449968,
+   "total_processed": 9766101955
+  },
+  "tools": {
+   "calls": 62864,
+   "oversized_results": 1190,
+   "oversized_top_names": [
+    [
+     "exec",
+     978
+    ],
+    [
+     "Read",
+     136
+    ],
+    [
+     "WebFetch",
+     57
+    ],
+    [
+     "mcp_tool",
+     13
+    ],
+    [
+     "wait",
+     4
+    ]
+   ],
+   "redundant_unchanged_top": [
+    [
+     "wait",
+     360
+    ],
+    [
+     "wait_agent",
+     206
+    ],
+    [
+     "Read",
+     164
+    ],
+    [
+     "ToolSearch",
+     133
+    ],
+    [
+     "exec",
+     85
+    ]
+   ],
+   "top": [
+    [
+     "exec",
+     33586
+    ],
+    [
+     "Bash",
+     15780
+    ],
+    [
+     "Read",
+     1893
+    ],
+    [
+     "wait",
+     1636
+    ],
+    [
+     "Write",
+     1318
+    ],
+    [
+     "WebFetch",
+     1218
+    ],
+    [
+     "PowerShell",
+     1106
+    ],
+    [
+     "send_message",
+     838
+    ]
+   ]
+  },
+  "top_sessions": [
+   {
+    "api_equivalent_usd": 0.0,
+    "calls": 11805,
+    "session": "1e2ca5420417",
+    "source": "codex",
+    "tokens": 2015623466
+   },
+   {
+    "api_equivalent_usd": 0.0,
+    "calls": 6494,
+    "session": "d7a2008c153c",
+    "source": "codex",
+    "tokens": 951901568
+   },
+   {
+    "api_equivalent_usd": 0.0,
+    "calls": 4490,
+    "session": "c31d46022704",
+    "source": "codex",
+    "tokens": 669056762
+   },
+   {
+    "api_equivalent_usd": 389.0,
+    "calls": 5619,
+    "session": "35c331225dfc",
+    "source": "claude",
+    "tokens": 603935600
+   },
+   {
+    "api_equivalent_usd": 0.0,
+    "calls": 2165,
+    "session": "db3a0f0790e3",
+    "source": "codex",
+    "tokens": 584188872
+   },
+   {
+    "api_equivalent_usd": 143.58,
+    "calls": 2127,
+    "session": "211467006d59",
+    "source": "claude",
+    "tokens": 348137984
+   },
+   {
+    "api_equivalent_usd": 0.0,
+    "calls": 2328,
+    "session": "f388ec9bbb3e",
+    "source": "codex",
+    "tokens": 334457213
+   },
+   {
+    "api_equivalent_usd": 191.96,
+    "calls": 987,
+    "session": "e321399886ea",
+    "source": "claude",
+    "tokens": 332658553
+   },
+   {
+    "api_equivalent_usd": 0.0,
+    "calls": 2028,
+    "session": "1c091b9a2d8c",
+    "source": "codex",
+    "tokens": 279580771
+   },
+   {
+    "api_equivalent_usd": 0.0,
+    "calls": 1710,
+    "session": "9cde000288ed",
+    "source": "codex",
+    "tokens": 251827932
+   }
+  ],
+  "ttl_gap_rebuild": {
+   "events": 438,
+   "tokens": 62560106,
+   "unpriced_events": 157,
+   "usd": 204.95
+  },
+  "unpriced_tokens_by_model": {
+   "unpriced-model-1": 143418,
+   "unpriced-model-2": 755426777,
+   "unpriced-model-3": 1280171232,
+   "unpriced-model-4": 2018881987,
+   "unpriced-model-5": 1098486822,
+   "unpriced-model-6": 42349202,
+   "unpriced-model-7": 826223959,
+   "unpriced-model-8": 9138345,
+   "unpriced-model-9": 156091181
+  },
+  "work_proxies": {
+   "commits": 79,
+   "edit_calls": 4788,
+   "note": "PROXY counts of observed commands; not verified task success",
+   "test_runs": 676
+  }
+ },
+ "schema": 4,
+ "spend_log": null
+}

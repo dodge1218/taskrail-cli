@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail Task Index",
+  "type": "object",
+  "required": ["active_task_id", "tasks"],
+  "properties": {
+    "active_task_id": {"type": ["string", "null"]},
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "goal", "state", "active"],
+        "properties": {
+          "id": {"type": "string"},
+          "goal": {"type": "string"},
+          "state": {"type": "string"},
+          "active": {"type": "boolean"},
+          "updated_at": {"type": "string"}
+        }
+      }
+    }
+  }
+}

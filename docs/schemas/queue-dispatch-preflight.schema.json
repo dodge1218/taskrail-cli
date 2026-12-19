@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail Queue Dispatch Preflight",
+  "type": "object",
+  "required": [
+    "created_at",
+    "plan_path",
+    "source_queue_path",
+    "ready",
+    "would_dispatch",
+    "selected_task_id",
+    "goal",
+    "worker_role",
+    "expected_adapter",
+    "adapter_readiness",
+    "context",
+    "proof_requirement",
+    "blocking_reasons"
+  ],
+  "properties": {
+    "created_at": {"type": "string"},
+    "plan_path": {"type": "string"},
+    "source_queue_path": {"type": "string"},
+    "ready": {"type": "boolean"},
+    "would_dispatch": {"type": "boolean"},
+    "selected_task_id": {"type": ["string", "null"]},
+    "goal": {"type": ["string", "null"]},
+    "worker_role": {"type": ["string", "null"]},
+    "expected_adapter": {
+      "type": ["object", "null"],
+      "required": ["name", "configured", "command"],
+      "properties": {
+        "name": {"type": "string"},
+        "configured": {"type": "boolean"},
+        "command": {"type": ["string", "null"]}
+      }
+    },
+    "adapter_readiness": {
+      "type": ["object", "null"],
+      "required": ["adapter", "configured", "ready", "command_source", "policy", "bundle", "blocking_reasons"],
+      "properties": {
+        "adapter": {"type": "string"},
+        "configured": {"type": "boolean"},
+        "ready": {"type": "boolean"},
+        "command_source": {"type": ["string", "null"]},
+        "policy": {
+          "type": "object",
+          "required": ["allow_queue_dispatch"],
+          "properties": {
+            "allow_queue_dispatch": {"type": "boolean"}
+          }
+        },
+        "bundle": {
+          "type": "object",
+          "required": ["required", "files", "missing", "ready"],
+          "properties": {
+            "required": {"type": "boolean"},
+            "files": {"type": "array", "items": {"type": "string"}},
+            "missing": {"type": "array", "items": {"type": "string"}},
+            "ready": {"type": "boolean"}
+          }
+        },
+        "blocking_reasons": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "context": {
+      "type": ["object", "null"],
+      "required": ["available", "path"],
+      "properties": {
+        "available": {"type": "boolean"},
+        "path": {"type": "string"}
+      }
+    },
+    "proof_requirement": {"type": ["string", "null"]},
+    "blocking_reasons": {"type": "array", "items": {"type": "string"}}
+  }
+}

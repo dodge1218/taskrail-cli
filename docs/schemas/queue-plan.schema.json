@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail Dry Queue Plan",
+  "type": "object",
+  "required": ["created_at", "dry", "will_execute", "source_queue_path", "items", "excluded_counts"],
+  "properties": {
+    "created_at": {"type": "string"},
+    "dry": {"const": true},
+    "will_execute": {"const": false},
+    "source_queue_path": {"type": "string"},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "position",
+          "task_id",
+          "goal",
+          "worker_role",
+          "queue_state",
+          "dependencies",
+          "dependency_status",
+          "expected_adapter",
+          "adapter_readiness",
+          "context",
+          "proof_requirement",
+          "will_execute"
+        ],
+        "properties": {
+          "position": {"type": "integer"},
+          "task_id": {"type": "string"},
+          "goal": {"type": "string"},
+          "worker_role": {"type": ["string", "null"]},
+          "queue_state": {"const": "runnable"},
+          "dependencies": {"type": "array", "items": {"type": "string"}},
+          "dependency_status": {
+            "type": "object",
+            "required": ["blocked", "blocked_by"],
+            "properties": {
+              "blocked": {"type": "boolean"},
+              "blocked_by": {"type": "array"}
+            }
+          },
+          "expected_adapter": {
+            "type": "object",
+            "required": ["name", "configured", "command"],
+            "properties": {
+              "name": {"type": "string"},
+              "configured": {"type": "boolean"},
+              "command": {"type": ["string", "null"]}
+            }
+          },
+          "adapter_readiness": {
+            "type": "object",
+            "required": ["adapter", "configured", "ready", "command_source", "policy", "bundle", "blocking_reasons"],
+            "properties": {
+              "adapter": {"type": "string"},
+              "configured": {"type": "boolean"},
+              "ready": {"type": "boolean"},
+              "command_source": {"type": ["string", "null"]},
+              "policy": {
+                "type": "object",
+                "required": ["allow_queue_dispatch"],
+                "properties": {
+                  "allow_queue_dispatch": {"type": "boolean"}
+                }
+              },
+              "bundle": {
+                "type": "object",
+                "required": ["required", "files", "missing", "ready"],
+                "properties": {
+                  "required": {"type": "boolean"},
+                  "files": {"type": "array", "items": {"type": "string"}},
+                  "missing": {"type": "array", "items": {"type": "string"}},
+                  "ready": {"type": "boolean"}
+                }
+              },
+              "blocking_reasons": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "context": {
+            "type": "object",
+            "required": ["available", "path"],
+            "properties": {
+              "available": {"type": "boolean"},
+              "path": {"type": "string"}
+            }
+          },
+          "proof_requirement": {"type": "string"},
+          "will_execute": {"const": false}
+        }
+      }
+    },
+    "excluded_counts": {
+      "type": "object",
+      "required": ["blocked", "approval_waiting", "completed"],
+      "properties": {
+        "blocked": {"type": "integer"},
+        "approval_waiting": {"type": "integer"},
+        "completed": {"type": "integer"}
+      }
+    }
+  }
+}

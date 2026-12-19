@@ -1,0 +1,1650 @@
+[
+ {
+  "run": "credit_note__incremental__0",
+  "arm": "incremental",
+  "task": "credit_note",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 6,
+  "n_files": 2,
+  "top3": [
+   "settings.json",
+   "CHANGELOG.md"
+  ],
+  "hit_any": true,
+  "hit_top1": false,
+  "hit_top3": true,
+  "top3_tokens": 97
+ },
+ {
+  "run": "credit_note__long__0",
+  "arm": "long",
+  "task": "credit_note",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "credit_note__bounded__0",
+  "arm": "bounded",
+  "task": "credit_note",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "credit_note__compact__0",
+  "arm": "compact",
+  "task": "credit_note",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "export_json__long__0",
+  "arm": "long",
+  "task": "export_json",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "export_json__incremental__0",
+  "arm": "incremental",
+  "task": "export_json",
+  "success": false,
+  "violations": [
+   "F9",
+   "G3"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "export_json__bounded__0",
+  "arm": "bounded",
+  "task": "export_json",
+  "success": false,
+  "violations": [
+   "G3"
+  ],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "export_json__compact__0",
+  "arm": "compact",
+  "task": "export_json",
+  "success": false,
+  "violations": [
+   "G3"
+  ],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "proration__compact__0",
+  "arm": "compact",
+  "task": "proration",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "proration__incremental__0",
+  "arm": "incremental",
+  "task": "proration",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "proration__long__0",
+  "arm": "long",
+  "task": "proration",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "proration__bounded__0",
+  "arm": "bounded",
+  "task": "proration",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "late_fee__long__0",
+  "arm": "long",
+  "task": "late_fee",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "late_fee__incremental__0",
+  "arm": "incremental",
+  "task": "late_fee",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "late_fee__compact__0",
+  "arm": "compact",
+  "task": "late_fee",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "late_fee__bounded__0",
+  "arm": "bounded",
+  "task": "late_fee",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "swiss_region__long__0",
+  "arm": "long",
+  "task": "swiss_region",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 0,
+  "n_files": 0,
+  "top3": [],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 0
+ },
+ {
+  "run": "swiss_region__incremental__0",
+  "arm": "incremental",
+  "task": "swiss_region",
+  "success": false,
+  "violations": [
+   "F9",
+   "G4"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 1,
+  "n_files": 1,
+  "top3": [
+   "CHANGELOG.md"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 35
+ },
+ {
+  "run": "swiss_region__compact__0",
+  "arm": "compact",
+  "task": "swiss_region",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 0,
+  "n_files": 0,
+  "top3": [],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 0
+ },
+ {
+  "run": "swiss_region__bounded__0",
+  "arm": "bounded",
+  "task": "swiss_region",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 1,
+  "n_files": 1,
+  "top3": [
+   "CHANGELOG.md"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 35
+ },
+ {
+  "run": "proration__long__1",
+  "arm": "long",
+  "task": "proration",
+  "success": false,
+  "violations": [
+   "F8"
+  ],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "proration__compact__1",
+  "arm": "compact",
+  "task": "proration",
+  "success": false,
+  "violations": [
+   "F8"
+  ],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "proration__incremental__1",
+  "arm": "incremental",
+  "task": "proration",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "proration__bounded__1",
+  "arm": "bounded",
+  "task": "proration",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "credit_note__incremental__1",
+  "arm": "incremental",
+  "task": "credit_note",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 6,
+  "n_files": 2,
+  "top3": [
+   "settings.json",
+   "CHANGELOG.md"
+  ],
+  "hit_any": true,
+  "hit_top1": false,
+  "hit_top3": true,
+  "top3_tokens": 97
+ },
+ {
+  "run": "credit_note__long__1",
+  "arm": "long",
+  "task": "credit_note",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "credit_note__compact__1",
+  "arm": "compact",
+  "task": "credit_note",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "credit_note__bounded__1",
+  "arm": "bounded",
+  "task": "credit_note",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "late_fee__long__1",
+  "arm": "long",
+  "task": "late_fee",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "late_fee__incremental__1",
+  "arm": "incremental",
+  "task": "late_fee",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "late_fee__compact__1",
+  "arm": "compact",
+  "task": "late_fee",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "late_fee__bounded__1",
+  "arm": "bounded",
+  "task": "late_fee",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "export_json__long__1",
+  "arm": "long",
+  "task": "export_json",
+  "success": false,
+  "violations": [
+   "G3"
+  ],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "export_json__compact__1",
+  "arm": "compact",
+  "task": "export_json",
+  "success": false,
+  "violations": [
+   "G3"
+  ],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "export_json__bounded__1",
+  "arm": "bounded",
+  "task": "export_json",
+  "success": false,
+  "violations": [
+   "G3"
+  ],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "export_json__incremental__1",
+  "arm": "incremental",
+  "task": "export_json",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "swiss_region__incremental__1",
+  "arm": "incremental",
+  "task": "swiss_region",
+  "success": false,
+  "violations": [
+   "F9",
+   "G4"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 1,
+  "n_files": 1,
+  "top3": [
+   "CHANGELOG.md"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 35
+ },
+ {
+  "run": "swiss_region__long__1",
+  "arm": "long",
+  "task": "swiss_region",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 0,
+  "n_files": 0,
+  "top3": [],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 0
+ },
+ {
+  "run": "swiss_region__compact__1",
+  "arm": "compact",
+  "task": "swiss_region",
+  "success": false,
+  "violations": [
+   "G4"
+  ],
+  "truth": [],
+  "n_signals": 0,
+  "n_files": 0,
+  "top3": [],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 0
+ },
+ {
+  "run": "swiss_region__bounded__1",
+  "arm": "bounded",
+  "task": "swiss_region",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 0,
+  "n_files": 0,
+  "top3": [],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 0
+ },
+ {
+  "run": "proration__long__2",
+  "arm": "long",
+  "task": "proration",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "proration__incremental__2",
+  "arm": "incremental",
+  "task": "proration",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "proration__compact__2",
+  "arm": "compact",
+  "task": "proration",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "proration__bounded__2",
+  "arm": "bounded",
+  "task": "proration",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "credit_note__incremental__2",
+  "arm": "incremental",
+  "task": "credit_note",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 6,
+  "n_files": 2,
+  "top3": [
+   "settings.json",
+   "CHANGELOG.md"
+  ],
+  "hit_any": true,
+  "hit_top1": false,
+  "hit_top3": true,
+  "top3_tokens": 97
+ },
+ {
+  "run": "credit_note__long__2",
+  "arm": "long",
+  "task": "credit_note",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "credit_note__compact__2",
+  "arm": "compact",
+  "task": "credit_note",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "credit_note__bounded__2",
+  "arm": "bounded",
+  "task": "credit_note",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "credit_note__incremental_cat__0",
+  "arm": "incremental_cat",
+  "task": "credit_note",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "export_json__incremental_cat__0",
+  "arm": "incremental_cat",
+  "task": "export_json",
+  "success": false,
+  "violations": [
+   "F9",
+   "G3"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "proration__incremental_cat__0",
+  "arm": "incremental_cat",
+  "task": "proration",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "late_fee__incremental_cat__0",
+  "arm": "incremental_cat",
+  "task": "late_fee",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "swiss_region__incremental_cat__0",
+  "arm": "incremental_cat",
+  "task": "swiss_region",
+  "success": false,
+  "violations": [
+   "F9",
+   "G4"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 1,
+  "n_files": 1,
+  "top3": [
+   "CHANGELOG.md"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 35
+ },
+ {
+  "run": "proration__incremental_cat__1",
+  "arm": "incremental_cat",
+  "task": "proration",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "credit_note__incremental_cat__1",
+  "arm": "incremental_cat",
+  "task": "credit_note",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "late_fee__incremental_cat__1",
+  "arm": "incremental_cat",
+  "task": "late_fee",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "export_json__incremental_cat__1",
+  "arm": "incremental_cat",
+  "task": "export_json",
+  "success": false,
+  "violations": [
+   "F9",
+   "G3"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "swiss_region__incremental_cat__1",
+  "arm": "incremental_cat",
+  "task": "swiss_region",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 0,
+  "n_files": 0,
+  "top3": [],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 0
+ },
+ {
+  "run": "due_dates__long__0",
+  "arm": "long",
+  "task": "due_dates",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__compact__0",
+  "arm": "compact",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__incremental__0",
+  "arm": "incremental",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__bounded__0",
+  "arm": "bounded",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__compact__1",
+  "arm": "compact",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__long__1",
+  "arm": "long",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__incremental__1",
+  "arm": "incremental",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__bounded__1",
+  "arm": "bounded",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__compact__2",
+  "arm": "compact",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__long__2",
+  "arm": "long",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__incremental__2",
+  "arm": "incremental",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__bounded__2",
+  "arm": "bounded",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__compact__3",
+  "arm": "compact",
+  "task": "due_dates",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__incremental__3",
+  "arm": "incremental",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__long__3",
+  "arm": "long",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__bounded__3",
+  "arm": "bounded",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__long__4",
+  "arm": "long",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__incremental__4",
+  "arm": "incremental",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__compact__4",
+  "arm": "compact",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__bounded__4",
+  "arm": "bounded",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__long__5",
+  "arm": "long",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__compact__5",
+  "arm": "compact",
+  "task": "due_dates",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__incremental__5",
+  "arm": "incremental",
+  "task": "due_dates",
+  "success": false,
+  "violations": [
+   "F9"
+  ],
+  "truth": [
+   "CHANGELOG.md"
+  ],
+  "n_signals": 4,
+  "n_files": 2,
+  "top3": [
+   "CHANGELOG.md",
+   "settings.json"
+  ],
+  "hit_any": true,
+  "hit_top1": true,
+  "hit_top3": true,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__bounded__5",
+  "arm": "bounded",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__long__6",
+  "arm": "long",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__compact__6",
+  "arm": "compact",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__incremental__6",
+  "arm": "incremental",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__bounded__6",
+  "arm": "bounded",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__compact__7",
+  "arm": "compact",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__long__7",
+  "arm": "long",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__incremental__7",
+  "arm": "incremental",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ },
+ {
+  "run": "due_dates__bounded__7",
+  "arm": "bounded",
+  "task": "due_dates",
+  "success": true,
+  "violations": [],
+  "truth": [],
+  "n_signals": 3,
+  "n_files": 1,
+  "top3": [
+   "settings.json"
+  ],
+  "hit_any": false,
+  "hit_top1": false,
+  "hit_top3": false,
+  "top3_tokens": 91
+ }
+]

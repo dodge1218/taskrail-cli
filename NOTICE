@@ -1,0 +1,8 @@
+TaskRail
+Copyright (c) 2026 TaskRail contributors. MIT License (see LICENSE).
+
+taskrail/guarded.py implements guarded decision reuse and certified substitution as an independent Python design. The concepts
+come from HarnessMinusMinus (HarnessMM): Yuhua Jiang, Chang Xu, Feifei Gao, Li Zhao, "HarnessMinusMinus: Recursive Self-Improvement
+for Harness Token Efficiency", arXiv:2610.32813, https://github.com/microsoft/HarnessMinusMinus, Apache License 2.0,
+Copyright 2026 PhiAgent-0 contributors. No HarnessMM source code is included in this repository. If any is added later, its
+Apache-2.0 license text and NOTICE must be carried with it and changes stated.

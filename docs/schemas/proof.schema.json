@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail Proof Packet",
+  "type": "object",
+  "required": ["task_id", "goal", "checks", "acceptance_checks", "policy", "approval"],
+  "properties": {
+    "task_id": {"type": "string"},
+    "goal": {"type": "string"},
+    "state": {"type": "string"},
+    "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+    "acceptance_checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+    "policy": {
+      "type": "object",
+      "required": ["status", "config", "observed"],
+      "properties": {
+        "status": {"enum": ["pass", "fail"]},
+        "config": {"type": "object"},
+        "observed": {"type": "object"},
+        "failures": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "approval": {
+      "type": "object",
+      "required": ["required_before_shared_state", "status"],
+      "properties": {
+        "required_before_shared_state": {"type": "boolean"},
+        "status": {"type": "string"}
+      }
+    }
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "required": ["name", "status"],
+      "properties": {
+        "name": {"type": "string"},
+        "status": {"type": "string"},
+        "type": {"type": "string"},
+        "command": {"type": "string"},
+        "return_code": {"type": ["integer", "null"]},
+        "stdout_path": {"type": "string"},
+        "stderr_path": {"type": "string"}
+      }
+    }
+  }
+}

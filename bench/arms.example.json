@@ -1,0 +1,15 @@
+{
+  "_note": "TEMPLATES, not verified results. Run ONE task once per arm by hand first; the prompt is short on purpose (the agent reads the task file), so no quoting of task text is needed. Fill prices_usd_per_1m only for pay-per-token arms, from the provider's price page. Subscription arms leave it out and report cost n/a.",
+  "arms": {
+    "native-claude": {
+      "cmd": ["taskrail-usage-wrap", "--format", "claude", "--", "claude", "-p", "--output-format", "stream-json", "--verbose",
+              "--add-dir", "{task_dir}", "Read the task file {task_file} and carry it out in the current directory."]
+    },
+    "taskrail-claude": {
+      "cmd": ["{python}", "{bench_dir}/arm_taskrail.py", "--", "taskrail-usage-wrap", "--format", "claude", "--", "claude", "-p",
+              "--output-format", "stream-json", "--verbose", "--add-dir", "{task_dir}",
+              "Read the task file {task_file} and carry it out in the current directory."],
+      "env": {"BENCH_MAX_TOKENS": "2000000"}
+    }
+  }
+}

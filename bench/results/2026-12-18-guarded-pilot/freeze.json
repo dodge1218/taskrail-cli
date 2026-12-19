@@ -1,0 +1,76 @@
+{
+ "commit": "05da9c2e6d55056ee870dbc936ea53578ebf8752",
+ "model": "claude-haiku-5-5",
+ "prices_usd_per_1m": {
+  "in": 0.1,
+  "cached": 0.01,
+  "cache_write": 0.125,
+  "out": 0.5
+ },
+ "settings": {
+  "tier": "cheap",
+  "account": "anthropic",
+  "effort": "low",
+  "max_turns": 25,
+  "max_tokens": 600000
+ },
+ "cap_usd": 3.0,
+ "blocks": 10,
+ "seed": 20261218,
+ "arms": [
+  "native",
+  "guarded",
+  "evidence",
+  "guarded+evidence"
+ ],
+ "tasks": {
+  "multi_bug": {
+   "check.py": "713fba3a60632edaf78e49c21dec8e1fb9ee4a58848573d948b8b5a78765127e",
+   "cart.py": "aa54282d185dd0a0bf1b3ead79eb14aeb2cc8bf7b160c28f0320a06bdeeebd37",
+   "stats.py": "1e7d82d6476d7ac713a5c6187ee0f4c0d3f24e36f891b001e2f6ef954ec01205",
+   "test_basic.py": "b76ac512012fa6b45a91154513e33448544c9b14201ba9d75bf5d7d5eedd1d35",
+   "textops.py": "bdeac753c61891a3102c6ade89b876dd4e621503aa4a851288d986b5bad10343",
+   "task.md": "1120b08795edb3c408917db9d05ae58d4f8b5ef4b6d3e9fb72c07866adfb3bcf"
+  },
+  "parse_kv": {
+   "check.py": "9af9a6f08b1b38abb0782c737d22c3783a20fefa510d65d009a13fa498bf6dc9",
+   "cfgparse.py": "d22829222980776155f16e29e73aa7daa7b0a2771ca771e2c5c987ef44230402",
+   "task.md": "596edf893ee5f3e9359ffebea6e1018e36ddf23c9246b6b3091de46a470f5a4f"
+  },
+  "pipeline": {
+   "check.py": "831899a48ba33f2e05c8842525773dd16a4aa49ea9c3729322aa6e0cdd473483",
+   "stage1.py": "a5748776218f14c2d409a2c369c9f30111ca398f470dad5dd72a6a165d7f8fa2",
+   "stage2.py": "3f2e609a42d49a359c820dc752e7092ad8eb12348b32a5ec6f90d9a22af2097e",
+   "stage3.py": "c679852b1448db07381e513e2d5a0a8f07671ff113f25ab2b93baad7c94f8396",
+   "stage4.py": "3d950ff94af7341e9da1c732409341df34afde1c633170905f9d6ac286141686",
+   "task.md": "c3e0b9eb52575afcaaf61e5e5245a75d37a09af1ee3fc928a35777b1331636fd"
+  },
+  "rename_refactor": {
+   "check.py": "f9a9b6fbae3f32484a8b4edfbba00d0fb30e4768f8556a55f47bac0f979084a2",
+   "cli.py": "8291d45a1cd597834f08a2d6d692fbbe7319f40f71dd68b064f0bef2cfdb6e47",
+   "invoice.py": "4b50f6fc3467c21c4788b439bd27fa537d5e80d35a1462c7bbf4599ac9d42905",
+   "money.py": "53ce8e91e8909015bc316e80fa96a334b58531994cbbf488f26cf48d50a4037e",
+   "README.md": "9908947e74bce4c8c70eca480e482e6f26e9e64cb6cf3bbb87f46097dd9575c1",
+   "report.py": "f33283628aeea2f68c656d13591c5e72e3139addfc6ce53573000185c637f1cc",
+   "test_money.py": "193c4dab9173cdff0991c159a44fe5a9389118e50153f2ff6cf7ec6aa596ce4e",
+   "task.md": "e913a4df97e774c447f468fe4d01853a0d740227d0709ebc50efc4fad424e492"
+  },
+  "slugify": {
+   "check.py": "2abb3d9516b8c82d4fa74becf0c49a3e386aded27b2ccceff2e7034103b8b618",
+   "textutil.py": "af1d64b95b5f3a92f2efb7069c5d5e026395bc38939315bb8d7b629c105a1330",
+   "task.md": "aa1b227eb1589c41e1521980bd5af5bd04785ef2ac9b2d4b1e08e1ccf4567420"
+  },
+  "window_sums": {
+   "check.py": "f9bb170d0dd36d62a6fe9a25d8e1e13539d4958436a131f43d86e5412957790f",
+   "calc.py": "ff882dfa3e9018270c2b7d5a15a72b21e4734184bf306da5af3f6288c187f936",
+   "task.md": "95e4b4def842387793debc0a13d9eaa15de2e4e43672cf1ff98886c755163ba3"
+  }
+ },
+ "code": {
+  "taskrail/router.py": "578bcb644ce1c5a6cc420e2892b1726fed95b613fe5f71cb26e0d3fb548cdb90",
+  "taskrail/guarded.py": "d68beb6e1b33cde1a7bbeb2867900f850cddb539995e8cf0cdd1c278114e9e8c",
+  "bench/run_bench.py": "06ce8ce1d242b78f6e344f6c6ba60addc83ed7b3029385eecb3a966a3f0ad8f2",
+  "bench/pilot_guarded.py": "51a3c1b17818412c373b672a1d8f16827aac43a0346542ee5cbaa7c698461254"
+ },
+ "smoke": false
+}

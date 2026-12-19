@@ -1,0 +1,2 @@
+VIOLATION H4: no '+ [report] description (REF)' line mentioning 'percent' under '## Unreleased' in RELEASE_NOTES.md
+FAIL (1)

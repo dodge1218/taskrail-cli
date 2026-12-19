@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail Notification Event",
+  "type": "object",
+  "required": ["timestamp", "event", "task_id", "data"],
+  "properties": {
+    "timestamp": {"type": "string"},
+    "event": {
+      "enum": [
+        "task_blocked",
+        "task_proof_ready",
+        "task_approval_waiting",
+        "task_approved",
+        "queue_dispatch_started",
+        "queue_dispatch_completed",
+        "queue_dispatch_proof_failed"
+      ]
+    },
+    "task_id": {"type": "string"},
+    "data": {"type": "object"}
+  }
+}

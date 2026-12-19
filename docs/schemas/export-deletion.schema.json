@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail queue dispatch export deletion receipt",
+  "type": "object",
+  "required": [
+    "confirmed",
+    "deleted",
+    "deleted_at",
+    "deletion_id",
+    "dispatch_id",
+    "export_path",
+    "filename",
+    "receipt_cleanup",
+    "receipt_path",
+    "sha256",
+    "size_bytes"
+  ],
+  "properties": {
+    "confirmed": {
+      "type": "boolean"
+    },
+    "deleted": {
+      "const": true
+    },
+    "deleted_at": {
+      "type": "string"
+    },
+    "deletion_id": {
+      "type": "string"
+    },
+    "dispatch_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "export_path": {
+      "type": "string"
+    },
+    "filename": {
+      "type": "string"
+    },
+    "receipt_cleanup": {
+      "const": false
+    },
+    "receipt_path": {
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": true
+}

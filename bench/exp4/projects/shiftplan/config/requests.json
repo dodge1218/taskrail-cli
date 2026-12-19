@@ -1,0 +1,11 @@
+[
+ {"person": "ana", "day": "mon", "start": 540, "end": 1020},
+ {"person": "ana", "day": "mon", "start": 960, "end": 1200},
+ {"person": "ana", "day": "tue", "start": 540, "end": 1020},
+ {"person": "ana", "day": "wed", "start": 540, "end": 1020},
+ {"person": "ana", "day": "thu", "start": 540, "end": 1020},
+ {"person": "ana", "day": "fri", "start": 540, "end": 1020},
+ {"person": "ana", "day": "sat", "start": 540, "end": 1020},
+ {"person": "ben", "day": "mon", "start": 480, "end": 960},
+ {"person": "ben", "day": "tue", "start": 480, "end": 960}
+]

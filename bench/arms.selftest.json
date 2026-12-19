@@ -1,0 +1,4 @@
+{"arms": {
+  "native-oracle":   {"synthetic": true, "cmd": ["{python}", "{bench_dir}/oracle_agent.py"], "env": {"BENCH_ORACLE_TOKENS": "1000"}},
+  "taskrail-oracle": {"synthetic": true, "cmd": ["{python}", "{bench_dir}/arm_taskrail.py", "--", "{python}", "{bench_dir}/oracle_agent.py"], "env": {"BENCH_ORACLE_TOKENS": "1000"}}
+}}

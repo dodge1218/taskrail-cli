@@ -1,0 +1,1 @@
+{"fields": {"id": {"type": "string", "required": true}, "qty": {"type": "int", "required": true}, "note": {"type": "string", "required": false}}}

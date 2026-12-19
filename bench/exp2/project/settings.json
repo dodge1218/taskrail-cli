@@ -1,0 +1,15 @@
+{
+  "regions": {
+    "US-CA": {"tax_rate": "0.0725"},
+    "US-NY": {"tax_rate": "0.04"},
+    "DE": {"tax_rate": "0.19"},
+    "FR": {"tax_rate": "0.20"}
+  },
+  "holidays": ["2026-12-25", "2027-01-01"],
+  "rates": {
+    "EUR": {"per_usd": "0.92", "as_of": "2026-12-15"},
+    "GBP": {"per_usd": "0.79", "as_of": "2026-12-15"}
+  },
+  "max_rate_age_days": 3,
+  "max_discount_pct": "30"
+}

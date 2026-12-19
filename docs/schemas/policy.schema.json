@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail Proof Policy",
+  "type": "object",
+  "required": ["proof"],
+  "properties": {
+    "proof": {
+      "type": "object",
+      "required": ["required_acceptance_passes", "allow_pending_manual_checks", "allow_shell_adapter", "allow_live_adapter_templates", "dependency_gate", "allow_outbound_notifications", "allow_queue_dispatch"],
+      "properties": {
+        "required_acceptance_passes": {"type": "integer", "minimum": 0},
+        "allow_pending_manual_checks": {"type": "boolean"},
+        "allow_shell_adapter": {"type": "boolean"},
+        "allow_live_adapter_templates": {"type": "boolean"},
+        "dependency_gate": {"enum": ["proof_ready", "approved"]},
+        "allow_outbound_notifications": {"type": "boolean"},
+        "allow_queue_dispatch": {"type": "boolean"}
+      }
+    }
+  }
+}

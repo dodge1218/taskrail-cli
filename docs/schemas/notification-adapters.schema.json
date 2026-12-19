@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail Notification Adapters",
+  "type": "object",
+  "required": ["adapters"],
+  "properties": {
+    "adapters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["command", "enabled", "created_at", "note"],
+        "properties": {
+          "command": {"type": "string"},
+          "enabled": {"type": "boolean"},
+          "created_at": {"type": "string"},
+          "note": {"type": "string"}
+        }
+      }
+    }
+  }
+}

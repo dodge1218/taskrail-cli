@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail Queue Snapshot",
+  "type": "object",
+  "required": ["created_at", "policy", "counts", "groups"],
+  "properties": {
+    "created_at": {"type": "string"},
+    "policy": {
+      "type": "object",
+      "properties": {
+        "dependency_gate": {"enum": ["proof_ready", "approved"]}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": ["runnable", "blocked", "approval_waiting", "completed"],
+      "properties": {
+        "runnable": {"type": "integer"},
+        "blocked": {"type": "integer"},
+        "approval_waiting": {"type": "integer"},
+        "completed": {"type": "integer"}
+      }
+    },
+    "groups": {
+      "type": "object",
+      "required": ["runnable", "blocked", "approval_waiting", "completed"],
+      "properties": {
+        "runnable": {"type": "array", "items": {"$ref": "#/$defs/task_row"}},
+        "blocked": {"type": "array", "items": {"$ref": "#/$defs/task_row"}},
+        "approval_waiting": {"type": "array", "items": {"$ref": "#/$defs/task_row"}},
+        "completed": {"type": "array", "items": {"$ref": "#/$defs/task_row"}}
+      }
+    }
+  },
+  "$defs": {
+    "task_row": {
+      "type": "object",
+      "required": ["id", "goal", "state", "queue_state", "approval", "worker_role", "dependencies", "blocked_by"],
+      "properties": {
+        "id": {"type": "string"},
+        "goal": {"type": "string"},
+        "state": {"type": ["string", "null"]},
+        "queue_state": {"enum": ["runnable", "blocked", "approval_waiting", "completed"]},
+        "approval": {"type": ["string", "null"]},
+        "worker_role": {"type": ["string", "null"]},
+        "dependencies": {"type": "array", "items": {"type": "string"}},
+        "blocked_by": {"type": "array"},
+        "updated_at": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

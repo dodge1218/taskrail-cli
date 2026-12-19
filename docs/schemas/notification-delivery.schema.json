@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaskRail Notification Delivery Receipt",
+  "type": "object",
+  "required": ["created_at", "since", "cursor", "event_count", "enabled_adapters", "deliveries"],
+  "properties": {
+    "created_at": {"type": "string"},
+    "since": {"type": ["string", "null"]},
+    "cursor": {"type": ["string", "null"]},
+    "event_count": {"type": "integer"},
+    "enabled_adapters": {"type": "array", "items": {"type": "string"}},
+    "deliveries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["adapter", "return_code", "stdout", "stderr"],
+        "properties": {
+          "adapter": {"type": "string"},
+          "return_code": {"type": ["integer", "null"]},
+          "stdout": {"type": "string"},
+          "stderr": {"type": "string"}
+        }
+      }
+    }
+  }
+}
