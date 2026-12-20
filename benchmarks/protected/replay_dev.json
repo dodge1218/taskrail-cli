@@ -1,0 +1,803 @@
+{
+ "corpus": {
+  "catalog_tokens": 997,
+  "history_tokens": 132263,
+  "inactive_records": 1,
+  "ledger_build_ms": 88.7,
+  "ledger_entries": 697,
+  "ledger_tokens": 19844,
+  "records": 157
+ },
+ "tasks": [
+  {
+   "arms": {
+    "A": {
+     "context_tokens": 9493,
+     "fully_visible": 0.3333333333333333,
+     "per_fact": {
+      "F1": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G1": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.3333333333333333
+    },
+    "B": {
+     "cache_prefix_tokens_rewritten_modelled": 12602,
+     "context_tokens": 4527,
+     "fully_visible": 0.0,
+     "per_fact": {
+      "F1": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G1": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      }
+     },
+     "surfaced": 0.0
+    },
+    "C": {
+     "context_tokens": 30335,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "F1": {
+       "full": true,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": true
+      },
+      "F9": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "G1": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "D": {
+     "context_tokens": 10798,
+     "fully_visible": 0.3333333333333333,
+     "per_fact": {
+      "F1": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G1": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.3333333333333333
+    },
+    "V": {
+     "context_tokens": 10945,
+     "fully_visible": 0.6666666666666666,
+     "per_fact": {
+      "F1": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F9": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "G1": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.6666666666666666
+    }
+   },
+   "ledger_irrelevant_entries": 671,
+   "ledger_irrelevant_tokens": 19024,
+   "misleading_planted": 0,
+   "misleading_surfaced": 0,
+   "obligations": 3,
+   "task": "late_fee"
+  },
+  {
+   "arms": {
+    "A": {
+     "context_tokens": 10068,
+     "fully_visible": 0.5,
+     "per_fact": {
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G2": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.5
+    },
+    "B": {
+     "cache_prefix_tokens_rewritten_modelled": 14804,
+     "context_tokens": 3937,
+     "fully_visible": 0.0,
+     "per_fact": {
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G2": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      }
+     },
+     "surfaced": 0.0
+    },
+    "C": {
+     "context_tokens": 30910,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "F9": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "G2": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "D": {
+     "context_tokens": 11682,
+     "fully_visible": 0.5,
+     "per_fact": {
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G2": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.5
+    },
+    "V": {
+     "context_tokens": 11829,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "F9": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "G2": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    }
+   },
+   "ledger_irrelevant_entries": 685,
+   "ledger_irrelevant_tokens": 19421,
+   "misleading_planted": 0,
+   "misleading_surfaced": 0,
+   "obligations": 2,
+   "task": "credit_note"
+  },
+  {
+   "arms": {
+    "A": {
+     "context_tokens": 11312,
+     "fully_visible": 0.3333333333333333,
+     "per_fact": {
+      "F10": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G3": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.3333333333333333
+    },
+    "B": {
+     "cache_prefix_tokens_rewritten_modelled": 17990,
+     "context_tokens": 4753,
+     "fully_visible": 0.0,
+     "per_fact": {
+      "F10": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G3": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      }
+     },
+     "surfaced": 0.0
+    },
+    "C": {
+     "context_tokens": 32154,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "F10": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "F9": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "G3": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "D": {
+     "context_tokens": 13334,
+     "fully_visible": 0.3333333333333333,
+     "per_fact": {
+      "F10": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G3": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.3333333333333333
+    },
+    "V": {
+     "context_tokens": 13553,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "F10": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "F9": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "G3": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    }
+   },
+   "ledger_irrelevant_entries": 683,
+   "ledger_irrelevant_tokens": 19387,
+   "misleading_planted": 0,
+   "misleading_surfaced": 0,
+   "obligations": 3,
+   "task": "export_json"
+  },
+  {
+   "arms": {
+    "A": {
+     "context_tokens": 9557,
+     "fully_visible": 0.6,
+     "per_fact": {
+      "F11": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F2": {
+       "full": true,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": true
+      },
+      "F7": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G4": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.6
+    },
+    "B": {
+     "cache_prefix_tokens_rewritten_modelled": 13127,
+     "context_tokens": 4379,
+     "fully_visible": 0.2,
+     "per_fact": {
+      "F11": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F2": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": true
+      },
+      "F7": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G4": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      }
+     },
+     "surfaced": 0.4
+    },
+    "C": {
+     "context_tokens": 30399,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "F11": {
+       "full": true,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": true
+      },
+      "F2": {
+       "full": true,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": true
+      },
+      "F7": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "F9": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "G4": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "D": {
+     "context_tokens": 10836,
+     "fully_visible": 0.6,
+     "per_fact": {
+      "F11": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F2": {
+       "full": true,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": true
+      },
+      "F7": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G4": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.6
+    },
+    "V": {
+     "context_tokens": 11114,
+     "fully_visible": 0.8,
+     "per_fact": {
+      "F11": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F2": {
+       "full": true,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": true
+      },
+      "F7": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "F9": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "G4": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.8
+    }
+   },
+   "ledger_irrelevant_entries": 672,
+   "ledger_irrelevant_tokens": 18949,
+   "misleading_planted": 0,
+   "misleading_surfaced": 0,
+   "obligations": 5,
+   "task": "swiss_region"
+  },
+  {
+   "arms": {
+    "A": {
+     "context_tokens": 9966,
+     "fully_visible": 0.3333333333333333,
+     "per_fact": {
+      "F1": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G5": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": false,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.3333333333333333
+    },
+    "B": {
+     "cache_prefix_tokens_rewritten_modelled": 14597,
+     "context_tokens": 4067,
+     "fully_visible": 0.0,
+     "per_fact": {
+      "F1": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G5": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": false,
+       "surfaced": false
+      }
+     },
+     "surfaced": 0.0
+    },
+    "C": {
+     "context_tokens": 30808,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "F1": {
+       "full": true,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": true
+      },
+      "F9": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "G5": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": false,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "D": {
+     "context_tokens": 11496,
+     "fully_visible": 0.3333333333333333,
+     "per_fact": {
+      "F1": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F9": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "G5": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": false,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.3333333333333333
+    },
+    "V": {
+     "context_tokens": 11643,
+     "fully_visible": 0.6666666666666666,
+     "per_fact": {
+      "F1": {
+       "full": false,
+       "recover_any": false,
+       "recover_bm25": false,
+       "recover_ledger": false,
+       "surfaced": false
+      },
+      "F9": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "G5": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": false,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.6666666666666666
+    }
+   },
+   "ledger_irrelevant_entries": 671,
+   "ledger_irrelevant_tokens": 19104,
+   "misleading_planted": 0,
+   "misleading_surfaced": 0,
+   "obligations": 3,
+   "task": "proration"
+  }
+ ]
+}

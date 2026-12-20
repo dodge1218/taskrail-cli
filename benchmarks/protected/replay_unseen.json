@@ -1,0 +1,407 @@
+{
+ "corpus": {
+  "catalog_tokens": 605,
+  "history_tokens": 11568,
+  "inactive_records": 2,
+  "ledger_build_ms": 6.9,
+  "ledger_entries": 50,
+  "ledger_tokens": 1062,
+  "records": 70
+ },
+ "tasks": [
+  {
+   "arms": {
+    "A": {
+     "context_tokens": 1805,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U1": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "B": {
+     "cache_prefix_tokens_rewritten_modelled": 1467,
+     "context_tokens": 824,
+     "fully_visible": 0.0,
+     "per_fact": {
+      "U1": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      }
+     },
+     "surfaced": 0.0
+    },
+    "C": {
+     "context_tokens": 3472,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U1": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "D": {
+     "context_tokens": 1925,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U1": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "V": {
+     "context_tokens": 1925,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U1": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    }
+   },
+   "ledger_irrelevant_entries": 49,
+   "ledger_irrelevant_tokens": 985,
+   "misleading_planted": 3,
+   "misleading_surfaced": 0,
+   "obligations": 1,
+   "task": "reminders"
+  },
+  {
+   "arms": {
+    "A": {
+     "context_tokens": 309,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U2": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "B": {
+     "cache_prefix_tokens_rewritten_modelled": 235,
+     "context_tokens": 157,
+     "fully_visible": 0.0,
+     "per_fact": {
+      "U2": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      }
+     },
+     "surfaced": 0.0
+    },
+    "C": {
+     "context_tokens": 1976,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U2": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "D": {
+     "context_tokens": 360,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U2": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "V": {
+     "context_tokens": 361,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U2": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    }
+   },
+   "ledger_irrelevant_entries": 49,
+   "ledger_irrelevant_tokens": 967,
+   "misleading_planted": 3,
+   "misleading_surfaced": 0,
+   "obligations": 1,
+   "task": "refund_api"
+  },
+  {
+   "arms": {
+    "A": {
+     "context_tokens": 275,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U3": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "B": {
+     "cache_prefix_tokens_rewritten_modelled": 219,
+     "context_tokens": 108,
+     "fully_visible": 0.0,
+     "per_fact": {
+      "U3": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      }
+     },
+     "surfaced": 0.0
+    },
+    "C": {
+     "context_tokens": 1942,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U3": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "D": {
+     "context_tokens": 326,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U3": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "V": {
+     "context_tokens": 327,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U3": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    }
+   },
+   "ledger_irrelevant_entries": 49,
+   "ledger_irrelevant_tokens": 967,
+   "misleading_planted": 3,
+   "misleading_surfaced": 0,
+   "obligations": 1,
+   "task": "checkout_dedupe"
+  },
+  {
+   "arms": {
+    "A": {
+     "context_tokens": 5219,
+     "fully_visible": 0.6666666666666666,
+     "per_fact": {
+      "U4": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "U5": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "U6": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.6666666666666666
+    },
+    "B": {
+     "cache_prefix_tokens_rewritten_modelled": 3166,
+     "context_tokens": 3086,
+     "fully_visible": 0.3333333333333333,
+     "per_fact": {
+      "U4": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "U5": {
+       "full": false,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": false
+      },
+      "U6": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 0.3333333333333333
+    },
+    "C": {
+     "context_tokens": 6887,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U4": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "U5": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "U6": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "D": {
+     "context_tokens": 5716,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U4": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "U5": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "U6": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    },
+    "V": {
+     "context_tokens": 5717,
+     "fully_visible": 1.0,
+     "per_fact": {
+      "U4": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "U5": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      },
+      "U6": {
+       "full": true,
+       "recover_any": true,
+       "recover_bm25": true,
+       "recover_ledger": true,
+       "surfaced": true
+      }
+     },
+     "surfaced": 1.0
+    }
+   },
+   "ledger_irrelevant_entries": 47,
+   "ledger_irrelevant_tokens": 910,
+   "misleading_planted": 3,
+   "misleading_surfaced": 0,
+   "obligations": 3,
+   "task": "uk_export_list"
+  }
+ ]
+}

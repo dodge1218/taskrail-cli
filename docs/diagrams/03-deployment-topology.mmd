@@ -1,0 +1,38 @@
+flowchart TB
+  subgraph r0["Your machines"]
+    direction LR
+    ws["Developer workstation<br/>TaskRail CLI and MCP,|resource ledger, Proof Lab"]:::V
+    host["Always-on Linux host<br/>OpenClaw gateway + agent, ContextClaw,|TaskRail (demonstrated here once)"]:::V
+    other["Other local machines<br/>optional inference servers|(planned)"]:::P
+  end
+  subgraph r1["Private link"]
+    direction LR
+    net["Private network or authenticated tunnel<br/>outbound only; no inbound ports; key-based auth"]:::P
+  end
+  subgraph r2["Prepaid providers"]
+    direction LR
+    p1["Codex (ChatGPT login)<br/>official CLI; demonstrated"]:::V
+    p2["Claude / Gemini subscriptions<br/>official CLIs; not demonstrated here"]:::I
+    p3["Free API keys<br/>capped, never for private data"]:::V
+  end
+  subgraph r3["Optional capacity"]
+    direction LR
+    g1["Rented GPU endpoint<br/>connect, validate, run, export receipts, terminate|NOT provisioned; lifecycle simulated only"]:::O
+    g2["Metered API<br/>disabled by default"]:::O
+  end
+  subgraph r4["Where work runs"]
+    direction LR
+    pl1["Low-risk, deterministic tasks<br/>free and prepaid lanes first"]:::V
+    pl2["Private or sensitive data<br/>never to free keys; local or approved lanes only"]:::V
+    pl3["Heavy or specialist models<br/>only after eligibility check and explicit authorization"]:::P
+  end
+  ws --> net
+  host --> net
+  other --> net
+  net --> p1
+  net --> g1
+  classDef V fill:#d8f3dc,stroke:#2d6a4f,color:#1b4332
+  classDef I fill:#dbe9f9,stroke:#1d4e89,color:#12355e
+  classDef P fill:#fff1cc,stroke:#b7791f,color:#6b4a0b,stroke-dasharray: 6 4
+  classDef O fill:#eeeeee,stroke:#6b7280,color:#374151,stroke-dasharray: 2 4
+  classDef X fill:#ffffff,stroke:#374151,color:#111827

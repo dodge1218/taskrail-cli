@@ -1,0 +1,24 @@
+# Prior art and reuse decisions (verified 2026-12-20; sources are the project pages or arXiv abstracts)
+
+We claim **no novelty** for protected instructions, constraint extraction, deterministic pruning, reversible context management or cache-aware eviction. The point of
+TaskRail is the working combination (budgets, independent acceptance checks, proof, accounting), not any one of these components.
+
+| work | what it is | licence (checked) | needs extra inference | relation / decision |
+|---|---|---|---|---|
+| **CONPACT** (repo name *compaction-integrity*; arXiv:2608.11242, "Lost in Context Compaction: When LLM Systems Drop Side Constraints"; the id the owner called COMPINT) | benchmark of side constraints dropped by compaction, plus a constraint **extractor** appended to the compacted context. Reports compactors keeping ~17% of injected constraints and an agent deleting email without approval in 30/100 sessions after compaction | MIT (code); dataset licence not checked | not stated; evaluation uses an LLM judge | closest to our protected ledger. Their extractor is a prior implementation of the same idea. Candidate to **reuse their benchmark** for evaluation; not vendored. If any code is copied later, keep the MIT notice. |
+| **ARCBench** (arXiv:2611.03223, "Do Agents Still Follow the Rules? Benchmarking Rule Compliance under Agent Context Compaction") | benchmark of rule *compliance* (from actual tool calls) after compaction, built on the `pi` harness | no repo found | benchmark | key finding we rely on: **retention is not compliance** (most violations happen while the rule is still in the compacted history). Our replay measures retention only. |
+| **RTK** (rtk-ai/rtk) | deterministic filtering of command output via a pre-tool-use rewrite | Apache-2.0 | none | best fit to *reuse as an external tool* for tool-output compression; Rust, so integrate by documentation (install separately), not by porting. Not yet tested with TaskRail. |
+| **Context Mode** (mksglu/context-mode) | sandboxed execution, SQLite FTS5 index, BM25 retrieval | Elastic License 2.0 (source-available, not OSI) | none | idea only; do not copy code. Stdlib `sqlite3` FTS5 is a portable alternative if our BM25 store needs replacing. |
+| **LLMLingua** (microsoft/LLMLingua) | prompt compression with a small model | MIT (repo page) | yes, a local model | rejected: needs torch and weights, violates our no-dependency core. |
+| **Pi DCP** family (e.g. complexthings/pi-dynamic-context-pruning; original Tarquinen/opencode-dynamic-context-pruning) | deterministic dedup of repeated tool calls and error purging, optional model compress tool | varies by port (MIT, AGPL-3.0, one not found) | dedup none | our `prune_transcript` re-implements the same simple rules (about 30 lines); no code copied, so no notice is required, but credit is given here. |
+| **TokenPilot** (arXiv:2606.17016, cache-efficient context manager) and a same-named MCP server | prefix stabilization, lifecycle-aware eviction; AST-aware lazy reads | paper code licence not seen; MCP server MIT per README | unclear | informs the cache-prefix analysis (arm B's modelled rewrite cost). Not integrated. |
+| **ReFold** (arXiv:2610.07863) | reversible rendering of already-shown content | no code found | no | conceptual match to our archive-with-pointer design. |
+| **CompactionBench** (Microsoft Research) | benchmark for repeated compaction in coding sessions (APEC, asynchronous compaction) | not found | summarization | candidate external benchmark. |
+| **Beyond Token Savings** (arXiv:2609.32961) | empirical study: fewer tokens need not mean faster or cheaper runs | not found | n/a | supports our objective (cost per verified success, not tokens). |
+| **Claude Code native** | `autoCompactWindow` (subagent frontmatter, setting), `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (documented minimum 100000), `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (1-100), PreCompact / PostCompact hooks, API tool-result clearing | proprietary docs | compaction runs a summarization request (docs: "separate request"; whether the session blocks is not documented) | use natively where it is enough; PreCompact can block or inject instructions. |
+| **OpenClaw native** | context-engine slot, per-model `contextTokens` cap; hard minimum 16,000 tokens in 2026.4.9 (verified in the installed build), 4,000 on current main (verified in source) | upstream | n/a | ContextClaw already uses the context-engine slot. |
+
+## What we add (and do not)
+Reused ideas, not code: normative-sentence ledger (CONPACT), duplicate-read pruning (Pi DCP family), archive with pointers (ReFold, Context Mode). New and unproven here: using the
+**failed acceptance check's own output** as the recovery query (verification-directed recovery), which is cheap because TaskRail already runs and records the check. It recovered 9 of
+11 missed rules offline; whether bounded correction then yields a *compliant* result is unmeasured.

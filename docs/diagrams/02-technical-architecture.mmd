@@ -1,0 +1,66 @@
+flowchart TB
+  subgraph r0["Entry"]
+    direction LR
+    cli["CLI<br/>taskrail ..."]:::V
+    mcp["MCP server<br/>taskrail_* tools (no approve)"]:::V
+    ocsh["OpenClaw agent shell<br/>runs the CLI (demonstrated once)"]:::V
+    ocmcp["OpenClaw MCP tool path<br/>registration accepted; tool calls not demonstrated"]:::P
+  end
+  subgraph r1["Task rails"]
+    direction LR
+    spec["Task spec + budget<br/>objective, limits, check command"]:::V
+    ctx["Context pack<br/>bounded files; experimental bounded nodes"]:::I
+    rec["Recovery<br/>interrupted-run detection, timeouts, caps"]:::V
+    gate["Approval gate<br/>human records approval; agent cannot"]:::V
+  end
+  subgraph r2["Routing (opt-in)"]
+    direction LR
+    pol["Policy<br/>lane order, caps, reset windows,|never silent paid fallback"]:::V
+    rt["Router<br/>reserve, call, settle spend"]:::V
+    elig["Model eligibility check<br/>assurance registry (planned)"]:::P
+    q["Queue / defer when exhausted"]:::I
+  end
+  subgraph r3["Lanes"]
+    direction LR
+    l1["Free key"]:::V
+    l2["Subscription CLI<br/>Codex (demonstrated), Claude, Gemini"]:::V
+    l3["Metered API<br/>off unless authorized"]:::O
+    l4["Local / custom endpoint<br/>OpenAI-compatible; mock first"]:::P
+    l5["Remote GPU (ephemeral)<br/>lifecycle simulated only"]:::O
+  end
+  subgraph r4["Verification"]
+    direction LR
+    chk["Acceptance check<br/>run by TaskRail, not the worker"]:::V
+    ind["Independent re-run<br/>completion receipt (example)"]:::V
+    proof["Proof packet<br/>hashes, exit codes, evidence labels"]:::V
+  end
+  subgraph r5["Security boundary"]
+    direction LR
+    sec["TaskRail is not a sandbox<br/>OS-level permission enforcement belongs to OpenShell or the OS"]:::V
+    osb["OpenShell policy, positive and negative controls<br/>not yet demonstrated"]:::P
+  end
+  subgraph r6["Telemetry"]
+    direction LR
+    led["Resource ledger<br/>metered, subscription, free, local|each value: observed, estimated or unavailable"]:::V
+    ccl["ContextClaw receipts<br/>read-only ingest (unit-tested, dry run)"]:::I
+    bench["Proof Lab<br/>schema, paired statistics, CI-checked submissions"]:::V
+  end
+  subgraph r7["Context lifecycle"]
+    direction LR
+    cl["ContextClaw in OpenClaw's context-engine slot<br/>assemble / compact policy; adaptive vs aggressive comparison planned"]:::P
+  end
+  cli --> spec
+  mcp --> spec
+  spec --> pol
+  pol --> l1
+  rt --> l2
+  l2 --> chk
+  chk --> proof
+  proof --> led
+  ocsh --> ctx
+  bench -.->|feedback to policy (planned)| pol
+  classDef V fill:#d8f3dc,stroke:#2d6a4f,color:#1b4332
+  classDef I fill:#dbe9f9,stroke:#1d4e89,color:#12355e
+  classDef P fill:#fff1cc,stroke:#b7791f,color:#6b4a0b,stroke-dasharray: 6 4
+  classDef O fill:#eeeeee,stroke:#6b7280,color:#374151,stroke-dasharray: 2 4
+  classDef X fill:#ffffff,stroke:#374151,color:#111827
