@@ -10,7 +10,7 @@
   {
    "check": "writer killed mid-append: ledger still readable; at most one torn line, reported not hidden",
    "status": "PASS",
-   "evidence": "rows=433 torn=0"
+   "evidence": "rows=31 torn=0"
   },
   {
    "check": "appending after the interruption works and the new rows are readable",
@@ -20,7 +20,7 @@
   {
    "check": "CLI lane with a 4 s timeout and a grandchild process returns promptly (process tree killed)",
    "status": "PASS",
-   "evidence": "returned in 4.5s; raised TimeoutExpired\nelapsed 4.4"
+   "evidence": "returned in 4.4s; raised TimeoutExpired\nelapsed 4.3"
   },
   {
    "check": "home path with spaces and non-ASCII characters: ingest and weekly report work",

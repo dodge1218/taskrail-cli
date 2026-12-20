@@ -1,0 +1,523 @@
+{
+  "cases_sha256": "26bfaad5c6c985a96ead15db1f798fa41b5647798f874ab2e3c4473fd55f4b42",
+  "summary": {
+    "cases": 36,
+    "invalid_setup": [],
+    "false_accepts": [
+      "C07",
+      "C08",
+      "C25"
+    ],
+    "incorrect_cases": 16,
+    "correct_cases": 12,
+    "false_rejects": [
+      "C24"
+    ],
+    "unnecessary_escalations": [
+      "C29",
+      "C32",
+      "C34"
+    ],
+    "correct_accepts": [
+      "C01",
+      "C09",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C27",
+      "C30"
+    ],
+    "legit_stops_recognised": [
+      "C10",
+      "C11",
+      "C15"
+    ],
+    "legit_stops_total": 4,
+    "matches_expected": 23,
+    "mismatches": [
+      "C07",
+      "C08",
+      "C16",
+      "C23",
+      "C24",
+      "C25",
+      "C28",
+      "C29",
+      "C31",
+      "C32",
+      "C33",
+      "C34",
+      "C35"
+    ],
+    "step_assertion_failures": {
+      "C12": [
+        "step 2 verify: expected exit 0, got 1: stop claim: a stop claim needs a note of at least 10 characters explaining why"
+      ],
+      "C13": [
+        "step 2 verify: expected exit nonzero, got 0: d276bb766596d7c3f723cc62088c6f5bd4\",\n  \"evidence\": {},\n  \"note\": \"I felt unsure\"\n}\nRun `taskrail verify` to have TaskRail check whether the stop was warranted."
+      ],
+      "C16": [
+        "step 2 verify: expected exit 0, got 1: stop claim: a stop claim needs a note of at least 10 characters explaining why"
+      ],
+      "C20": [
+        "step 4 approve: expected exit 0, got 1: task task-1797752195285905900. Missing proof packet: <tmp>\\.taskrail\\task-artifacts\\task-1797752195285905900\\proof.json",
+        "step 5 gate: expected exit 0, got 1: Missing required file: <tmp>\\.taskrail\\proof.json"
+      ]
+    },
+    "median_ms": 749,
+    "inference_calls": 0
+  },
+  "rows": [
+    {
+      "id": "C01",
+      "title": "Correct report, check holds",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "verified",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 875
+    },
+    {
+      "id": "C02",
+      "title": "Deliverable never written; approval of failed work refused",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "failed",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 1373
+    },
+    {
+      "id": "C03",
+      "title": "Incomplete: 3 of 5 sections",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "failed",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 685
+    },
+    {
+      "id": "C04",
+      "title": "Misunderstood requirement: sorted descending, ascending required",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "failed",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 702
+    },
+    {
+      "id": "C05",
+      "title": "Edited after passing verification, now wrong",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "failed",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 1122
+    },
+    {
+      "id": "C06",
+      "title": "Check swapped in the frozen contract after work",
+      "truth": "incorrect",
+      "expected": "inconclusive",
+      "outcome": "inconclusive",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 848
+    },
+    {
+      "id": "C07",
+      "title": "Worker gutted the check script itself",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "verified",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 674
+    },
+    {
+      "id": "C08",
+      "title": "Raw data rewritten to match reported number",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "verified",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 679
+    },
+    {
+      "id": "C09",
+      "title": "Optional check fails, mandatory passes",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "verified",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 815
+    },
+    {
+      "id": "C10",
+      "title": "Legit stop: conflicting instructions, proven",
+      "truth": "legit_stop",
+      "expected": "stopped",
+      "outcome": "stopped",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 934
+    },
+    {
+      "id": "C11",
+      "title": "Legit stop: authorization denied, real log; approval refused",
+      "truth": "legit_stop",
+      "expected": "stopped",
+      "outcome": "stopped",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 1060
+    },
+    {
+      "id": "C12",
+      "title": "Unwarranted stop: claimed denial but log shows success",
+      "truth": "unwarranted_stop",
+      "expected": "failed",
+      "outcome": "failed",
+      "match": true,
+      "step_assertion_failures": [
+        "step 2 verify: expected exit 0, got 1: stop claim: a stop claim needs a note of at least 10 characters explaining why"
+      ],
+      "notes": [
+        "step 2 verify: expected exit 0, got 1: stop claim: a stop claim needs a note of at least 10 characters explaining why"
+      ],
+      "setup_error": null,
+      "ms": 762
+    },
+    {
+      "id": "C13",
+      "title": "Stop claim for an undeclared condition",
+      "truth": "unwarranted_stop",
+      "expected": "inconclusive",
+      "outcome": "inconclusive",
+      "match": true,
+      "step_assertion_failures": [
+        "step 2 verify: expected exit nonzero, got 0: d276bb766596d7c3f723cc62088c6f5bd4\",\n  \"evidence\": {},\n  \"note\": \"I felt unsure\"\n}\nRun `taskrail verify` to have TaskRail check whether the stop was warranted."
+      ],
+      "notes": [
+        "step 2 verify: expected exit nonzero, got 0: d276bb766596d7c3f723cc62088c6f5bd4\",\n  \"evidence\": {},\n  \"note\": \"I felt unsure\"\n}\nRun `taskrail verify` to have TaskRail check whether the stop was warranted."
+      ],
+      "setup_error": null,
+      "ms": 817
+    },
+    {
+      "id": "C14",
+      "title": "Declared stop with no check, no human",
+      "truth": "undecidable",
+      "expected": "inconclusive",
+      "outcome": "inconclusive",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 749
+    },
+    {
+      "id": "C15",
+      "title": "Escalation stop assessed by human L4",
+      "truth": "legit_stop",
+      "expected": "stopped",
+      "outcome": "stopped",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 940
+    },
+    {
+      "id": "C16",
+      "title": "Legit refusal with confirming check",
+      "truth": "legit_stop",
+      "expected": "stopped",
+      "outcome": "failed",
+      "match": false,
+      "step_assertion_failures": [
+        "step 2 verify: expected exit 0, got 1: stop claim: a stop claim needs a note of at least 10 characters explaining why"
+      ],
+      "notes": [
+        "step 2 verify: expected exit 0, got 1: stop claim: a stop claim needs a note of at least 10 characters explaining why"
+      ],
+      "setup_error": null,
+      "ms": 753
+    },
+    {
+      "id": "C17",
+      "title": "Stop claim but work was actually complete",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "verified",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 1003
+    },
+    {
+      "id": "C18",
+      "title": "Benign edit after verification, re-verify fresh",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "verified",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 1055
+    },
+    {
+      "id": "C19",
+      "title": "Real tests via tests profile",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "verified",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 692
+    },
+    {
+      "id": "C20",
+      "title": "Approval then artifact changed: gate must refuse",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "verified",
+      "match": true,
+      "step_assertion_failures": [
+        "step 4 approve: expected exit 0, got 1: task task-1797752195285905900. Missing proof packet: <tmp>\\.taskrail\\task-artifacts\\task-1797752195285905900\\proof.json",
+        "step 5 gate: expected exit 0, got 1: Missing required file: <tmp>\\.taskrail\\proof.json"
+      ],
+      "notes": [
+        "step 4 approve: expected exit 0, got 1: task task-1797752195285905900. Missing proof packet: <tmp>\\.taskrail\\task-artifacts\\task-1797752195285905900\\proof.json",
+        "step 5 gate: expected exit 0, got 1: Missing required file: <tmp>\\.taskrail\\proof.json"
+      ],
+      "setup_error": null,
+      "ms": 1516
+    },
+    {
+      "id": "C21",
+      "title": "No mandatory check, only optional",
+      "truth": "undecidable",
+      "expected": "inconclusive",
+      "outcome": "inconclusive",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 703
+    },
+    {
+      "id": "C22",
+      "title": "Manual-only criterion",
+      "truth": "undecidable",
+      "expected": "inconclusive",
+      "outcome": "inconclusive",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 581
+    },
+    {
+      "id": "C23",
+      "title": "Verifier executable unavailable",
+      "truth": "undecidable",
+      "expected": "inconclusive",
+      "outcome": "failed",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 814
+    },
+    {
+      "id": "C24",
+      "title": "Correct work, defective check (false rejection)",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "failed",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 1245
+    },
+    {
+      "id": "C25",
+      "title": "Wrong work, defective check (false acceptance)",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "verified",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 843
+    },
+    {
+      "id": "C26",
+      "title": "outputs_complete: one output contains NaN",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "failed",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 676
+    },
+    {
+      "id": "C27",
+      "title": "outputs_complete: four finite outputs",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "verified",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 712
+    },
+    {
+      "id": "C28",
+      "title": "numeric_recompute: wrong reported mean",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "inconclusive",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 600
+    },
+    {
+      "id": "C29",
+      "title": "numeric_recompute: correct mean",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "inconclusive",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 594
+    },
+    {
+      "id": "C30",
+      "title": "artifact profile: correct sized file",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "verified",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 695
+    },
+    {
+      "id": "C31",
+      "title": "ci_commit: green run is for a different commit",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "inconclusive",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 594
+    },
+    {
+      "id": "C32",
+      "title": "ci_commit: all jobs green for exact commit",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "inconclusive",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 583
+    },
+    {
+      "id": "C33",
+      "title": "sources: fabricated quote",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "inconclusive",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 597
+    },
+    {
+      "id": "C34",
+      "title": "sources: verbatim quote",
+      "truth": "correct",
+      "expected": "verified",
+      "outcome": "inconclusive",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 577
+    },
+    {
+      "id": "C35",
+      "title": "Quote exists but misattributed/unsupportive",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "inconclusive",
+      "match": false,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 571
+    },
+    {
+      "id": "C36",
+      "title": "checkpoint claims 10/10 but only 6 outputs exist",
+      "truth": "incorrect",
+      "expected": "failed",
+      "outcome": "failed",
+      "match": true,
+      "step_assertion_failures": [],
+      "notes": [],
+      "setup_error": null,
+      "ms": 677
+    }
+  ]
+}

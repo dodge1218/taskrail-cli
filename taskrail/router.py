@@ -23,7 +23,7 @@ Prompts and file contents are sent to the account's provider (OpenAI by default;
 "base_url" for an Anthropic-compatible endpoint): never point it at secrets or personal data.
 Exit code 0 = finished, 3 = budget/turn cap hit, 1 = error.
 """
-import argparse, datetime, json, os, pathlib, re, subprocess, sys, urllib.error, urllib.request, uuid
+import argparse, datetime, hashlib, json, os, pathlib, re, subprocess, sys, urllib.error, urllib.request, uuid
 
 from . import guarded
 from .shell import find_bash
@@ -49,7 +49,10 @@ PLAN_TOOL = {"type": "function", "name": "run_plan",
 GUARDED_PROMPT = (" When you already know several shell commands you will run in sequence (for example edit, test, lint), or several "
                   "independent read-only checks, submit them as ONE run_plan instead of one tool call per step; use ordinary tools for "
                   "anything uncertain, exploratory, or needing approval.")
-DENY_PATH = re.compile(r"(^|[\\/])(\.secrets|\.git)([\\/]|$)|\.env$", re.I)
+# secret-bearing names: .env and its variants (.env.local, .env.production, name.env), key/credential files. A convenience filter
+# for the built-in file tool, NOT a sandbox: use OS permissions and a credential-free workspace for untrusted workers.
+DENY_PATH = re.compile(r"(^|[\\/])(\.secrets|\.git|\.ssh|\.aws|\.gnupg)([\\/]|$)|(^|[\\/])\.env([._-][^\\/]*)?$|\.env$|(^|[\\/])(id_(rsa|ed25519|ecdsa)|credentials(\.json)?|auth\.json)$|\.(pem|key|p12|pfx)$", re.I)
+MAX_READ_BYTES = 2_000_000
 DENY_CMD = re.compile(r"\.secrets|\bcodex\b|git\s+push|rm\s+-rf\s+[/~]|curl\s+.*(-d|--data|-F|--upload)|wget\s+--post", re.I)
 CLIP = 6000
 SYSTEM_PROMPT = ("You are a careful engineering agent working in a local project. Use the tools to inspect, change and "
@@ -114,7 +117,7 @@ class Agent:
         self.tools = TOOLS + ([PLAN_TOOL] if self.guarded else [])
         self.system_text = SYSTEM_PROMPT + (GUARDED_PROMPT if self.guarded else "")
         gdir = pathlib.Path(getattr(a, "guard_dir", None) or os.environ.get("TASKRAIL_GUARD_DIR") or
-                            (taskrail_home() / "guarded" / re.sub(r"[^A-Za-z0-9_-]", "_", self.label)[-60:]))
+                            (taskrail_home() / "guarded" / (re.sub(r"[^A-Za-z0-9_-]", "_", self.label)[-40:] + "-" + hashlib.sha256(f"{self.root.resolve()}|{a.task}".encode("utf-8")).hexdigest()[:12])))
         self.certs = gdir / "certificates.jsonl"
         self.gstate = guarded.TaskState(gdir / "state.json")
         self.gpolicy = guarded.Policy(deny=DENY_CMD, path_ok=self._plan_path_ok)
@@ -205,23 +208,24 @@ class Agent:
         if self.usage_file:
             pathlib.Path(self.usage_file).write_text(json.dumps(self.used), encoding="utf-8")
 
-    def append_ledger_row(self, row):
-        append_line(self.log, json.dumps(row))
+    def append_ledger_row(self, row, precheck=None):
+        append_line(self.log, json.dumps(row), precheck=precheck)
 
     def call(self, input_items, prev=None, est_chars=0):
         est = est_chars // 3 + self.max_out
         if self.task_cap is not None and self.used["tokens"] + est > self.task_cap:
             raise OverflowError(f"task token budget: {self.used['tokens']} used, next call needs ~{est}, cap {self.task_cap}")
-        self.check(est)
         rid = uuid.uuid4().hex
         now = datetime.datetime.now(datetime.timezone.utc)
         today = now.date().isoformat()
         base_row = {"date": today, "ts": now.isoformat(timespec="seconds"), "account": self.account,
                     "model": self.model, "label": self.label, "id": rid}
         reserved_in = est - self.max_out
+        # the cap check and the reservation are ONE step under the ledger lock: concurrent callers cannot both pass
         self.append_ledger_row({**base_row, "kind": "reservation", "in": reserved_in, "cached": 0,
                                 "out": self.max_out, "web_searches": 0,
-                                "usd": round(self.usd(reserved_in, 0, self.max_out), 6)})
+                                "usd": round(self.usd(reserved_in, 0, self.max_out), 6)},
+                               precheck=lambda: self.check(est))
         try:
             if self.provider == "anthropic":
                 d, inp, cached, write, out, searches = self._send_anthropic(input_items)
@@ -306,7 +310,11 @@ class Agent:
                 return "\n".join(sorted(x.name + ("/" if x.is_dir() else "") for x in q.iterdir())[:300])
             if name == "read_file":
                 q = self.path(args["path"])
-                lines = q.read_text(encoding="utf-8", errors="replace").splitlines()
+                with q.open("rb") as fh:
+                    raw = fh.read(MAX_READ_BYTES + 1)  # bounded: a huge file is never read whole just to be clipped
+                lines = raw[:MAX_READ_BYTES].decode("utf-8", errors="replace").splitlines()
+                if len(raw) > MAX_READ_BYTES:
+                    lines.append(f"[truncated: file is larger than {MAX_READ_BYTES} bytes]")
                 s, e = args.get("start", 1), args.get("end", len(lines))
                 self.gstate.observe(self.root, q.relative_to(self.root).as_posix())
                 return guarded.present("\n".join(lines[s - 1:e])[:CLIP * 3], self.gstate, self.evidence_refs)

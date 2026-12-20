@@ -1,6 +1,6 @@
 # TaskRail
 
-**Run agents. Control inference spending. Verify results.**
+**Your agent says the work is done. TaskRail checks.**
 
 [![release](https://img.shields.io/github/v/release/dodge1218/taskrail-cli)](https://github.com/dodge1218/taskrail-cli/releases)
 [![tests](https://github.com/dodge1218/taskrail-cli/actions/workflows/test.yml/badge.svg)](https://github.com/dodge1218/taskrail-cli/actions/workflows/test.yml)
@@ -8,79 +8,130 @@
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![maturity](https://img.shields.io/badge/maturity-alpha-orange)
 
-TaskRail is an open-source, runtime-agnostic toolkit for **executing, verifying and budgeting agent work**. It works alongside the agents and subscriptions you already use, through a CLI or MCP tools. No new chat interface, daemon, hosted service or model; the core is Python standard library only.
+Give your AI agents more autonomy while spending fewer tokens, needing less supervision, and **verifying the work they actually deliver**. TaskRail is an open-source, runtime-agnostic layer that sits beside Claude Code, Codex, OpenClaw or any agent you can call from a shell or MCP. Standard library only, no accounts, no new chat interface.
 
-Every task gets a spec, a budget and an **acceptance check that TaskRail runs itself**, so "done" means the check passed, not that the worker said so. Spending is tracked by who paid: cash, prepaid subscription or free credit. If you run substantial AI workloads, the number that matters is **cost and tokens per *verified* success**; TaskRail measures exactly that.
+**What you get**
 
-[Quickstart](#quickstart) · [Measured results](#measured-results) · [Proof Lab](#proof-lab-benchmark-your-own-workload) · [OpenClaw](#mcp-and-openclaw) · [Docs](#documentation)
+| | |
+|---|---|
+| **Fewer tokens** | Bounded context instead of ever-growing history: 73% fewer processed tokens per run in one controlled experiment ([results](#what-the-benchmarks-demonstrate)). |
+| **More from what you already pay for** | Route across free keys, prepaid subscriptions and metered APIs with caps and no silent paid fallback; account for each by who actually paid. |
+| **Longer tasks, safely** | Budgets, time limits, checkpoints, interrupted-run recovery, per-account caps. |
+| **Verified, not reported** | Acceptance checks are frozen before work starts and run by TaskRail. A success exit code is not evidence. Missing or stale evidence is *inconclusive*, never a pass. |
+| **Less supervision** | Deterministic checks decide routine work with zero extra inference; you are pulled in only for inconclusive evidence or consequential actions. |
+| **A record you can audit** | What ran, what it consumed, and the evidence behind "done", tied to the exact files. |
 
-## Measured results
+[Try it in 5 minutes](#try-it-in-five-minutes) · [Verification](#how-do-you-know-the-agent-actually-finished) · [Benchmarks](#what-the-benchmarks-demonstrate) · [Integrate](#integrate-with-your-workflow) · [Docs](#documentation)
 
-From one preregistered 240-run experiment (Exp. 2: bounded context vs full history, same model, same tasks, failures included). These are experimental results, not guaranteed savings.
+## What problem does this solve?
+
+Agent work fails in four quiet ways: **it is claimed done but is not** (a script returns exit 0 on incomplete data; CI is green for the previous commit), **it burns context** re-reading its own history, **it spends the wrong resource** (cash when a subscription had capacity), and **nobody can say afterwards what happened**. Reviewing every task by hand removes the point of having an agent. TaskRail makes the routine part automatic and the exceptional part visible.
+
+Before and after, for a 20-case numerical job:
+
+| | Without TaskRail | With TaskRail |
+|---|---|---|
+| Agent finishes, report script prints "OK", exit 0 | Orchestrator accepts; 3 cases silently missing | `taskrail verify` fails: *only 19 of 20 outputs; recomputed mean disagrees with the reported one* |
+| Dependent task starts | On the unverified result | Blocked until the result is verified |
+| Someone edits the summary after sign-off | Still "approved" | Approval is invalid: the digest it was bound to changed |
+| Spend | Whatever the agent used | Reserved against a cap before each call, settled after, by who paid |
+
+## How do you know the agent actually finished?
+
+Real output of [`examples/verification_demo.py`](examples/verification_demo.py) (synthetic data, no model, no cost; paths shortened). A worker runs 20 simulations; its reporting script prints `REPORT OK` and exits 0, but three cases produced no usable data:
+
+```console
+$ taskrail new "run 20 cases and report the mean energy" --deliverable summary.json \
+    --check 'profile:outputs_complete:{"dir":"out","pattern":"case_*.json","expected":20}' \
+    --check 'profile:numeric_recompute:{"raw":"results.csv","column":"energy","stat":"mean","reported":"summary.json","reported_key":"mean_energy","expected_rows":20}'
+$ taskrail run --adapter shell --command "python sim.py"        # worker finishes, exit 0
+$ taskrail verify
+failed: mandatory check failed: outputs_complete - only 19 of 20 expected outputs found; mandatory check failed: numeric_recompute - raw data has 17 rows, expected 20 (incomplete)
+next: correct (worker) - verification failed; bounded correction or stop          [exit 1]
+$ taskrail approve --by you                                     # refused: verification failed
+$ taskrail run ... ; taskrail proof --check-acceptance --strict
+Verification: verified                                                              [exit 0]
+$ taskrail approve --by you && taskrail gate publish
+Gate passed for publish. Approval is recorded.                                      [exit 0]
+# someone edits summary.json afterwards:
+$ taskrail gate publish
+Blocked publish: the approval no longer covers the current work (artifacts_digest changed since approval; the work is no longer verified). Re-verify and approve again.   [exit 1]
+```
+
+A second case in the same demo: a green CI run exists, but for an older commit, so `ci_commit` rejects it as stale. The scenario is modelled on a *class* of failure; it reproduces no real incident, and TaskRail did not discover any historical one.
+
+**How it works.** (1) At `taskrail new` the success definition (objective, mandatory/optional checks, deliverables, constraints, level) is frozen as a versioned contract. (2) TaskRail runs the checks itself, preferring primary evidence: [eight built-in profiles](docs/VERIFICATION.md#profiles-taskrail-verify-profiles-for-the-full-declarations) recompute statistics from raw data, check output completeness, reconcile exports against sources, check the CI run for *exactly* this commit, and so on. (3) The result is `verified`, `failed`, `inconclusive` or `stopped` (a declared, evidenced reason to stop: missing authorization, conflicting instructions, escalation, refusal; never success, never approvable); each is bound to the contract and the deliverables, and goes stale if either changes. (4) Intelligence and attention are spent by exception: an independent assessment (L2/L3) or a human (L4) only when evidence is missing, conflicting or the action is consequential; merge/publish/submit **always** needs a human. Details: [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
+**What this does not do.** It is not a sandbox, it does not know ground truth (a wrong check gives a wrong verdict), and a worker that can write `.taskrail/` can forge local evidence unless you [seal it outside the worker's reach](docs/TRUST_BOUNDARY.md). Reward hacking is reduced, not prevented.
+
+## How is it different from native subagents?
+
+Native subagents (Claude Code, Codex, OpenClaw) give you parallel workers and, in some runtimes, context compaction. They do not give you an independent check that the work is correct, one ledger across providers, or an approval tied to evidence. TaskRail is the layer around them, not a replacement. We have **not** measured TaskRail against tuned native settings: for context reduction alone it has no demonstrated advantage over them ([decision report](docs/DECISION_REPORT.md)). Its distinct parts are the verification contract, the cross-provider budget and the proof record.
+
+| Capability | Standalone TaskRail (stdlib, any OS) | Needs something else |
+|---|---|---|
+| Contract, verification, profiles, approval binding, gates, spend ledger, routing, MCP server | yes | |
+| Protection from a hostile worker | | OS isolation, a seal directory/key outside the worker's reach |
+| Model-written review (L2/L3) | records and binds the verdict, builds the reviewer packet | a reviewer you run (the allocator chooses; not wired end to end) |
+| Context reduction beyond bounded delivery | experimental, offline-replayed | a context engine (e.g. ContextClaw) or the runtime's own compaction |
+| Subscription / provider usage | reads local usage records you point it at | the provider's own login and CLI |
+| OpenClaw | CLI delegation demonstrated once; MCP registration | OpenClaw 2026.4.9 tested; MCP tool calls through it **not** demonstrated |
+
+## What the benchmarks demonstrate
+
+**Context and cost** (one preregistered 240-run experiment, Exp. 2: bounded context vs full history, same small model, same tasks, failures included). Experimental results, not guaranteed savings.
 
 | | Full history | Bounded context | Change | Source |
 |---|---:|---:|---:|---|
 | Processed tokens per run | 641k | 170k | **73% fewer** | [Exp. 2](docs/research/EXP2_RESULT.md) |
 | Tokens per verified success | 836k | 232k | **72% fewer** | [Exp. 2](docs/research/EXP2_RESULT.md) |
 | Ledger cost per verified success | $0.0249 | $0.0159 | **36% lower** | [Exp. 2](docs/research/EXP2_RESULT.md) |
-| Verified success | 46/60 | 44/60 | inconclusive: paired 95% CI for the difference is −17 to +10.5 points | [Proof Lab](benchmarks/RESULTS.md) |
+| Verified success | 46/60 | 44/60 | inconclusive: paired 95% CI −17 to +10.5 points | [Proof Lab](benchmarks/RESULTS.md) |
 
-**798 primary controlled executions** across four preregistered studies (pilot 240, Exp. 2 240, Exp. 3 48, Exp. 4 270); every worker is a small model (Haiku 5.5; one Exp. 4 arm also used a Sonnet 5.5 reviewer), with failures counted.
+798 controlled executions across four studies (small workers, mostly Haiku 5.5). **Measured:** tokens and calls from provider usage records. **Modeled:** dollars are list price x measured usage, not invoices. **Not established:** quality parity, production savings, latency, superiority to other harnesses. Negative results are published (one context variant passed 1/12 vs 10/12; guarded execution *added* ~26% tokens; no supervision policy demonstrably helped): [docs/RESEARCH.md](docs/RESEARCH.md).
 
-- **Measured:** tokens and calls from provider usage records. **Modeled:** dollars are list price x measured usage from the router ledger, not invoices; some large-history estimates include a modeled long-prompt price tier. **Cash** was not measured per arm.
-- **Not established:** general quality parity, production savings, latency, or superiority to other harnesses. We have not measured production workloads.
-- **Negative results are published:** one context variant passed 1/12 runs against 10/12, a guarded-execution pilot *added* ~26% tokens, and no supervision policy demonstrably helped. See [research results and limitations](docs/RESEARCH.md).
+**Verification** (zero model calls, zero cost; two sets, both synthetic and scripted). *Our own 23 cases* (we wrote verifier and cases): a worker's self-report accepted all 14 incorrect ones; TaskRail accepted none, falsely rejected one (a defective criterion) and escalated five it could not decide. *42 cases designed by a separate agent that saw only the public documentation*, frozen by hash before the run: TaskRail falsely accepted **4 of 16** incorrect cases, rejected **1** correct one (a wrong check), escalated **0** of 18 correct ones unnecessarily, and recognised **4 of 4** legitimate stops. The misses are exactly the documented limits: a worker that rewrites its own check or raw data, a wrong check, and a quote that exists but says the opposite. The first run also exposed gaps in our documentation and one real verifier defect (an unrunnable check was reported as a failure instead of missing evidence); all are fixed and the first-run results are kept. These show the mechanism, not real-world error rates. [Full report](docs/research/VERIFICATION_BENCHMARK.md). Not measured: a reviewer-model arm, native orchestration, human time.
 
-## Quickstart
+## Try it in five minutes
 
 ```bash
 git clone https://github.com/dodge1218/taskrail-cli taskrail && cd taskrail
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install .
-python examples/first_run.py                            # no API key, no account: pass, fail and approval gate
+python examples/first_run.py                            # pass, fail and approval gate: no key, no account
+python examples/verification_demo.py                    # an agent reports success on incomplete data; TaskRail catches it
 ```
 
-The same flow by hand, in any project directory (real output; paths shortened):
+By hand, in any project directory (real output; paths shortened):
 
 ```console
 $ taskrail init --name demo
-Initialized TaskRail state at <project>/.taskrail
 $ taskrail new "write hello.txt" --check-command "python -c \"assert open('hello.txt').read()=='hi'\""
-Wrote <project>/.taskrail/tasks/task-1797738526801149200.json
-Active task: task-1797738526801149200
 $ taskrail context --repo .
-Wrote <project>/.taskrail/task-artifacts/task-1797738526801149200/context.json with 0 included files
-$ taskrail run --adapter shell --command "python -c \"open('hello.txt','w').write('hi')\""      # your agent command goes here
-Worker run run-1797738527444718500 finished as idle. Artifacts: <project>/.taskrail/task-artifacts/...
+$ taskrail run --adapter shell --command "python -c \"open('hello.txt','w').write('hi')\""     # your agent command goes here
 $ taskrail proof --check-acceptance --strict            # exit 0 only if TaskRail's own check passes
-Wrote <project>/.taskrail/task-artifacts/task-1797738526801149200/proof.json      [exit 0]
+Verification: verified                                                              [exit 0]
 $ taskrail gate publish                                  # nothing becomes shared state without a human
-Blocked publish: proof exists but approval is not recorded.                          [exit 1]
+Blocked publish: proof exists but approval is not recorded.                         [exit 1]
 $ taskrail approve --by you
-Approved task task-1797738526801149200.
 $ taskrail gate publish
-Gate passed for publish. Approval is recorded.                                       [exit 0]
+Gate passed for publish. Approval is recorded.                                      [exit 0]
 ```
 
-Point `--command` at a real agent (`codex exec ...`, `claude -p ...`); TaskRail does not care which. Resource accounting, on synthetic sample data (`python examples/resource_accounting/make_sample.py`):
+## Integrate with your workflow
 
-```text
-TASKRAIL RESOURCE STATUS
-Resources, rolling7 window 2026-12-12 to 2026-12-19 (calculated):
-  api_key (metered): $0.04  tokens 42,500
-  codex_plan: fee not configured
-    Weekly allowance:        unavailable (no provider telemetry)
-    Weekly tokens:           71,300  [observed]  API-equivalent unavailable (reference)
-  Actual marginal cash:      $0.04
-  API-equivalent value:      $0.04*  [reference, never the objective]
-```
+- **Any agent:** point `--command` at it (`codex exec ...`, `claude -p ...`); TaskRail does not care which.
+- **MCP:** `claude mcp add taskrail -- taskrail-mcp` or `codex mcp add taskrail -- taskrail-mcp`. Tools: `init, new, use, tasks, status, context, run, proof, review, gate`; `approve` is deliberately absent. [docs/MCP.md](docs/MCP.md)
+- **Your orchestrator's planning turn:** `taskrail verify plan` prints six questions (what is success, what evidence, what can be recomputed, what could mislead, what must stay invariant, what cannot be verified); save the answers with `taskrail new --verification-plan plan.json`. No extra model call; whatever you list as unverifiable is reported as *not covered*.
+- **Existing tasks:** tasks created before 0.2.0 are frozen at first use. Behaviour changes are listed in the [CHANGELOG](CHANGELOG.md): the default dependency gate is now `verified`, and `approve` refuses unverified work unless you pass `--accept-unverified --note "why"`.
+- **Providers and cost:** `taskrail-onboard`, then `taskrail resources report`. TaskRail never stores provider credentials. [Resources](docs/RESOURCES.md) · [Providers](docs/PROVIDERS.md)
 
 ## Core capabilities
 
 | Outcome | What you get | Status |
 |---|---|---|
-| Know it is done | Task specs, independent acceptance checks, proof packets with hashes and evidence labels | Alpha, tested |
-| Human stays in control | Approval gates; the MCP server cannot approve its own work | Alpha, tested |
+| Know it is done | Frozen acceptance contract, checks TaskRail runs itself, `verified / failed / inconclusive`, evidence bound to the exact files, eight verification profiles | Alpha, tested |
+| Human stays in control | Approval gates bound to the verified state (any later change invalidates them); the MCP server cannot approve its own work | Alpha, tested |
 | Survive interruptions | Interrupted-run detection, timeouts, per-account caps, re-runnable tasks | Alpha, tested |
 | Route across providers | Free keys, subscription CLIs (Codex, Claude, Gemini), metered APIs, SSH workers; ordered lanes, caps, no silent paid fallback | Alpha, tested |
 | Know what you spend | One ledger for metered, subscription, free and local usage, each value marked observed / calculated / reported / estimated / unavailable | Alpha, tested |
@@ -156,7 +207,7 @@ The 798 controlled executions, negative results, frozen designs and raw data: [d
 
 [Architecture](docs/ARCHITECTURE.md) · [Resources](docs/RESOURCES.md) · [Providers](docs/PROVIDERS.md) · [MCP](docs/MCP.md) · [OpenClaw](docs/OPENCLAW.md) · [Policy gates](docs/POLICY-GATES.md) · [Adapter contracts](docs/ADAPTER-CONTRACTS.md) · [Compatibility](docs/COMPATIBILITY.md) · [Decision report: native vs TaskRail](docs/DECISION_REPORT.md) · [Prior art and licences](docs/PRIOR_ART.md) · [Protected-context replay](docs/research/PROTECTED_CONTEXT_REPLAY.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Changelog](CHANGELOG.md) · [Release notes 0.1.0](docs/RELEASE_NOTES_0.1.0.md)
 
-Release evidence: 308 tests, 16/16 independent MCP conformance checks and 35/35 release checks; CI on Windows, Linux and macOS; clean-install validation on Windows and two Linux hosts. Details: [compatibility](docs/COMPATIBILITY.md).
+Release evidence (0.2.0): 369 tests (clean checkout on Windows, and on Linux with Python 3.12 and 3.14), 16/16 independent MCP conformance checks and 35/35 release checks; CI on Windows, Linux and macOS; clean-install validation on Windows and one Linux host (the second Linux host's evidence is from 0.1.0; see COMPATIBILITY). Details: [compatibility](docs/COMPATIBILITY.md).
 
 ## Contributing
 

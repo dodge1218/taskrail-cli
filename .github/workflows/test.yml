@@ -1,7 +1,12 @@
 name: tests
 on:
   push:
+    branches-ignore: [audit, proof-lab]   # dev pointer branches share commits with main; running them triples private-repo minutes
   pull_request:
+  workflow_dispatch:
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     strategy:

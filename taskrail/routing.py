@@ -212,9 +212,8 @@ def meter_remaining(acct, name, home):
     return low
 
 
-def check_cli(acct, name, log, home=None):
-    if acct.get("allow_paid_wrapper") and not acct.get("paid"):
-        raise SystemExit(f"account {name}: allow_paid_wrapper requires paid: true (a subscription lane may never use a paid wrapper)")
+def cap_check(acct, name, log):
+    """Budget and request-count limits for one CLI lane. Pure reads, safe to run inside the ledger lock."""
     if acct.get("paid"):
         try:
             haircut = require_reliable(log, free=False)  # paid lane: its own ledger must be trustworthy
@@ -232,6 +231,12 @@ def check_cli(acct, name, log, home=None):
         used, cap = requests_today(log, name), int(acct["cap"])
         if used >= cap:
             raise OverflowError(f"account {name}: {used}/{cap} requests used today")
+
+
+def check_cli(acct, name, log, home=None):
+    if acct.get("allow_paid_wrapper") and not acct.get("paid"):
+        raise SystemExit(f"account {name}: allow_paid_wrapper requires paid: true (a subscription lane may never use a paid wrapper)")
+    cap_check(acct, name, log)
     host = host_of(acct, name)
     if host:
         rc, _ = remote_probe(host, "command -v " + shlex.quote(acct["cmd"][0]))
@@ -278,7 +283,8 @@ def run_cli(cfg, name, task_text, root, log, label, home):
     est = float(acct.get("usd_per_request", 0.0)) if acct.get("paid") else 0.0
     extra = {"billing": "estimate"} if acct.get("paid") else {}
     append_line(log, json.dumps({**base, "kind": "reservation", "in": 0, "cached": 0, "out": 0,
-                                 "web_searches": 0, "usd": est, "requests": 1, **extra}))
+                                 "web_searches": 0, "usd": est, "requests": 1, **extra}),
+                precheck=lambda: cap_check(acct, name, log))  # check + reserve are one atomic step
     pools.mark_used(home, name)
     try:
         if host:

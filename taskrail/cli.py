@@ -17,6 +17,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from . import profiles, verify
+
 
 STATE_DIR = ".taskrail"
 TASK_SPEC = "task.json"
@@ -48,14 +50,14 @@ DEFAULT_PROOF_POLICY = {
     "allow_pending_manual_checks": True,
     "allow_shell_adapter": True,
     "allow_live_adapter_templates": False,
-    "dependency_gate": "proof_ready",
+    "dependency_gate": "verified",  # 0.2.0: was "proof_ready" (a proof packet existing is not verification)
     "allow_outbound_notifications": False,
     "allow_queue_dispatch": False,
 }
 
 WORKER_ROLES = {"builder", "verifier", "reviewer", "checkpointer"}
 WORKER_ROLE_ORDER = {"builder": 0, "verifier": 1, "reviewer": 2, "checkpointer": 3}
-DEPENDENCY_GATES = {"proof_ready", "approved"}
+DEPENDENCY_GATES = {"verified", "proof_ready", "approved"}
 
 DEFAULT_EXCLUDED_DIRS = {
     ".git",
@@ -102,7 +104,8 @@ def active_or_legacy_artifact_path(root: Path, name: str) -> Path:
 
 def read_json(path: Path) -> dict[str, Any]:
     if not path.exists():
-        raise SystemExit(f"Missing required file: {path}")
+        hint = {"context.json": " (run `taskrail context --repo .` first)", "proof.json": " (run `taskrail proof` first)", "task.json": " (run `taskrail new` first)"}.get(path.name, "")
+        raise SystemExit(f"Missing required file: {path}{hint}")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -252,6 +255,10 @@ def active_task_id(root: Path) -> str:
 
 def task_file_path(root: Path, task_id: str | None = None) -> Path:
     task_id = task_id or active_task_id(root)
+    try:
+        verify.check_task_id(task_id)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
     return state_path(root, TASKS_DIR, f"{task_id}.json")
 
 
@@ -291,7 +298,7 @@ def list_tasks(root: Path) -> list[dict[str, Any]]:
 
 def task_dependency_blockers(root: Path, task: dict[str, Any], policy: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     policy = policy or read_proof_policy(root)
-    dependency_gate = policy.get("dependency_gate", "proof_ready")
+    dependency_gate = policy.get("dependency_gate", "verified")
     blockers: list[dict[str, Any]] = []
     for dependency_id in task.get("dependencies", []):
         dependency_path = task_file_path(root, dependency_id)
@@ -311,8 +318,12 @@ def task_dependency_blockers(root: Path, task: dict[str, Any], policy: dict[str,
         state = dependency.get("execution", {}).get("state")
         approval = dependency.get("approval", {}).get("status")
         if dependency_gate == "approved":
-            blocked = approval != "approved"
-            reason = "dependency is not approved"
+            blocked = approval != "approved" or bool(verify.approval_problems(state_path(root), root, dependency, dependency.get("approval", {}), policy))
+            reason = "dependency is not approved (or its approval is stale)"
+        elif dependency_gate == "verified":
+            vs = verify.current_state(state_path(root), root, dependency, policy)
+            blocked = vs["status"] != "verified" or not vs["fresh"]
+            reason = f"dependency is not verified ({vs['status']}{'' if vs['fresh'] else ', stale'}: {'; '.join(vs['reasons'][:2]) or 'no evidence'})"
         else:
             blocked = state not in {"proof_ready", "approved"} and approval != "approved"
             reason = "dependency is not proof_ready"
@@ -379,7 +390,7 @@ def build_queue_snapshot(root: Path) -> dict[str, Any]:
     }
     snapshot = {
         "created_at": utc_now(),
-        "policy": {"dependency_gate": policy.get("dependency_gate", "proof_ready")},
+        "policy": {"dependency_gate": policy.get("dependency_gate", "verified")},
         "counts": {name: len(group) for name, group in groups.items()},
         "groups": groups,
     }
@@ -1329,7 +1340,37 @@ def command_new(args: argparse.Namespace) -> int:
         max_minutes=args.max_minutes,
         max_no_progress_checkpoints=args.max_no_progress_checkpoints,
     )
+    for raw in (args.optional_check or []):
+        chk = parse_acceptance_check(raw)
+        chk["mandatory"] = False
+        task["acceptance_checks"].append(chk)
+    task["deliverables"] = list(args.deliverable or [])
+    if getattr(args, "stop_condition", None):
+        conds = []
+        for raw in args.stop_condition:
+            if raw.lstrip().startswith("{"):
+                d = json.loads(raw)
+            else:
+                parts = raw.split(":", 3)  # kind:id:description[:check]
+                if len(parts) < 3:
+                    raise SystemExit("--stop-condition expects KIND:ID:DESCRIPTION[:CHECK] or a JSON object")
+                d = {"kind": parts[0], "id": parts[1], "description": parts[2], **({"check": parts[3]} if len(parts) > 3 else {})}
+            if isinstance(d.get("check"), str):
+                d["check"] = parse_acceptance_check(d["check"])
+            conds.append(d)
+        bad = verify.stop_problems(conds)
+        if bad:
+            raise SystemExit("stop conditions: " + "; ".join(bad))
+        task["stop_conditions"] = conds
+    if args.verification_plan:
+        plan = json.loads(Path(args.verification_plan).read_text(encoding="utf-8"))
+        bad = verify.plan_problems(plan)
+        if bad:
+            raise SystemExit("verification plan: " + "; ".join(bad))
+        task["verification_plan"] = plan  # the orchestrator's own answers from its planning turn; no extra model call
+    task["verification_config"] = {"level": args.level, "consequential": bool(args.consequential), "human_required_for": []}
     write_task(root, task)
+    verify.freeze_contract(state_path(root), task, reason="created")  # the success definition is frozen before any dispatch
     sync_active_artifact_mirrors(root, task["id"])
     append_event(root, "task_created", {"task_id": task["id"], "goal": args.goal})
     print(f"Wrote {task_file_path(root, task['id'])}")
@@ -1928,6 +1969,11 @@ def command_queue(args: argparse.Namespace) -> int:
 
 
 def parse_acceptance_check(raw: str) -> dict[str, str]:
+    if raw.startswith("profile:"):
+        try:
+            return profiles.parse_check(raw)
+        except ValueError as exc:
+            raise SystemExit(f"bad profile check {raw[:60]!r}: {exc}")
     if raw.startswith("cmd:"):
         command = raw.removeprefix("cmd:").strip()
         name = command.split()[0] if command else "command_check"
@@ -2073,6 +2119,17 @@ def recover_interrupted(root: Path, task: dict[str, Any]) -> dict[str, Any]:
     return task
 
 
+def require_intact_contract(root: Path, task: dict[str, Any]) -> None:
+    """Freeze legacy tasks on first use; refuse to dispatch when the success definition was edited after freezing."""
+    state = state_path(root)
+    if not verify.latest_contract(state, task["id"]):
+        verify.freeze_contract(state, task, reason="frozen at first dispatch (task predates contracts)")
+        return
+    probs = [p for p in verify.contract_problems(state, task) if "task definition changed" in p or "own hash" in p or "seal" in p]
+    if probs:
+        raise SystemExit("Refusing to dispatch: " + "; ".join(probs))
+
+
 def command_run(args: argparse.Namespace) -> int:
     root = current_root()
     ensure_initialized(root)
@@ -2083,6 +2140,7 @@ def command_run(args: argparse.Namespace) -> int:
 
     enforce_dependency_gate(root, task)
     validate_runnable_task(task, context)
+    require_intact_contract(root, task)
 
     if args.dry:
         return run_dry(root, task, context)
@@ -2471,19 +2529,42 @@ def command_proof(args: argparse.Namespace) -> int:
         },
         "event_count": len(events),
     }
+    vrec = record_verification(root, task, acceptance_results, policy)
+    proof["verification"] = {k: vrec[k] for k in ("status", "reasons", "contract_sha", "artifacts_digest", "record_sha", "level_required", "trust")}
     proof_path = task_artifact_path(root, PROOF_PACKET, task["id"])
     write_json(proof_path, proof)
     mirror_file(proof_path, state_path(root, PROOF_PACKET))
     task["updated_at"] = proof["created_at"]
-    task["execution"]["state"] = "proof_ready"
+    task["execution"]["state"] = "proof_ready"  # evidence generated; this is NOT verification (see task["verification"])
+    task["verification"] = {"status": vrec["status"], "record_sha": vrec["record_sha"], "checked_at": vrec["created_at"]}
     write_task(root, task)
     append_event(root, "proof_packet_created", {"task_id": task["id"], "state": "proof_ready"})
     append_notification(root, "task_proof_ready", task["id"], {"proof_path": str(proof_path)})
     append_notification(root, "task_approval_waiting", task["id"], {"proof_path": str(proof_path)})
     print(f"Wrote {proof_path}")
-    if args.strict and proof_has_failures(proof):
-        raise SystemExit("Proof created, but strict acceptance failed.")
+    print(f"Verification: {vrec['status']}" + (" - " + "; ".join(vrec["reasons"][:3]) if vrec["reasons"] else ""))
+    if args.strict and (proof_has_failures(proof) or vrec["status"] != "verified"):
+        raise SystemExit("Proof created, but strict verification did not pass.")
     return 0
+
+
+def record_verification(root: Path, task: dict[str, Any], acceptance_results: list[dict[str, Any]], policy: dict[str, Any]) -> dict[str, Any]:
+    """Judge the results against the FROZEN contract (not against whatever the task file says now) and store the record."""
+    state = state_path(root)
+    if not verify.latest_contract(state, task["id"]):
+        verify.freeze_contract(state, task, reason="frozen at first proof (task predates contracts)")
+    contract = verify.latest_contract(state, task["id"])
+    problems = verify.contract_problems(state, task)
+    art = verify.deliverable_digests(root, contract.get("deliverables", []))
+    claim = verify.load_stop_claim(state, task["id"])
+    stop = None
+    if claim:
+        decl = {c["id"]: c for c in contract.get("stop_conditions", [])}
+        chk = (decl.get(claim.get("condition")) or {}).get("check")
+        res = evaluate_acceptance_checks(root, {"acceptance_checks": [chk]}) if chk else []
+        stop = {"claim": claim, "check_status": (res[0].get("status") if res else None)}
+    rec = verify.evaluate(contract, acceptance_results, art, verify.attestations(state, task["id"]), problems, policy, stop)
+    return verify.save_verification(state, rec)
 
 
 def build_proof_summary(
@@ -2820,6 +2901,9 @@ def evaluate_acceptance_checks(root: Path, task: dict[str, Any]) -> list[dict[st
         if isinstance(check, str):
             check = parse_acceptance_check(check)
         check_type = check.get("type", "manual")
+        if check_type == "profile":
+            results.append(profiles.run(root, check))
+            continue
         if check_type != "command":
             results.append(
                 {
@@ -2875,11 +2959,16 @@ def run_acceptance_command(root: Path, check: dict[str, Any], index: int) -> dic
         timed_out = True
     stdout_path.write_text(stdout, encoding="utf-8")
     stderr_path.write_text(stderr, encoding="utf-8")
+    low = stderr.lower()
+    unavailable = return_code is not None and return_code != 0 and (
+        return_code == 127 or "is not recognized as an internal or external command" in low or "command not found" in low)
     result = {
         "name": check.get("name") or f"acceptance_{index}",
         "type": "command",
         "command": command,
-        "status": "pass" if return_code == 0 and not timed_out else "fail",
+        # a verifier that cannot run is missing evidence, not a verdict on the work: never a pass, reported as inconclusive
+        "status": "error" if unavailable else ("pass" if return_code == 0 and not timed_out else "fail"),
+        **({"reason": "verifier unavailable: the check command could not be started"} if unavailable else {}),
         "return_code": return_code,
         "timed_out": timed_out,
         "started_at": started_at,
@@ -2907,6 +2996,10 @@ def command_approve(args: argparse.Namespace) -> int:
     if not task_path.exists():
         raise SystemExit(f"Unknown task id: {task_id}")
     task = read_json(task_path)
+    vstate = verify.current_state(state_path(root), root, task, read_proof_policy(root))
+    if vstate["status"] == "stopped":
+        raise SystemExit(f"Cannot approve task {task_id}: the worker stopped correctly and the objective is not met. "
+                         "Resolve the stop (amend the contract with the missing authorization or decision, re-run) or close the task; an approval would imply completion.")
     proof_path = task_artifact_path(root, PROOF_PACKET, task_id)
     if not proof_path.exists():
         raise SystemExit(f"Cannot approve task {task_id}. Missing proof packet: {proof_path}")
@@ -2914,6 +3007,17 @@ def command_approve(args: argparse.Namespace) -> int:
     review = build_review_payload(root, proof, task)
     if review["checks"]["failed"]:
         raise SystemExit(f"Cannot approve task {task_id}. Proof has {review['checks']['failed']} failing check(s).")
+    policy = read_proof_policy(root)
+    if vstate["status"] == "failed":
+        raise SystemExit(f"Cannot approve task {task_id}. Verification failed: {'; '.join(vstate['reasons'][:3])}")
+    unverified = vstate["status"] != "verified" or not vstate["fresh"]
+    if unverified:
+        if not getattr(args, "accept_unverified", False):
+            raise SystemExit(f"Cannot approve task {task_id}: verification is {vstate['status']}{'' if vstate['fresh'] else ' (stale)'}: "
+                             f"{'; '.join(vstate['reasons'][:3]) or 'nothing was verified'}. Run `taskrail verify`, or record an explicit human decision "
+                             f"with --accept-unverified --note \"why\".")
+        if not (args.note or "").strip():
+            raise SystemExit("--accept-unverified needs --note explaining why the work is accepted without verified evidence.")
     now = utc_now()
     proof["approval"] = {
         "required_before_shared_state": True,
@@ -2921,7 +3025,12 @@ def command_approve(args: argparse.Namespace) -> int:
         "approved_at": now,
         "approved_by": args.by,
         "note": args.note,
+        "verification_status": vstate["status"],
+        "accepted_unverified": unverified,
+        "binding": verify.binding(state_path(root), root, task, policy),
     }
+    task["approval"]["binding"] = proof["approval"]["binding"]
+    task["approval"]["accepted_unverified"] = unverified
     task["approval"]["status"] = "approved"
     task["approval"]["approved_at"] = now
     task["approval"]["approved_by"] = args.by
@@ -3109,7 +3218,7 @@ def queue_snapshot_preview(root: Path) -> dict[str, Any]:
         "completed": [row for row in rows if row["queue_state"] == "completed"],
     }
     return {
-        "policy": {"dependency_gate": policy.get("dependency_gate", "proof_ready")},
+        "policy": {"dependency_gate": policy.get("dependency_gate", "verified")},
         "counts": {name: len(group) for name, group in groups.items()},
         "groups": groups,
     }
@@ -3996,6 +4105,81 @@ def adapter_template_command(name: str, dry: bool) -> str:
     return dry_templates[name]
 
 
+def command_contract(args: argparse.Namespace) -> int:
+    root = current_root()
+    ensure_initialized(root)
+    task = read_json(task_file_path(root, args.task_id or active_task_id(root)))
+    state = state_path(root)
+    if args.contract_command == "freeze":
+        c = verify.freeze_contract(state, task, reason=args.reason or "re-frozen by user")
+        append_event(root, "contract_frozen", {"task_id": task["id"], "version": c["version"], "contract_sha": c["contract_sha"]})
+    else:
+        c = verify.latest_contract(state, task["id"])
+        if not c:
+            raise SystemExit("No frozen contract for this task. Run: taskrail contract freeze")
+    problems = verify.contract_problems(state, task)
+    print(json.dumps({"version": c["version"], "contract_sha": c["contract_sha"], "objective": c["objective"], "mandatory_checks": [x["name"] for x in c["acceptance"] if x["mandatory"]],
+                      "optional_checks": [x["name"] for x in c["acceptance"] if not x["mandatory"]], "deliverables": c["deliverables"], "level": c["verification"]["level"],
+                      "problems": problems, "trust": verify.trust_level()}, indent=2))
+    return 1 if problems else 0
+
+
+def command_verify(args: argparse.Namespace) -> int:
+    if getattr(args, "verify_command", None) == "plan":  # no task needed: the orchestrator fills this in during its planning turn
+        print(json.dumps(verify.PLAN_TEMPLATE, indent=2))
+        return 0
+    if getattr(args, "verify_command", None) == "profiles":
+        print(json.dumps(profiles.describe(), indent=2))
+        return 0
+    root = current_root()
+    ensure_initialized(root)
+    task = read_json(task_file_path(root, args.task_id or active_task_id(root)))
+    state, policy = state_path(root), read_proof_policy(root)
+    sub = getattr(args, "verify_command", None)
+    if sub == "stop":
+        if not args.condition:
+            raise SystemExit("stop claim: --condition ID is required (a declared stop condition, or any id to request a human assessment)")
+        try:
+            claim = verify.add_stop_claim(state, task, args.condition, args.note, args.evidence or [], root)
+        except ValueError as exc:
+            raise SystemExit(f"stop claim: {exc}")
+        append_event(root, "stop_claimed", {"task_id": task["id"], "condition": claim["condition"]})
+        print(json.dumps(claim, indent=2, sort_keys=True) + "\nRun `taskrail verify` to have TaskRail check whether the stop was warranted.")
+        return 0
+    if sub == "attest":
+        att = verify.add_attestation(state, task, args.level, args.verdict, args.by, args.note, root, "stop" if args.subject == "stop" else "work")
+        append_event(root, "verification_attested", {"task_id": task["id"], "level": att["level"], "verdict": att["verdict"], "by": att["by"]})
+        print(json.dumps(att, indent=2, sort_keys=True))
+        return 0
+    if sub == "packet":
+        # what an independent reviewer gets: the contract and the deliverable identities, never the worker's own conclusion
+        c = verify.latest_contract(state, task["id"]) or {}
+        res = read_json_optional(state_path(root, "verifications", f"{task['id']}.json"))
+        pk = {"objective": c.get("objective"), "criteria": c.get("acceptance"), "constraints": c.get("constraints"), "deliverables": c.get("deliverables"),
+              "deliverable_digests": verify.deliverable_digests(root, c.get("deliverables", [])), "deterministic_evidence": res.get("checks"),
+              "stop_claim": verify.load_stop_claim(state, task["id"]), "stop_conditions": c.get("stop_conditions"),
+              "instructions": "Judge only whether the deliverables meet the objective and criteria. Do not assume the worker's summary is true."}
+        print(json.dumps(pk, indent=2, sort_keys=True))
+        return 0
+    if sub == "status":
+        st = verify.current_state(state, root, task, policy)
+    else:
+        results = evaluate_acceptance_checks(root, task)
+        rec = record_verification(root, task, results, policy)
+        task["verification"] = {"status": rec["status"], "record_sha": rec["record_sha"], "checked_at": rec["created_at"]}
+        write_task(root, task)
+        append_event(root, "verification_recorded", {"task_id": task["id"], "status": rec["status"]})
+        st = verify.current_state(state, root, task, policy)
+    nxt = verify.escalation(task, st)
+    uncovered = ((task.get("verification_plan") or {}).get("unverifiable")) or []
+    out = {"task_id": task["id"], "status": st["status"], "fresh": st["fresh"], "reasons": st["reasons"], "next": nxt, "trust": verify.trust_level(), "not_covered": uncovered}
+    text = f"{st['status']}{'' if st['fresh'] else ' (stale)'}: {'; '.join(st['reasons']) or 'all mandatory criteria have passing evidence'}\nnext: {nxt['next']} ({nxt['who']}) - {nxt['why']}"
+    if uncovered:
+        text += "\nnot covered by any check: " + "; ".join(map(str, uncovered))
+    print(json.dumps(out, indent=2) if args.json else text)
+    return {"verified": 0, "failed": 1, "stopped": 3}.get(st["status"], 2)
+
+
 def command_gate(args: argparse.Namespace) -> int:
     root = current_root()
     ensure_initialized(root)
@@ -4004,6 +4188,11 @@ def command_gate(args: argparse.Namespace) -> int:
     if approval.get("status") != "approved":
         append_event(root, "gate_blocked", {"action": args.action, "reason": "approval_missing"})
         raise SystemExit(f"Blocked {args.action}: proof exists but approval is not recorded.")
+    task = read_json_optional(task_file_path(root, proof.get("task_id") or active_task_id(root)))
+    stale = verify.approval_problems(state_path(root), root, task, approval, read_proof_policy(root)) if task.get("id") else []
+    if stale:
+        append_event(root, "gate_blocked", {"action": args.action, "reason": "approval_stale", "detail": stale})
+        raise SystemExit(f"Blocked {args.action}: the approval no longer covers the current work ({'; '.join(stale)}). Re-verify and approve again.")
     append_event(root, "gate_passed", {"action": args.action})
     print(f"Gate passed for {args.action}. Approval is recorded.")
     return 0
@@ -4064,6 +4253,12 @@ def build_parser() -> argparse.ArgumentParser:
     new_parser.add_argument("--check", action="append", help="Acceptance check. Prefix with cmd: to run it.")
     new_parser.add_argument("--check-command", action="append", help="Executable acceptance check command.")
     new_parser.add_argument("--stop", action="append", help="Stop condition. Can be repeated.")
+    new_parser.add_argument("--optional-check", action="append", help="Optional acceptance check (same syntax as --check); its failure does not block verification.")
+    new_parser.add_argument("--deliverable", action="append", help="Expected deliverable path (file or directory). Bound into the contract and the evidence. Can be repeated.")
+    new_parser.add_argument("--level", choices=list(verify.LEVELS), default="L1", help="Verification level: L1 deterministic (default), L2 semantic review, L3 elevated review, L4 human.")
+    new_parser.add_argument("--stop-condition", action="append", metavar="KIND:ID:DESC[:CHECK]", help="Declare, before work starts, a condition under which stopping is correct (escalation|conflict|authorization|refusal) and optionally the check that proves it. Repeatable.")
+    new_parser.add_argument("--verification-plan", metavar="FILE", help="JSON verification plan written during planning (see `taskrail verify plan`): success, evidence, recomputable, assumptions, invariants, unverifiable.")
+    new_parser.add_argument("--consequential", action="store_true", help="Marks the outcome as externally consequential: verified work still needs human approval before any gated action.")
     new_parser.add_argument("--depends-on", action="append", default=[], help="Task id this task depends on. Can be repeated.")
     new_parser.add_argument("--role", choices=sorted(WORKER_ROLES), default="builder", help="Worker role for this task.")
     new_parser.add_argument("--agent-command", help="Worker command to use later.")
@@ -4316,6 +4511,7 @@ def build_parser() -> argparse.ArgumentParser:
     approve_parser.add_argument("--task", dest="task_id", help="Task id to approve. Defaults to active task.")
     approve_parser.add_argument("--by", default="human", help="Approver label.")
     approve_parser.add_argument("--note", default="", help="Approval note.")
+    approve_parser.add_argument("--accept-unverified", action="store_true", help="Record an explicit human decision to approve work whose verification is inconclusive or stale (needs --note). Failed verification can never be approved.")
     approve_parser.add_argument("--json", action="store_true", help="Emit JSON.")
     approve_parser.set_defaults(func=command_approve)
 
@@ -4332,6 +4528,25 @@ def build_parser() -> argparse.ArgumentParser:
     revise_parser.add_argument("--note", default="", help="Revision note.")
     revise_parser.add_argument("--json", action="store_true", help="Emit JSON.")
     revise_parser.set_defaults(func=command_revise)
+
+    verify_parser = subparsers.add_parser("verify", help="Run the frozen acceptance contract and record a verification (exit 0 verified, 1 failed, 2 inconclusive).")
+    verify_parser.add_argument("verify_command", nargs="?", choices=["status", "attest", "packet", "profiles", "plan", "stop"], help="status: re-check freshness only; attest: record an L2/L3/L4 assessment; packet: reviewer packet.")
+    verify_parser.add_argument("--task", dest="task_id")
+    verify_parser.add_argument("--level", choices=["L2", "L3", "L4"], default="L2")
+    verify_parser.add_argument("--verdict", choices=["pass", "fail"])
+    verify_parser.add_argument("--subject", choices=["work", "stop"], default="work", help="attest: assess the work (default) or a recorded stop claim.")
+    verify_parser.add_argument("--condition", help="stop: id of the stop condition being claimed.")
+    verify_parser.add_argument("--evidence", action="append", help="stop: workspace file supporting the claim (repeatable); its digest is recorded.")
+    verify_parser.add_argument("--by", default="reviewer")
+    verify_parser.add_argument("--note", default="")
+    verify_parser.add_argument("--json", action="store_true")
+    verify_parser.set_defaults(func=command_verify)
+
+    contract_parser = subparsers.add_parser("contract", help="Show or deliberately re-freeze the task's acceptance contract.")
+    contract_parser.add_argument("contract_command", nargs="?", choices=["show", "freeze"], default="show")
+    contract_parser.add_argument("--task", dest="task_id")
+    contract_parser.add_argument("--reason")
+    contract_parser.set_defaults(func=command_contract)
 
     gate_parser = subparsers.add_parser("gate", help="Check whether a shared-state action is allowed.")
     gate_parser.add_argument("action", choices=["merge", "publish", "submit"], help="Action to gate.")

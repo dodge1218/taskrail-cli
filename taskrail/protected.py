@@ -39,7 +39,11 @@ def normative_sentences(text):
     out = []
     for s in SENT_SPLIT.split(text):
         s = s.strip()
-        if len(s) < 12 or s.startswith(("#", "|", "---", "```")):
+        if s.startswith(("---", "```")):
+            continue
+        # headings, table rows and list items can carry requirements ("| Rounding | must be half-even |"): keep them, minus the markup
+        s = re.sub(r"^(#+\s*|[-*+]\s+|\|\s*)", "", s).replace("|", " ; ").strip()
+        if len(s) < 8:
             continue
         if NORMATIVE.search(s):
             out.append(s)
@@ -72,20 +76,29 @@ def render_ledger(entries, pointers=()):
 # ------------------------------------------------------------------------------------------------------------------ transcript pruning
 def prune_transcript(events):
     """events: list of dicts {turn, kind: 'read'|'write'|'tool'|'instruction', path?, text, protected?}. Returns (kept, archived).
-    Archived events are replaced in context by a one-line pointer; the originals stay in the archive. Deterministic; never prunes protected events."""
-    last_read, last_write = {}, {}
-    for i, e in enumerate(events):
+    Archived events are replaced in context by a one-line pointer; the originals stay in the archive. Deterministic; never prunes protected events.
+    Identity is by CONTENT, not path: an earlier read is archived only when a later read returned identical content, or when the file was
+    written afterwards. A re-read with DIFFERENT content and no recorded write is kept (the change is unexplained and may matter)."""
+    last_write = {}
+    later_same = set()      # indexes of reads whose exact content is read again later
+    seen_later = {}
+    for i in range(len(events) - 1, -1, -1):
+        e = events[i]
         if e["kind"] == "read":
-            last_read[e["path"]] = i
-        elif e["kind"] == "write":
+            k = (e["path"], sha(e["text"]))
+            if k in seen_later:
+                later_same.add(i)
+            seen_later.setdefault(k, i)
+    for i, e in enumerate(events):
+        if e["kind"] == "write":
             last_write[e["path"]] = i
     kept, archived, seen_out = [], [], {}
     for i, e in enumerate(events):
         why = None
         if not e.get("protected") and e["kind"] != "instruction":
             if e["kind"] == "read":
-                if last_read[e["path"]] != i:
-                    why = "repeated read: a later read of the same path supersedes it"
+                if i in later_same:
+                    why = "repeated read: a later read of the same path returned identical content"
                 elif e["path"] in last_write and last_write[e["path"]] > i:
                     why = "obsolete read: the file was written afterwards"
             if why is None and e["kind"] == "tool":
@@ -98,6 +111,19 @@ def prune_transcript(events):
         else:
             kept.append(e)
     return kept, archived
+
+
+def contract_obligations(contract):
+    """Authoritative obligations from the FROZEN acceptance contract (structured task state, not keyword extraction). They carry the
+    contract's hash and version as provenance and are never pruned or summarised; keyword-found ledger entries are supplementary."""
+    ref = f"contract v{contract.get('version')} {str(contract.get('contract_sha', ''))[:12]}"
+    out = [{"ref": ref, "authoritative": True, "text": "Objective: " + str(contract.get("objective"))}]
+    out += [{"ref": ref, "authoritative": True, "text": f"Acceptance ({'mandatory' if c.get('mandatory', True) else 'optional'}): {c.get('name')}"} for c in contract.get("acceptance", [])]
+    out += [{"ref": ref, "authoritative": True, "text": "Constraint: " + str(c)} for c in contract.get("constraints", [])]
+    out += [{"ref": ref, "authoritative": True, "text": "Deliverable: " + str(d)} for d in contract.get("deliverables", [])]
+    v = contract.get("verification") or {}
+    out.append({"ref": ref, "authoritative": True, "text": f"Verification level {v.get('level', 'L1')}" + ("; consequential: needs human approval" if v.get("consequential") else "")})
+    return out
 
 
 class Archive:

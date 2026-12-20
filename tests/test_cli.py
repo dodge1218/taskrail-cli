@@ -238,7 +238,7 @@ class TaskRailCliTest(unittest.TestCase):
         self.assertNotEqual(blocked.returncode, 0)
         self.assertIn("approval is not recorded", blocked.stderr)
 
-        self.run_cli("approve", "--by", "reviewer")
+        self.run_cli("approve", "--by", "reviewer", "--accept-unverified", "--note", "test: approval flow, not verification")
         self.run_cli("gate", "publish")
         self.run_cli("export")
         bundles = list((self.workdir / ".taskrail" / "exports").glob("*.tar.gz"))
@@ -276,7 +276,7 @@ class TaskRailCliTest(unittest.TestCase):
         screenshot_path = self.workdir / "proof.png"
         screenshot_path.write_bytes(b"fake image bytes")
         self.run_cli("proof", "attach", "--screenshot", str(screenshot_path))
-        self.run_cli("approve", "--by", "reviewer")
+        self.run_cli("approve", "--by", "reviewer", "--accept-unverified", "--note", "test: approval flow, not verification")
         exported = json.loads(self.run_cli("github", "issue", "export", "--task", imported_task_id, "--json").stdout)
         export_path = Path(exported["path"])
         self.assertTrue(export_path.exists())
@@ -377,7 +377,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_dependencies_and_worker_roles_gate_runs_and_bundle_metadata(self) -> None:
         self.run_cli("init", "--name", "dependency-roles")
-        self.run_cli("new", "foundation task", "--max-minutes", "1")
+        self.run_cli("new", "foundation task", "--check-command", "true", "--max-minutes", "1")
         foundation_id = self.active_task_id()
 
         self.run_cli(
@@ -398,7 +398,7 @@ class TaskRailCliTest(unittest.TestCase):
         self.assertEqual(dependent_row["worker_role"], "verifier")
         self.assertEqual(dependent_row["dependencies"], [foundation_id])
         self.assertEqual(dependent_row["blocked_by"][0]["task_id"], foundation_id)
-        self.assertEqual(dependent_row["blocked_by"][0]["required"], "proof_ready")
+        self.assertEqual(dependent_row["blocked_by"][0]["required"], "verified")  # 0.2.0: default gate is verification, not "a proof packet exists"
 
         blocked = self.run_cli("run", "--dry", check=False)
         self.assertNotEqual(blocked.returncode, 0)
@@ -407,8 +407,14 @@ class TaskRailCliTest(unittest.TestCase):
         self.run_cli("tasks", "use", foundation_id)
         self.run_cli("context", "--repo", str(REPO_ROOT), "--max-file-bytes", "1000000")
         self.run_cli("run", "--dry")
-        self.run_cli("proof")
+        self.run_cli("proof")  # evidence packet only: acceptance checks were not run
 
+        self.run_cli("tasks", "use", dependent_id)
+        still_blocked = self.run_cli("run", "--dry", check=False)  # 0.2.0: a proof packet existing is NOT verification
+        self.assertNotEqual(still_blocked.returncode, 0)
+        self.assertIn("not verified", still_blocked.stderr)
+        self.run_cli("tasks", "use", foundation_id)
+        self.run_cli("proof", "--check-acceptance", "--strict")
         self.run_cli("tasks", "use", dependent_id)
         self.run_cli("run", "--dry")
         self.run_cli("bundle", "create")
@@ -425,7 +431,7 @@ class TaskRailCliTest(unittest.TestCase):
         self.assertIn("dependency is not approved", stricter.stderr)
 
         self.run_cli("tasks", "use", foundation_id)
-        self.run_cli("approve", "--by", "reviewer")
+        self.run_cli("approve", "--by", "reviewer", "--accept-unverified", "--note", "test: approval flow, not verification")
         self.run_cli("tasks", "use", dependent_id)
         self.run_cli("run", "--dry")
 
@@ -436,7 +442,7 @@ class TaskRailCliTest(unittest.TestCase):
         self.run_cli("context", "--repo", str(REPO_ROOT), "--max-file-bytes", "1000000")
         self.run_cli("run", "--dry")
         self.run_cli("proof")
-        self.run_cli("approve", "--by", "reviewer")
+        self.run_cli("approve", "--by", "reviewer", "--accept-unverified", "--note", "test: approval flow, not verification")
 
         self.run_cli("new", "approval waiting task", "--max-minutes", "1")
         waiting_id = self.active_task_id()
@@ -473,7 +479,7 @@ class TaskRailCliTest(unittest.TestCase):
         self.assertEqual(selected["id"], runnable_id)
         self.assertEqual(self.active_task_id(), runnable_id)
 
-        approval = json.loads(self.run_cli("approve", "--task", waiting_id, "--by", "reviewer", "--json").stdout)
+        approval = json.loads(self.run_cli("approve", "--task", waiting_id, "--by", "reviewer", "--accept-unverified", "--note", "test: approval flow, not verification", "--json").stdout)
         self.assertEqual(approval["task_id"], waiting_id)
         self.assertEqual(approval["approval"]["status"], "approved")
         self.assertEqual(approval["active_task_id"], runnable_id)
@@ -927,7 +933,7 @@ class TaskRailCliTest(unittest.TestCase):
         self.assertEqual(empty["count"], 0)
         self.assertEqual(empty["dispatches"], [])
 
-        self.run_cli("new", "history dry dispatch", "--max-minutes", "1")
+        self.run_cli("new", "history dry dispatch", "--check-command", "true", "--max-minutes", "1")
         dry_task_id = self.active_task_id()
         self.run_cli("context", "--repo", str(REPO_ROOT), "--max-file-bytes", "1000000")
         dry_receipt = json.loads(self.run_cli("queue", "dispatch", "--dry-run", "--proof", "--json").stdout)
@@ -938,7 +944,7 @@ class TaskRailCliTest(unittest.TestCase):
             "n=int(p.read_text()) if p.exists() else 0; "
             "p.write_text(str(n+1)); print('ran')\""
         )
-        self.run_cli("new", "history live dispatch", "--agent-command", command, "--max-minutes", "1")
+        self.run_cli("new", "history live dispatch", "--agent-command", command, "--check-command", "true", "--max-minutes", "1")
         live_task_id = self.active_task_id()
         self.run_cli("context", "--repo", str(REPO_ROOT), "--max-file-bytes", "1000000")
         self.run_cli("adapters", "add", "history-marker", "--command", command)
@@ -1700,7 +1706,7 @@ class TaskRailCliTest(unittest.TestCase):
             "policy pass",
             "--check-command",
             "true",
-            "--check",
+            "--optional-check",
             "manual review",
             "--max-minutes",
             "1",

@@ -205,6 +205,36 @@ class AuditTests(unittest.TestCase):
         self.assertIn("python -m unittest", blob)
         self.assertEqual(audit._shape("secretprog --x"), "other")
 
+class AuditRobustness(unittest.TestCase):
+    """Independent review item 3: valid-but-unexpected JSON, oversized records and hostile model strings must not abort or leak."""
+
+    def test_unexpected_shapes_do_not_abort_and_hostile_model_names_are_not_reported(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            hostile = "gpt-secret-project-name with spaces/and\nnewlines " + "x" * 200
+            rows = [
+                [1, 2, 3],                                                           # valid JSON, wrong shape
+                {"type": "assistant", "timestamp": "2026-12-01T00:00:00Z", "message": {"id": "a", "model": hostile, "usage": {"input_tokens": "lots", "output_tokens": {"n": 1}}, "content": "text"}},
+                {"type": "assistant", "timestamp": "2026-12-01T00:00:01Z", "message": {"id": "b", "model": ["list"], "usage": {"input_tokens": 10**30, "output_tokens": -5}}},
+                _asst("ok", "2026-12-01T00:00:02Z", 5, 0, 100, 7),
+            ]
+            write(root / "p" / "s.jsonl", rows)
+            res = audit.run_audit([str(root / "p")], [], audit.load_prices(None))
+            self.assertEqual(res["overall"]["scope"]["calls_after_dedup"], 3)  # the odd records were tolerated, not fatal
+            blob = json.dumps(res)
+            self.assertNotIn("secret-project", blob)
+            self.assertNotIn("spaces", blob)
+
+    def test_oversized_record_is_skipped(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "p").mkdir()
+            big = '{"type":"assistant","message":{"id":"x","pad":"' + "a" * (audit.MAX_LINE_BYTES + 10) + '"}}\n'
+            (root / "p" / "s.jsonl").write_text(big + json.dumps(_asst("ok", "2026-12-01T00:00:02Z", 5, 0, 100, 7)) + "\n", encoding="utf8")
+            res = audit.run_audit([str(root / "p")], [], audit.load_prices(None))
+            self.assertEqual(res["overall"]["scope"]["calls_after_dedup"], 1)  # the 8 MB record was skipped, the normal one counted
+
+
 if __name__ == "__main__":
     unittest.main()
 

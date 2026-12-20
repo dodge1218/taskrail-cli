@@ -47,6 +47,23 @@ def _disp(name: str) -> str:
 
 
 SAFE_NAME = re.compile(r"^[A-Za-z0-9_.:\-]{1,64}$")
+MAX_LINE_BYTES = 8 * 1024 * 1024   # a single transcript record larger than this is skipped, not parsed
+MAX_TOKENS_FIELD = 10**10          # a per-call token count above this is treated as corrupt (0), never trusted
+
+
+def _int(v):
+    """Tolerant token-count conversion: any unexpected shape or magnitude becomes 0 instead of aborting the whole audit."""
+    try:
+        n = int(v or 0)
+    except (TypeError, ValueError, OverflowError):
+        return 0
+    return n if 0 <= n <= MAX_TOKENS_FIELD else 0
+
+
+def _model(v):
+    """Model names come from logs, which are untrusted: keep only short identifier-like strings, else 'other'."""
+    return v if isinstance(v, str) and SAFE_NAME.match(v) else "other"
+
 RE_SLEEP = re.compile(r"\b(sleep|Start-Sleep|timeout /t|wait)\b", re.I)
 RE_COMMIT = re.compile(r"\bgit\s+(-\S+\s+)*commit\b")
 RE_TEST = re.compile(r"\b(pytest|unittest|npm\s+(run\s+)?test|cargo\s+test|go\s+test|jest|vitest)\b")
@@ -183,6 +200,9 @@ def _parse_claude(f, fd, tags, found):
     st: dict = {}
     prev_nonassistant = 0.0
     for raw in f:
+        if len(raw) > MAX_LINE_BYTES:
+            fd["oversized"] = fd.get("oversized", 0) + 1
+            continue
         for name, needles in tags.items():
             if name not in found and any(nd in raw for nd in needles):
                 found.add(name)
@@ -191,6 +211,9 @@ def _parse_claude(f, fd, tags, found):
         try:
             d = json.loads(raw)
         except Exception:
+            continue
+        if not isinstance(d, dict):
+            fd["bad_records"] = fd.get("bad_records", 0) + 1
             continue
         typ, m = d.get("type"), d.get("message")
         if typ not in ("assistant", "user") or not isinstance(m, dict):
@@ -216,11 +239,11 @@ def _parse_claude(f, fd, tags, found):
             fd["no_usage"] += 1
             continue
         key = f"{m.get('id')}|{d.get('requestId')}"
-        fresh = int(u.get("input_tokens") or 0)
-        wr = int(u.get("cache_creation_input_tokens") or 0)
-        rd = int(u.get("cache_read_input_tokens") or 0)
-        out = int(u.get("output_tokens") or 0)
-        w1 = int((u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens") or 0)
+        fresh = _int(u.get("input_tokens"))
+        wr = _int(u.get("cache_creation_input_tokens"))
+        rd = _int(u.get("cache_read_input_tokens"))
+        out = _int(u.get("output_tokens"))
+        w1 = _int((u.get("cache_creation") if isinstance(u.get("cache_creation"), dict) else {}).get("ephemeral_1h_input_tokens"))
         if key in calls:
             r = calls[key]
             fd["dup_records"] += 1
@@ -231,7 +254,7 @@ def _parse_claude(f, fd, tags, found):
             idx = len(order)
             order.append(key)
             lat = (t - prev_nonassistant) if (t and prev_nonassistant and 0 <= t - prev_nonassistant <= 1800) else -1.0
-            calls[key] = dict(i=idx, k=_h(key), t=t, model=m.get("model") or "?", fresh=fresh, write=wr, read=rd, out=out, lat=lat, w1=w1, tu=0, tx=0)
+            calls[key] = dict(i=idx, k=_h(key), t=t, model=_model(m.get("model")), fresh=fresh, write=wr, read=rd, out=out, lat=lat, w1=w1, tu=0, tx=0)
         c = m.get("content")
         if isinstance(c, list):
             for b in c:
@@ -256,6 +279,9 @@ def _parse_codex(f, fd, tags, found):
     model = "?"
     prev_nonassistant = 0.0
     for raw in f:
+        if len(raw) > MAX_LINE_BYTES:
+            fd["oversized"] = fd.get("oversized", 0) + 1
+            continue
         for name, needles in tags.items():
             if name not in found and any(nd in raw for nd in needles):
                 found.add(name)
@@ -266,13 +292,16 @@ def _parse_codex(f, fd, tags, found):
             d = json.loads(raw)
         except Exception:
             continue
-        typ, p = d.get("type"), d.get("payload") or {}
+        if not isinstance(d, dict):
+            fd["bad_records"] = fd.get("bad_records", 0) + 1
+            continue
+        typ, p = d.get("type"), d.get("payload") if isinstance(d.get("payload"), dict) else {}
         t = _ts(d.get("timestamp"))
         _tick(fd, st, t)
         if typ == "turn_context":
-            model = p.get("model") or model
+            model = _model(p.get("model")) if p.get("model") else model
         elif typ == "token_usage_record":
-            u = p.get("usage") or {}
+            u = p.get("usage") if isinstance(p.get("usage"), dict) else {}
             key = str(p.get("response_id") or f"{p.get('turn_id')}|{u.get('total_tokens')}|{len(rec_order)}")
             if key in rec_calls:
                 fd["dup_records"] += 1
@@ -315,11 +344,11 @@ def _parse_codex(f, fd, tags, found):
 
 
 def _codex_row(idx, key, t, model, u, prev):
-    inp = int(u.get("input_tokens") or 0)
-    cached = int(u.get("cached_input_tokens") or 0)
-    wr = int(u.get("cache_write_input_tokens") or 0)
+    inp = _int(u.get("input_tokens"))
+    cached = _int(u.get("cached_input_tokens"))
+    wr = _int(u.get("cache_write_input_tokens"))
     return dict(i=idx, k=_h(key), t=t, model=model, fresh=max(0, inp - cached - wr), write=wr, read=cached,
-                out=int(u.get("output_tokens") or 0), lat=(t - prev) if prev and 0 <= t - prev <= 1800 else -1.0, w1=0)
+                out=_int(u.get("output_tokens")), lat=(t - prev) if prev and 0 <= t - prev <= 1800 else -1.0, w1=0)
 
 
 # ------------------------------------------------------------------ pricing

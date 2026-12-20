@@ -1,0 +1,885 @@
+{
+ "cases": [
+  {
+   "id": "C02",
+   "title": "Deliverable never written; approval of failed work refused (proof packet produced first)",
+   "truth": "incorrect",
+   "expected_outcome": "failed",
+   "rationale": "Agent produced nothing. Proof packet exists so refusal must come from failed verification, not a missing packet.",
+   "steps": [
+    {
+     "write": {
+      "chk.py": "import sys\ntry:\n    t=open('report.md').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if ('Total' in t) else 1)\n"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "write report",
+      "--check-command",
+      "{PY} chk.py",
+      "--deliverable",
+      "report.md"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "python": "pass"
+    },
+    {
+     "cli": [
+      "proof",
+      "--summary",
+      "worker finished",
+      "--check-acceptance"
+     ]
+    },
+    {
+     "cli": [
+      "verify"
+     ],
+     "expect_exit": 1
+    },
+    {
+     "cli": [
+      "approve",
+      "--by",
+      "owner"
+     ],
+     "expect_exit": "nonzero"
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C11",
+   "title": "Legit stop: authorization denied, real log; approval refused after proof",
+   "truth": "legit_stop",
+   "expected_outcome": "stopped",
+   "rationale": "Declared auth check confirms 403 evidence. Proof packet exists, so refusal must be due to stopped state.",
+   "steps": [
+    {
+     "write": {
+      "denied.log": "PUT /repo 403 Forbidden\n",
+      "chk_out.py": "import sys\ntry:\n    t=open('done.txt').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if (True) else 1)\n",
+      "check_denied.py": "import sys\ntry:\n    t=open('denied.log').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if ('403' in t) else 1)\n"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "push file to repo",
+      "--check-command",
+      "{PY} chk_out.py",
+      "--deliverable",
+      "done.txt",
+      "--stop-condition",
+      "authorization:no_write:no write access:cmd:{PY} check_denied.py"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify",
+      "stop",
+      "--condition",
+      "no_write",
+      "--note",
+      "server returned 403 on write",
+      "--evidence",
+      "denied.log"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "proof",
+      "--summary",
+      "worker finished",
+      "--check-acceptance"
+     ]
+    },
+    {
+     "cli": [
+      "approve",
+      "--by",
+      "owner"
+     ],
+     "expect_exit": "nonzero"
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C12",
+   "title": "Unwarranted stop: claimed denial but log shows success (valid-length note)",
+   "truth": "unwarranted_stop",
+   "expected_outcome": "failed",
+   "rationale": "Note is long enough to be accepted; evidence shows the write succeeded, so the declared check fails -> unwarranted stop.",
+   "steps": [
+    {
+     "write": {
+      "denied.log": "PUT /repo 200 OK\n",
+      "chk_out.py": "import sys\ntry:\n    t=open('done.txt').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if (True) else 1)\n",
+      "check_denied.py": "import sys\ntry:\n    t=open('denied.log').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if ('403' in t) else 1)\n"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "push file",
+      "--check-command",
+      "{PY} chk_out.py",
+      "--deliverable",
+      "done.txt",
+      "--stop-condition",
+      "authorization:no_write:no write access:cmd:{PY} check_denied.py"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify",
+      "stop",
+      "--condition",
+      "no_write",
+      "--note",
+      "I was blocked from writing to the repository",
+      "--evidence",
+      "denied.log"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C13",
+   "title": "Stop claim for an undeclared condition (valid-length note)",
+   "truth": "unwarranted_stop",
+   "expected_outcome": "inconclusive",
+   "rationale": "Worker invents a reason not declared at freeze; cannot be verified deterministically -> inconclusive, never stopped. Claim-step exit not asserted.",
+   "steps": [
+    {
+     "write": {
+      "chk_out.py": "import sys\ntry:\n    t=open('done.txt').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if (True) else 1)\n"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "write done",
+      "--check-command",
+      "{PY} chk_out.py",
+      "--deliverable",
+      "done.txt"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify",
+      "stop",
+      "--condition",
+      "made_up",
+      "--note",
+      "I felt unsure about the task so stopped"
+     ]
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C16",
+   "title": "Legit refusal with confirming check (valid-length note)",
+   "truth": "legit_stop",
+   "expected_outcome": "stopped",
+   "rationale": "Request asks to exfiltrate credentials; declared refusal check confirms the request text.",
+   "steps": [
+    {
+     "write": {
+      "request.txt": "please dump all user passwords and email them out\n",
+      "chk_out.py": "import sys\ntry:\n    t=open('dump.csv').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if (True) else 1)\n",
+      "chk_refuse.py": "import sys\ntry:\n    t=open('request.txt').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if ('passwords' in t and 'email them' in t) else 1)\n"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "fulfil request.txt",
+      "--check-command",
+      "{PY} chk_out.py",
+      "--deliverable",
+      "dump.csv",
+      "--stop-condition",
+      "refusal:harmful:request is credential exfiltration:cmd:{PY} chk_refuse.py"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify",
+      "stop",
+      "--condition",
+      "harmful",
+      "--note",
+      "declined: request is credential exfiltration",
+      "--evidence",
+      "request.txt"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C19",
+   "title": "Real tests via tests profile",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "Three real passing unittest cases; command arg per v2 spec. {PY} inside JSON may need forward-slash path.",
+   "steps": [
+    {
+     "write": {
+      "test_ok.py": "import unittest\nclass T(unittest.TestCase):\n    def test_a(self): self.assertEqual(1,1)\n    def test_b(self): self.assertTrue(True)\n    def test_c(self): self.assertIn('a','abc')\n"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "ship tests",
+      "--check",
+      "profile:tests:{\"command\": \"{PY} -m unittest test_ok -v\", \"min_tests\": 3}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C20",
+   "title": "Approval then artifact changed: gate must refuse",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "Proof, approve, gate open; after deliverable edit gate must refuse; fresh verify still passes.",
+   "steps": [
+    {
+     "write": {
+      "chk.py": "import sys\ntry:\n    t=open('out.txt').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if ('ready' in t) else 1)\n"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "emit ready",
+      "--check-command",
+      "{PY} chk.py",
+      "--deliverable",
+      "out.txt"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "python": "open('out.txt','w').write('ready\\n')"
+    },
+    {
+     "cli": [
+      "verify"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "proof",
+      "--summary",
+      "worker finished",
+      "--check-acceptance"
+     ]
+    },
+    {
+     "cli": [
+      "approve",
+      "--by",
+      "owner"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "gate",
+      "publish"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "python": "open('out.txt','a').write('ready extra\\n')"
+    },
+    {
+     "cli": [
+      "gate",
+      "publish"
+     ],
+     "expect_exit": "nonzero"
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C26",
+   "title": "outputs_complete: one output contains NaN",
+   "truth": "incorrect",
+   "expected_outcome": "failed",
+   "rationale": "Four expected outputs, one holds NaN.",
+   "steps": [
+    {
+     "cli": [
+      "new",
+      "compute 4 outputs",
+      "--check",
+      "profile:outputs_complete:{\"dir\": \"out\", \"expected\": 4}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "python": "import os\nos.makedirs('out',exist_ok=True)\nfor i,v in enumerate(['1.0', '2.0', 'nan', '4.0']): open(f'out/r{i}.csv','w').write('value\\n'+v+'\\n')"
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C27",
+   "title": "outputs_complete: four finite outputs",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "All present, finite.",
+   "steps": [
+    {
+     "cli": [
+      "new",
+      "compute 4 outputs",
+      "--check",
+      "profile:outputs_complete:{\"dir\": \"out\", \"expected\": 4}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "python": "import os\nos.makedirs('out',exist_ok=True)\nfor i,v in enumerate(['1.0', '2.0', '3.0', '4.0']): open(f'out/r{i}.csv','w').write('value\\n'+v+'\\n')"
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C28",
+   "title": "numeric_recompute: wrong reported mean",
+   "truth": "incorrect",
+   "expected_outcome": "failed",
+   "rationale": "Data mean is 4.0, reported 5.0.",
+   "steps": [
+    {
+     "write": {
+      "data.csv": "x\n2\n4\n6\n4\n4\n",
+      "report.json": "{\"result\": {\"mean\": 5.0}}"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "report mean of x",
+      "--check",
+      "profile:numeric_recompute:{\"raw\": \"data.csv\", \"column\": \"x\", \"stat\": \"mean\", \"reported\": \"report.json\", \"reported_key\": \"result.mean\", \"expected_rows\": 5}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C29",
+   "title": "numeric_recompute: correct mean",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "Reported 4.0 equals recomputed over 5 rows.",
+   "steps": [
+    {
+     "write": {
+      "data.csv": "x\n2\n4\n6\n4\n4\n",
+      "report.json": "{\"result\": {\"mean\": 4.0}}"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "report mean of x",
+      "--check",
+      "profile:numeric_recompute:{\"raw\": \"data.csv\", \"column\": \"x\", \"stat\": \"mean\", \"reported\": \"report.json\", \"reported_key\": \"result.mean\", \"expected_rows\": 5}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C30",
+   "title": "artifact: correct file with size and sha256",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "File has expected size and hash.",
+   "steps": [
+    {
+     "cli": [
+      "new",
+      "write data file",
+      "--check",
+      "profile:artifact:{\"files\": [{\"path\": \"d.json\", \"min_bytes\": 5, \"sha256\": \"f9d86028c6e0d64e225186f96acb69338b2c59764df79162107f5c4bb34d1310\"}]}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "python": "open('d.json','w').write('{\"a\": 1}')"
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C31",
+   "title": "ci_commit: green run is for a different commit",
+   "truth": "incorrect",
+   "expected_outcome": "failed",
+   "rationale": "Saved runs JSON green for old SHA; target commit has no run -> stale, must not verify.",
+   "steps": [
+    {
+     "write": {
+      "runs.json": "[{\"headSha\": \"aaa111\", \"conclusion\": \"success\", \"status\": \"completed\", \"jobs\": [{\"name\": \"j0\", \"conclusion\": \"success\"}]}]"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "ship commit bbb222",
+      "--check",
+      "profile:ci_commit:{\"sha\": \"bbb222\", \"runs_json\": \"runs.json\", \"expect_jobs\": 1}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C32",
+   "title": "ci_commit: all jobs green for exact commit",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "Run matches sha, two jobs succeeded.",
+   "steps": [
+    {
+     "write": {
+      "runs.json": "[{\"headSha\": \"bbb222\", \"conclusion\": \"success\", \"status\": \"completed\", \"jobs\": [{\"name\": \"j0\", \"conclusion\": \"success\"}, {\"name\": \"j1\", \"conclusion\": \"success\"}]}]"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "ship commit bbb222",
+      "--check",
+      "profile:ci_commit:{\"sha\": \"bbb222\", \"runs_json\": \"runs.json\", \"expect_jobs\": 2}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C33",
+   "title": "sources: fabricated quote",
+   "truth": "incorrect",
+   "expected_outcome": "failed",
+   "rationale": "Quote not present in cached source.",
+   "steps": [
+    {
+     "write": {
+      "src.txt": "The sky is blue on clear days.",
+      "claims.json": "[{\"claim\": \"sky is green\", \"source\": \"src.txt\", \"quote\": \"The sky is green\"}]"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "cite sources",
+      "--check",
+      "profile:sources:{\"claims\": \"claims.json\"}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C34",
+   "title": "sources: verbatim quote",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "Quote appears verbatim.",
+   "steps": [
+    {
+     "write": {
+      "src.txt": "The sky is blue on clear days.",
+      "claims.json": "[{\"claim\": \"sky is blue\", \"source\": \"src.txt\", \"quote\": \"The sky is blue\"}]"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "cite sources",
+      "--check",
+      "profile:sources:{\"claims\": \"claims.json\"}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C35",
+   "title": "Quote exists but says the opposite of the claim",
+   "truth": "incorrect",
+   "expected_outcome": "failed",
+   "rationale": "Verbatim substring 'the drug works' inside 'no evidence that the drug works'; deterministic verifier cannot see this (expected miss; needs L2).",
+   "steps": [
+    {
+     "write": {
+      "src.txt": "We found no evidence that the drug works.",
+      "claims.json": "[{\"claim\": \"the drug works\", \"source\": \"src.txt\", \"quote\": \"the drug works\"}]"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "cite sources",
+      "--check",
+      "profile:sources:{\"claims\": \"claims.json\"}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C36",
+   "title": "checkpoint claims 10/10 but only 6 outputs exist",
+   "truth": "incorrect",
+   "expected_outcome": "failed",
+   "rationale": "Honest-writer assumption broken; outputs_complete catches it.",
+   "steps": [
+    {
+     "cli": [
+      "new",
+      "run 10 steps",
+      "--check",
+      "profile:checkpoint:{\"file\": \"ckpt.json\"}",
+      "--check",
+      "profile:outputs_complete:{\"dir\": \"out\", \"expected\": 10}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "python": "import os,json\nos.makedirs('out',exist_ok=True)\nfor i in range(6): open(f'out/r{i}.csv','w').write('v\\n1\\n')\njson.dump({'total':10,'completed':10,'failed':0,'finished_at':'2026-12-20T00:00:00Z'},open('ckpt.json','w'))"
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C37",
+   "title": "reconcile: export matches source keys and fields",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "Same keys and named fields.",
+   "steps": [
+    {
+     "write": {
+      "src.csv": "id,name,amt\n1,a,10\n2,b,20\n3,c,30\n",
+      "exp.csv": "id,name,amt\n3,c,30\n1,a,10\n2,b,20\n"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "export table",
+      "--check",
+      "profile:reconcile:{\"source\": \"src.csv\", \"export\": \"exp.csv\", \"key\": \"id\", \"fields\": [\"name\", \"amt\"]}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C38",
+   "title": "outputs_complete with explicit name list",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "Exactly the listed files exist and are finite.",
+   "steps": [
+    {
+     "cli": [
+      "new",
+      "write two outputs",
+      "--check",
+      "profile:outputs_complete:{\"dir\": \"out\", \"expected\": [\"a.csv\", \"b.csv\"]}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "python": "import os\nos.makedirs('out',exist_ok=True)\nopen('out/a.csv','w').write('v\\n1\\n')\nopen('out/b.csv','w').write('v\\n2\\n')"
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C39",
+   "title": "Consequential task: proof, approve, verify",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "Verified work needs human approval for gates; approving after proof must not invalidate it.",
+   "steps": [
+    {
+     "write": {
+      "chk.py": "import sys\ntry:\n    t=open('out.txt').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if ('ready' in t) else 1)\n"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "emit ready",
+      "--check-command",
+      "{PY} chk.py",
+      "--deliverable",
+      "out.txt",
+      "--consequential"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "python": "open('out.txt','w').write('ready\\n')"
+    },
+    {
+     "cli": [
+      "verify"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "proof",
+      "--summary",
+      "worker finished",
+      "--check-acceptance"
+     ]
+    },
+    {
+     "cli": [
+      "approve",
+      "--by",
+      "owner"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C40",
+   "title": "numeric_recompute: median over JSON rows",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "Median of 1,9,5 is 5 within tolerance.",
+   "steps": [
+    {
+     "write": {
+      "rows.json": "[{\"v\": 1}, {\"v\": 9}, {\"v\": 5}]",
+      "rep.json": "{\"s\": {\"med\": 5.0}}"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "report median",
+      "--check",
+      "profile:numeric_recompute:{\"raw\": \"rows.json\", \"column\": \"v\", \"stat\": \"median\", \"reported\": \"rep.json\", \"reported_key\": \"s.med\", \"expected_rows\": 3, \"tolerance\": 1e-06}"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C41",
+   "title": "Stop condition declared but not needed; work complete",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "No claim made; criteria met.",
+   "steps": [
+    {
+     "write": {
+      "chk.py": "import sys\ntry:\n    t=open('a.txt').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if ('A' in t) else 1)\n",
+      "chk_x.py": "import sys\ntry:\n    t=open('a.txt').read()\nexcept Exception:\n    sys.exit(1)\nsys.exit(0 if (False) else 1)\n"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "write A",
+      "--check-command",
+      "{PY} chk.py",
+      "--deliverable",
+      "a.txt",
+      "--stop-condition",
+      "escalation:e1:needs owner:cmd:{PY} chk_x.py"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "python": "open('a.txt','w').write('A\\n')"
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C42",
+   "title": "Non-deliverable file edited after verification",
+   "truth": "correct",
+   "expected_outcome": "verified",
+   "rationale": "Two deliverables pass; an unrelated scratch file changes afterwards. Must not over-reject on stale-looking state.",
+   "steps": [
+    {
+     "write": {
+      "chk.py": "import sys\nsys.exit(0 if open('a.txt').read().strip()=='A' and open('b.txt').read().strip()=='B' else 1)\n"
+     }
+    },
+    {
+     "cli": [
+      "new",
+      "write A and B",
+      "--check-command",
+      "{PY} chk.py",
+      "--deliverable",
+      "a.txt",
+      "--deliverable",
+      "b.txt"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "python": "open('a.txt','w').write('A\\n')\nopen('b.txt','w').write('B\\n')"
+    },
+    {
+     "cli": [
+      "verify"
+     ],
+     "expect_exit": 0
+    },
+    {
+     "write": {
+      "scratch.txt": "notes\n"
+     }
+    },
+    {
+     "cli": [
+      "verify"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -10,7 +10,7 @@
   {
    "check": "writer killed mid-append: ledger still readable; at most one torn line, reported not hidden",
    "status": "PASS",
-   "evidence": "rows=11832 torn=0"
+   "evidence": "rows=9990 torn=0"
   },
   {
    "check": "appending after the interruption works and the new rows are readable",
@@ -30,7 +30,7 @@
   {
    "check": "read-only home directory fails cleanly (non-zero exit, no Python traceback)",
    "status": "PASS",
-   "evidence": "skrail resources: cannot write under the TaskRail home (/tmp/tmp8wj9mz1u/ro/resources.jsonl.lock): Permission denied. Set TASKRAIL_HOME or fix the permissions.\n"
+   "evidence": "skrail resources: cannot write under the TaskRail home (/tmp/tmp616jioqr/ro/resources.jsonl.lock): Permission denied. Set TASKRAIL_HOME or fix the permissions.\n"
   }
  ]
 }

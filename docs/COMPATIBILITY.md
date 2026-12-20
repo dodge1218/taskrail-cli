@@ -93,3 +93,9 @@ All were fixed once, in this tree. There are no platform-specific forks.
 
 ## Release acceptance (blocking)
 A release requires all of: `scripts/release_check.py` 100% (includes the platform-evidence rows: `windows`, `linux-host-a`, `linux-host-b`, each with MCP and portability results and no FAIL, regenerated for the release commit); the full suite OK on Windows and on at least one Linux clean install; CI green on every matrix job; no unverified compatibility claim in the README. Re-run the commands above for the release commit; evidence from an older commit does not count.
+
+
+## 0.2.0 evidence status
+- Regenerated for 0.2.0: `windows-*` and `linux-host-a-*` (clean venv, `pip install .`, `scripts/mcp_conformance.py`, `scripts/portability_probe.py`, `scripts/release_check.py` 35/35, `examples/first_run.py`, `examples/verification_demo.py`). The full suite (369 tests) also passed from a plain checkout on Linux with Python 3.14 and 3.12, and on Windows with Python 3.13.
+- **Not regenerated:** `linux-host-b-*` still holds the 0.1.0 results. That host was busy with an unrelated long computation and was deliberately left alone. The release-check row passes because the file exists with no FAIL, which says nothing about 0.2.0 on that host; no claim about 0.2.0 on it is made.
+- A clean-checkout run is what found that several new tests and the demo spawned `python -m taskrail.cli` in a temp directory without making the package importable; they passed locally only because of an editable install. Fixed before release.

@@ -13,7 +13,7 @@ import sys
 
 PROTOCOL_VERSION = "2025-06-18"  # the newest revision this server implements
 SUPPORTED_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")  # tools/list, tools/call, ping and initialize are wire-compatible across these
-SERVER_INFO = {"name": "taskrail", "version": "0.1.0"}
+SERVER_INFO = {"name": "taskrail", "version": "0.2.0"}
 WORKDIR = "."
 
 
@@ -201,7 +201,10 @@ def build_cli_args(tool_name: str, arguments: dict) -> list[str]:
         # "--" so a goal that starts with "-" is never parsed as a flag
         return [*cli_args, "--", goal]
     if tool_name == "taskrail_use":
-        return ["tasks", "use", "--", require_string(arguments.get("task_id"), "task_id")]
+        task_id = require_string(arguments.get("task_id"), "task_id")
+        from .verify import check_task_id
+        check_task_id(task_id)  # one identifier grammar for every interface: no separators, no '..', max 128
+        return ["tasks", "use", "--", task_id]
     if tool_name == "taskrail_context":
         repo = arguments.get("repo", ".")
         return ["context", "--repo", require_string(repo, "repo")]

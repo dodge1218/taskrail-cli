@@ -18,22 +18,22 @@
   {
    "check": "tools/call taskrail_init bootstraps a fresh project (MCP-only clients need no terminal)",
    "ok": true,
-   "evidence": "stdout:\nInitialized TaskRail state at /tmp/tmpc6h678ff/.taskrail"
+   "evidence": "stdout:\nInitialized TaskRail state at /tmp/tmphpnwaxlt/.taskrail"
   },
   {
    "check": "tools/call taskrail_new succeeds in an empty directory",
    "ok": true,
-   "evidence": "stdout:\nWrote /tmp/tmpc6h678ff/.taskrail/tasks/task-1797706810884396268.json\nActive task: task-17977"
+   "evidence": "stdout:\nWrote /tmp/tmphpnwaxlt/.taskrail/tasks/task-1797754236382728874.json\nActive task: task-17977"
   },
   {
    "check": "tools/call taskrail_status reflects the task just created",
    "ok": true,
-   "evidence": "stdout:\nproject: tmpc6h678ff\ntask: task-1797706810884396268\nstate: draft\napproval: pending\ncontext f"
+   "evidence": "stdout:\nproject: tmphpnwaxlt\ntask: task-1797754236382728874\nstate: draft\napproval: pending\ncontext f"
   },
   {
    "check": "terminal `taskrail status` output is contained verbatim in the MCP result",
    "ok": true,
-   "evidence": "project: tmpc6h678ff\ntask: task-1797706810884396268\nstate: draft\napproval: pendi"
+   "evidence": "project: tmphpnwaxlt\ntask: task-1797754236382728874\nstate: draft\napproval: pendi"
   },
   {
    "check": "unknown tool yields a JSON-RPC error, not a crash",

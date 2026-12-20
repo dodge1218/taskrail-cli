@@ -18,22 +18,22 @@
   {
    "check": "tools/call taskrail_init bootstraps a fresh project (MCP-only clients need no terminal)",
    "ok": true,
-   "evidence": "stdout:\nInitialized TaskRail state at ~\\AppData\\Local\\Temp\\tmp25ylh"
+   "evidence": "stdout:\nInitialized TaskRail state at <tmp>\\tmpd4iaz"
   },
   {
    "check": "tools/call taskrail_new succeeds in an empty directory",
    "ok": true,
-   "evidence": "stdout:\nWrote ~\\AppData\\Local\\Temp\\tmp25ylhmzw\\.taskrail\\tasks\\task-1797707095755481500"
+   "evidence": "stdout:\nWrote <tmp>\\tmpd4iaza_0\\.taskrail\\tasks\\task-1797753292089935500"
   },
   {
    "check": "tools/call taskrail_status reflects the task just created",
    "ok": true,
-   "evidence": "stdout:\nproject: tmp25ylhmzw\ntask: task-1797707095755481500\nstate: draft\napproval: pending\ncontext f"
+   "evidence": "stdout:\nproject: tmpd4iaza_0\ntask: task-1797753292089935500\nstate: draft\napproval: pending\ncontext f"
   },
   {
    "check": "terminal `taskrail status` output is contained verbatim in the MCP result",
    "ok": true,
-   "evidence": "project: tmp25ylhmzw\ntask: task-1797707095755481500\nstate: draft\napproval: pendi"
+   "evidence": "project: tmpd4iaza_0\ntask: task-1797753292089935500\nstate: draft\napproval: pendi"
   },
   {
    "check": "unknown tool yields a JSON-RPC error, not a crash",

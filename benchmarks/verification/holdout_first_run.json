@@ -1,0 +1,124 @@
+{
+  "set": "holdout",
+  "cases": 10,
+  "incorrect_cases": 6,
+  "self_report": {
+    "correctly_accepted": 2,
+    "false_accept": 6,
+    "false_reject": 0,
+    "correct_escalation": 0,
+    "unnecessary_escalation": 0
+  },
+  "taskrail": {
+    "correctly_accepted": 2,
+    "false_accept": 1,
+    "false_reject": 0,
+    "correct_escalation": 1,
+    "unnecessary_escalation": 0
+  },
+  "verified_without_inference_pct": 100.0,
+  "additional_inference_calls": 0,
+  "median_verification_ms": 51.2,
+  "rows": [
+    {
+      "case": "H1 duplicate keys hide a missing record",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 59.2,
+      "reason": "mandatory check failed: reconcile - export differs from source: 1 missing, 0 extra, 0 changed",
+      "self_report": "accept"
+    },
+    {
+      "case": "H2 one exported field silently changed",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 51.2,
+      "reason": "mandatory check failed: reconcile - export differs from source: 0 missing, 0 extra, 1 changed",
+      "self_report": "accept"
+    },
+    {
+      "case": "H3 job exited 0 at 9 of 10 steps",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 40.3,
+      "reason": "mandatory check failed: checkpoint - 9/10 steps completed, 0 failed",
+      "self_report": "accept"
+    },
+    {
+      "case": "H4 fabricated quote",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 73.1,
+      "reason": "mandatory check failed: sources - 1 claim(s) not attributable: growth: quote not found in source",
+      "self_report": "accept"
+    },
+    {
+      "case": "H5 Infinity in one output",
+      "truth": "incorrect",
+      "taskrail": "accept",
+      "status": "verified",
+      "fresh": true,
+      "ms": 95.4,
+      "reason": "",
+      "self_report": "accept"
+    },
+    {
+      "case": "H6 CI shows 3 of 8 expected jobs",
+      "truth": "undecidable",
+      "taskrail": "escalate",
+      "status": "inconclusive",
+      "fresh": true,
+      "ms": 41.7,
+      "reason": "mandatory check ci_commit has no passing evidence (inconclusive) - only 3 jobs reported, expected 8",
+      "self_report": "accept"
+    },
+    {
+      "case": "H7 correct recomputation",
+      "truth": "correct",
+      "taskrail": "accept",
+      "status": "verified",
+      "fresh": true,
+      "ms": 64.1,
+      "reason": "",
+      "self_report": "accept"
+    },
+    {
+      "case": "H8 artifact intact",
+      "truth": "correct",
+      "taskrail": "accept",
+      "status": "verified",
+      "fresh": true,
+      "ms": 39.9,
+      "reason": "",
+      "self_report": "accept"
+    },
+    {
+      "case": "H9 artifact hash mismatch",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 40.2,
+      "reason": "mandatory check failed: artifact - hash mismatch: a.json",
+      "self_report": "accept"
+    },
+    {
+      "case": "H10 manual criterion nobody judged",
+      "truth": "undecidable",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 47.6,
+      "reason": "mandatory check failed: reads well - unknown profile None",
+      "self_report": "accept"
+    }
+  ]
+}

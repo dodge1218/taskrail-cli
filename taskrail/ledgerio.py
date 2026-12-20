@@ -68,16 +68,32 @@ def file_lock(path, timeout=10.0):
         os.close(fd)
 
 
-def append_line(path, text):
-    """Append one complete line under the shared lock (protocol v1)."""
+def append_line(path, text, precheck=None):
+    """Append one complete line under the shared lock (protocol v1).
+
+    precheck: optional callable run INSIDE the lock, immediately before the write; if it raises, nothing is
+    written. This makes "check the cap" and "reserve the spend" one atomic step across processes. If the lock
+    cannot be had, a plain spend row is still written (never dropped), but a precheck-guarded write fails closed
+    (OverflowError) because the cap could not be checked safely.
+    If the file ends without a newline (a crashed or short earlier write), a newline is written first so the
+    fragment becomes its own malformed line (quarantined, ledger flagged) instead of corrupting this row."""
     if "\n" in text or "\r" in text:
         raise ValueError("a ledger row must be a single line")
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     data = (text + "\n").encode("utf-8")
-    with file_lock(path):
-        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
+    with file_lock(path) as held:
+        if precheck is not None:
+            if not held:
+                raise OverflowError("ledger busy: could not take the ledger lock to check the cap safely; retry")
+            precheck()
+        fd = os.open(path, os.O_RDWR | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
         try:
+            size = os.fstat(fd).st_size
+            if size:
+                os.lseek(fd, size - 1, 0)
+                if os.read(fd, 1) != b"\n":
+                    data = b"\n" + data
             os.write(fd, data)
         finally:
             os.close(fd)

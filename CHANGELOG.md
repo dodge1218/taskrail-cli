@@ -1,6 +1,34 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (alpha)
+
+Pre-1.0 minor release: new commands and files, and **intentional behavior changes** listed below. See [docs/MIGRATION_0.2.md](docs/MIGRATION_0.2.md).
+
+Behavior changes (intentional, documented)
+- **Default dependency gate is now `verified`** (was `proof_ready`). A proof packet existing no longer lets a dependent task start; the dependency must have a fresh `verified` result. Restore the old behavior with `taskrail policy set --dependency-gate proof_ready` (still available, no longer the default).
+- **`taskrail approve` refuses `failed` verification, and refuses `inconclusive` or stale verification unless `--accept-unverified --note "why"`** is given (recorded as a human decision). A task with no mandatory acceptance check can no longer be strict-green.
+- **`proof --strict` now also requires `verified`** (a pending manual mandatory check is inconclusive; use `--optional-check` for advisory checks).
+- **Approvals are bound to the verified state** (contract, deliverable digests, policy); `taskrail gate` blocks when they changed. Approvals recorded before 0.2.0 have no binding and must be repeated.
+- Task ids are validated everywhere (`[A-Za-z0-9][A-Za-z0-9._-]{0,127}`, no `..`).
+- Guard-state directories are keyed by a hash of the canonical root and task (previous directories are not reused; per-task guard memory restarts).
+
+Added
+- Acceptance contract frozen at `taskrail new` (versioned, hashed; `taskrail contract show|freeze`); `run` refuses to dispatch when the success definition was edited.
+- `taskrail verify` (`status`, `attest`, `packet`, `profiles`, `plan`), verification levels L1-L4, `--deliverable`, `--optional-check`, `--level`, `--consequential`, `--verification-plan`.
+- Eight verification profiles (`taskrail/profiles.py`): tests, ci_commit (exact commit), numeric_recompute, outputs_complete, reconcile, artifact, sources, checkpoint.
+- **Correct stop**: `--stop-condition`, `taskrail verify stop`, `verify attest --subject stop`; status `stopped` (exit 3), never approvable, never satisfies a dependency gate.
+- Optional external sealing: `TASKRAIL_SEAL_DIR` and `TASKRAIL_SEAL_KEY` ([trust boundary](docs/TRUST_BOUNDARY.md)).
+- `examples/verification_demo.py`, `bench/verification_bench.py` (23 synthetic cases, zero inference), documents `docs/VERIFICATION.md`, `docs/TRUST_BOUNDARY.md`, `docs/REVIEW_RECONCILIATION.md`.
+
+Fixed (from the independent static review; see the reconciliation)
+- Spend caps: the cap check and the reservation are one atomic step under the ledger lock; a guarded write fails closed if the lock cannot be taken; a crashed partial ledger line no longer corrupts the next row.
+- Guard state: unreadable or wrong-shaped state fails closed instead of resetting limits; atomic saves; write-ahead intent for non-idempotent writes (an interrupted write halts as indeterminate instead of re-running).
+- Audit ingestion: tolerant of unexpected JSON shapes, skips records over 8 MB, never reports log-derived model strings that are not identifier-like.
+- File tool: more secret-name variants denied, reads bounded to 2 MB.
+- Protected context: headings, list items and table rows are scanned; earlier reads are pruned only on identical content or a later write; the frozen contract is the authoritative obligation source.
+- CI workflow: no duplicate runs on `audit`/`proof-lab` pointer branches; superseded runs are cancelled.
+
+## Unreleased (earlier items)
 
 - Fix: `pid_alive` on Windows declared no ctypes prototypes, so a 64-bit process HANDLE could be truncated; the one unexplained access violation seen on windows-latest/3.10 is most likely this. Prototypes are now explicit and a test covers it.
 - Proof Lab statistics: paired intervals (Newcombe paired Wilson for success, paired bootstrap for tokens and cost), `--block` pairing, declared non-inferiority margin; overlapping unpaired intervals are never read as equivalence.

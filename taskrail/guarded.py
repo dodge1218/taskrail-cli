@@ -56,18 +56,25 @@ class TaskState:
 
     def __init__(self, path=None):
         self.path = pathlib.Path(path) if path else None
-        self.d = dict(observed={}, write_done=[], failed_plans={}, pure_cache={}, evidence_seen={}, tainted=[], steps_total=0,
+        self.d = dict(observed={}, write_done=[], intent=[], failed_plans={}, pure_cache={}, evidence_seen={}, tainted=[], steps_total=0,
                       plans=0)
+        self.corrupt = None  # set when persisted state exists but cannot be trusted: the executor then refuses (fail closed)
         if self.path and self.path.exists():
             try:
-                self.d.update(json.loads(self.path.read_text(encoding="utf-8")))
-            except Exception:
-                pass
+                loaded = json.loads(self.path.read_text(encoding="utf-8"))
+                if not isinstance(loaded, dict) or not all(isinstance(loaded.get(k, self.d[k]), type(self.d[k])) for k in self.d):
+                    raise ValueError("unexpected shape")
+                self.d.update(loaded)
+            except Exception as exc:
+                # silently starting from empty state would reset step budgets, dedupe records and failed-plan memory
+                self.corrupt = f"{type(exc).__name__}: {str(exc)[:80]}"
 
     def save(self):
-        if self.path:
+        if self.path and not self.corrupt:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.path.write_text(json.dumps(self.d), encoding="utf-8")
+            tmp = self.path.with_name(self.path.name + f".{os.getpid()}.tmp")
+            tmp.write_text(json.dumps(self.d), encoding="utf-8")
+            os.replace(tmp, self.path)  # atomic: an interrupted save leaves the previous complete state
 
     def observe(self, root, rel):
         """Record that the model has seen (or authored) this file in its present state."""
@@ -207,6 +214,9 @@ def run_plan(plan, *, root, exec_fn, policy: Policy, state: TaskState, cert_path
     state.d["plans"] += 1
     psha = sha(json.dumps(plan, sort_keys=True, default=str))
     errs = validate(plan, policy, state)
+    if state.corrupt:
+        errs = [f"persisted guard state at {state.path} is unreadable ({state.corrupt}); refusing to run because budgets and dedupe records cannot be trusted. "
+                f"Review it, then move or delete the file deliberately."] + list(errs)
     res = dict(plan_sha=psha[:16], status="rejected", executed=0, reused=0, skipped=0, halted_at=None, reason=None, steps=[],
               bypassed_model_requests=0)
     certs = []
@@ -282,6 +292,10 @@ def run_plan(plan, *, root, exec_fn, policy: Policy, state: TaskState, cert_path
                 if halted:
                     break
                 eff = s.get("effect", "write")
+                if eff == "write" and not s.get("idempotent") and sha(s["cmd"]) in state.d["intent"] and sha(s["cmd"]) not in state.d["write_done"]:
+                    res.update(status="halted", halted_at=s["id"], reason="indeterminate: an earlier attempt of this write command started but its completion was never recorded (crash or interruption). It may or may not have taken effect: reconcile by hand, then mark the step idempotent or clear it from the task state")
+                    halted = True
+                    break
                 if eff == "write" and not s.get("idempotent") and sha(s["cmd"]) in state.d["write_done"]:
                     res.update(status="halted", halted_at=s["id"], reason="duplicate side effect: this write command already ran in this task")
                     halted = True
@@ -307,6 +321,11 @@ def run_plan(plan, *, root, exec_fn, policy: Policy, state: TaskState, cert_path
             if not todo:
                 continue
             remaining = max(1, int(min(policy.max_step_s, policy.max_plan_s - (clock() - t0))))
+            for s in todo:  # write-ahead intent: persisted BEFORE the side effect, so a crash cannot lose the fact that it may have happened
+                if s.get("effect", "write") == "write" and sha(s["cmd"]) not in state.d["intent"]:
+                    state.d["intent"].append(sha(s["cmd"]))
+            if any(s.get("effect", "write") == "write" for s in todo):
+                state.save()
             if parallel and len(todo) > 1:
                 with cf.ThreadPoolExecutor(max_workers=min(4, len(todo))) as ex:
                     outs = list(ex.map(lambda s: exec_fn(s["cmd"], remaining), todo))
@@ -326,6 +345,8 @@ def run_plan(plan, *, root, exec_fn, policy: Policy, state: TaskState, cert_path
                 step_cert(s, rc, o, e, st, dict(changed_files=len(diff)))
                 if eff == "write":
                     state.d["write_done"].append(sha(s["cmd"]))
+                    if sha(s["cmd"]) in state.d["intent"]:
+                        state.d["intent"].remove(sha(s["cmd"]))
                     for p in s.get("writes") or []:
                         state.observe(root, p)
                 if eff == "pure" and ok and not viol and not s.get("volatile"):

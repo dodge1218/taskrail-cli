@@ -100,7 +100,7 @@ class TaskRailMcpServerTest(unittest.TestCase):
         self.assertEqual(initialize["result"]["protocolVersion"], "2025-06-18")
         self.assertEqual(initialize["result"]["capabilities"], {"tools": {}})
         self.assertEqual(initialize["result"]["serverInfo"]["name"], "taskrail")
-        self.assertEqual(initialize["result"]["serverInfo"]["version"], "0.1.0")
+        self.assertEqual(initialize["result"]["serverInfo"]["version"], "0.2.0")
 
         self.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
@@ -165,3 +165,14 @@ class NegotiationTests(unittest.TestCase):
             self.assertEqual(ask(v), v)  # a supported version is echoed
         self.assertEqual(ask("1999-01-01"), m.PROTOCOL_VERSION)  # an unknown one gets the newest supported
         self.assertEqual(m.handle_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})["protocolVersion"], m.PROTOCOL_VERSION)
+
+
+class TaskIdValidation(unittest.TestCase):
+    """Independent review item 7: the MCP interface applies the same task-id grammar as the CLI."""
+
+    def test_traversal_ids_are_rejected_before_any_cli_call(self):
+        from taskrail import mcp_server as m
+        for bad in ["../../x", "a/b", "..", "", "a\\b"]:
+            with self.assertRaises(ValueError):
+                m.build_cli_args("taskrail_use", {"task_id": bad})
+        self.assertEqual(m.build_cli_args("taskrail_use", {"task_id": "task-123"}), ["tasks", "use", "--", "task-123"])

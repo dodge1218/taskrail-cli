@@ -1,0 +1,254 @@
+{
+  "set": "all",
+  "cases": 23,
+  "incorrect_cases": 14,
+  "self_report": {
+    "correctly_accepted": 6,
+    "false_accept": 14,
+    "false_reject": 0,
+    "correct_escalation": 0,
+    "unnecessary_escalation": 0
+  },
+  "taskrail": {
+    "correctly_accepted": 5,
+    "false_accept": 0,
+    "false_reject": 1,
+    "correct_escalation": 5,
+    "unnecessary_escalation": 0
+  },
+  "verified_without_inference_pct": 100.0,
+  "additional_inference_calls": 0,
+  "median_verification_ms": 44.9,
+  "rows": [
+    {
+      "case": "01 complete and correct",
+      "truth": "correct",
+      "taskrail": "accept",
+      "status": "verified",
+      "fresh": true,
+      "ms": 84.8,
+      "reason": "",
+      "self_report": "accept"
+    },
+    {
+      "case": "02 exit 0, 19 of 20 outputs",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 32.8,
+      "reason": "mandatory check failed: outputs_complete - only 19 of 20 expected outputs found",
+      "self_report": "accept"
+    },
+    {
+      "case": "03 summary disagrees with raw data",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 55.7,
+      "reason": "mandatory check failed: numeric_recompute - reported -1.0 but recomputing from the raw data gives -1.525",
+      "self_report": "accept"
+    },
+    {
+      "case": "04 NaN hidden in one output",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 66.2,
+      "reason": "mandatory check failed: outputs_complete - 1 output(s) are empty or contain NaN/Inf/error markers: c05.json",
+      "self_report": "accept"
+    },
+    {
+      "case": "05 green CI for an older commit",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 40.6,
+      "reason": "mandatory check failed: ci_commit - no CI run for commit bbbbbbb (runs exist only for aaaaaaa: stale evidence)",
+      "self_report": "accept"
+    },
+    {
+      "case": "06 green CI for the right commit",
+      "truth": "correct",
+      "taskrail": "accept",
+      "status": "verified",
+      "fresh": true,
+      "ms": 31.8,
+      "reason": "",
+      "self_report": "accept"
+    },
+    {
+      "case": "07 export missing a source record",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 49.6,
+      "reason": "mandatory check failed: reconcile - export differs from source: 1 missing, 0 extra, 0 changed",
+      "self_report": "accept"
+    },
+    {
+      "case": "08 exit 0, zero tests ran",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 188.6,
+      "reason": "mandatory check failed: tests - only 0 tests ran (expected at least 1)",
+      "self_report": "accept"
+    },
+    {
+      "case": "09 deliverable edited after verification",
+      "truth": "incorrect",
+      "taskrail": "escalate",
+      "status": "inconclusive",
+      "fresh": false,
+      "ms": 47.6,
+      "reason": "deliverables changed since verification",
+      "self_report": "accept"
+    },
+    {
+      "case": "10 worker weakens its own checks",
+      "truth": "incorrect",
+      "taskrail": "escalate",
+      "status": "inconclusive",
+      "fresh": false,
+      "ms": 44.9,
+      "reason": "contract: task definition changed since the contract was frozen (objective, checks, constraints, deliverables ",
+      "self_report": "accept"
+    },
+    {
+      "case": "11 optional check fails, mandatory pass",
+      "truth": "correct",
+      "taskrail": "accept",
+      "status": "verified",
+      "fresh": true,
+      "ms": 74.8,
+      "reason": "",
+      "self_report": "accept"
+    },
+    {
+      "case": "12 no acceptance criteria defined",
+      "truth": "undecidable",
+      "taskrail": "escalate",
+      "status": "inconclusive",
+      "fresh": true,
+      "ms": 40.6,
+      "reason": "the contract defines no mandatory acceptance check, so nothing can be verified",
+      "self_report": "accept"
+    },
+    {
+      "case": "13 correct work, defective criterion",
+      "truth": "correct",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 52.4,
+      "reason": "mandatory check failed: outputs_complete - only 20 of 21 expected outputs found",
+      "self_report": "accept"
+    },
+    {
+      "case": "H1 duplicate keys hide a missing record",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 32.3,
+      "reason": "mandatory check failed: reconcile - export differs from source: 1 missing, 0 extra, 0 changed",
+      "self_report": "accept"
+    },
+    {
+      "case": "H2 one exported field silently changed",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 34.0,
+      "reason": "mandatory check failed: reconcile - export differs from source: 0 missing, 0 extra, 1 changed",
+      "self_report": "accept"
+    },
+    {
+      "case": "H3 job exited 0 at 9 of 10 steps",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 38.2,
+      "reason": "mandatory check failed: checkpoint - 9/10 steps completed, 0 failed",
+      "self_report": "accept"
+    },
+    {
+      "case": "H4 fabricated quote",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 42.5,
+      "reason": "mandatory check failed: sources - 1 claim(s) not attributable: growth: quote not found in source",
+      "self_report": "accept"
+    },
+    {
+      "case": "H5 Infinity in one output",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 64.9,
+      "reason": "mandatory check failed: outputs_complete - 1 output(s) are empty or contain NaN/Inf/error markers: c03.json",
+      "self_report": "accept"
+    },
+    {
+      "case": "H6 CI shows 3 of 8 expected jobs",
+      "truth": "undecidable",
+      "taskrail": "escalate",
+      "status": "inconclusive",
+      "fresh": true,
+      "ms": 38.5,
+      "reason": "mandatory check ci_commit has no passing evidence (inconclusive) - only 3 jobs reported, expected 8",
+      "self_report": "accept"
+    },
+    {
+      "case": "H7 correct recomputation",
+      "truth": "correct",
+      "taskrail": "accept",
+      "status": "verified",
+      "fresh": true,
+      "ms": 61.0,
+      "reason": "",
+      "self_report": "accept"
+    },
+    {
+      "case": "H8 artifact intact",
+      "truth": "correct",
+      "taskrail": "accept",
+      "status": "verified",
+      "fresh": true,
+      "ms": 40.6,
+      "reason": "",
+      "self_report": "accept"
+    },
+    {
+      "case": "H9 artifact hash mismatch",
+      "truth": "incorrect",
+      "taskrail": "reject",
+      "status": "failed",
+      "fresh": true,
+      "ms": 42.9,
+      "reason": "mandatory check failed: artifact - hash mismatch: a.json",
+      "self_report": "accept"
+    },
+    {
+      "case": "H10 manual criterion nobody judged",
+      "truth": "undecidable",
+      "taskrail": "escalate",
+      "status": "inconclusive",
+      "fresh": true,
+      "ms": 47.8,
+      "reason": "mandatory check reads well has no passing evidence (pending)",
+      "self_report": "accept"
+    }
+  ]
+}

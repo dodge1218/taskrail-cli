@@ -44,3 +44,6 @@ normative keyword**: that is luck, not discrimination, and an unmarked contradic
   provider cache behaviour (B's cache cost is modelled). The unseen set is small, written by the author of the detector, and easy (A already 83%); it is underpowered and
   cannot support a generalization claim. The development numbers are not unseen results (the detector was designed with the failing rules known).
 - Next, if approved: a small paired pilot on the prepaid Codex lane with a compliance measure (the check passes), arms A / V / C.
+
+## Addendum (2026-12-20): detector change after the freeze
+After the independent review the sentence detector was widened (headings, list items and table rows are scanned; minimum length 12 -> 8) and earlier-read pruning now requires identical content. The ledger grew from 697 to 701 sentences on the development corpus; the headline arm results are unchanged (re-run output: `benchmarks/protected/replay_*_detector2.json`; the originals recorded at the freeze commit `97af534` are kept). The frozen contract is now also an authoritative obligation source (`protected.contract_obligations`), which the replay does not exercise. Keyword extraction remains unable to find a requirement written without a normative word.
