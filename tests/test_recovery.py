@@ -75,3 +75,19 @@ class InterruptedRunTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PidAlive(unittest.TestCase):
+    def test_pid_alive_matches_reality(self):
+        sys.path.insert(0, str(REPO_ROOT))
+        from taskrail.cli import pid_alive
+        self.assertTrue(pid_alive(os.getpid()))
+        self.assertFalse(pid_alive(0))
+        self.assertFalse(pid_alive("junk"))
+        p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        try:
+            self.assertTrue(pid_alive(p.pid))
+        finally:
+            p.kill()
+            p.wait()
+        self.assertFalse(pid_alive(p.pid))

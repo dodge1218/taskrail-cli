@@ -6,3 +6,4 @@ recursive-include bench *
 recursive-include scripts *
 recursive-include evals *.py *.md
 global-exclude __pycache__ *.pyc
+recursive-include benchmarks *

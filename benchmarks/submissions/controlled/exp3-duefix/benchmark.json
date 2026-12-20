@@ -1,0 +1,1269 @@
+{
+ "schema": "taskrail.benchmark/1",
+ "id": "exp3-duefix",
+ "evidence_class": "controlled",
+ "title": "Experiment 3 follow-up: corrected due_dates task (separate set, 8 runs per arm)",
+ "created": "2026-12-19",
+ "workload": {
+  "description": "One synthetic coding task whose text now states the required interface; success is its hidden acceptance check.",
+  "domain": "coding",
+  "tasks": 1,
+  "sanitized": true
+ },
+ "environment": {
+  "worker_model": "claude-haiku-5-5",
+  "platform": "windows-11",
+  "runtime": "taskrail bench harness"
+ },
+ "arms": [
+  {
+   "id": "long",
+   "description": "Full 80k-token history (baseline)"
+  },
+  {
+   "id": "compact",
+   "description": "Compaction"
+  },
+  {
+   "id": "bounded",
+   "description": "Fresh bounded nodes"
+  },
+  {
+   "id": "incremental",
+   "description": "Append-only incremental context"
+  }
+ ],
+ "baseline_arm": "long",
+ "runs": [
+  {
+   "run_id": "due_dates.long.b0.r0",
+   "task": "due_dates",
+   "arm": "long",
+   "block": 0,
+   "success": false,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "52b00d867e7964ff02187f3cfdc78463d400e8b3c3f277757725d5473eba5f88",
+     "source_row_sha256": "45a5342da0290735f386c522335320ebc1f349b4a374dee216534009ea8d3851",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl",
+     "exit_code": 1
+    }
+   },
+   "tokens": {
+    "processed": 416173,
+    "input": 413037,
+    "cached_input": 328589,
+    "output": 3136,
+    "quality": "observed"
+   },
+   "calls": 5,
+   "latency_s": 25.982,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.015411,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.compact.b0.r0",
+   "task": "due_dates",
+   "arm": "compact",
+   "block": 0,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "87ca9c5bd1464e64987d1d814e84d3820edd88c36986ba85e3ba704f8f225997",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 417044,
+    "input": 413524,
+    "cached_input": 328723,
+    "output": 3520,
+    "quality": "observed"
+   },
+   "calls": 5,
+   "latency_s": 28.248,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.015646,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.incremental.b0.r0",
+   "task": "due_dates",
+   "arm": "incremental",
+   "block": 0,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "4f92dbc704acbdb9ac8b8c380be2c9cc431dfbd15f54129ccde9cb7ca2ddc4aa",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 138709,
+    "input": 135196,
+    "cached_input": 117535,
+    "output": 3513,
+    "quality": "observed"
+   },
+   "calls": 12,
+   "latency_s": 36.47,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.005138,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.bounded.b0.r0",
+   "task": "due_dates",
+   "arm": "bounded",
+   "block": 0,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "49d0f4f542904545fd030c3e71aaadd7d09439c40acd54956e27b6ebe643ce84",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 119718,
+    "input": 114274,
+    "cached_input": 68558,
+    "output": 5444,
+    "quality": "observed"
+   },
+   "calls": 18,
+   "latency_s": 52.715,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.009122,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.compact.b1.r1",
+   "task": "due_dates",
+   "arm": "compact",
+   "block": 1,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "b70bdab4c4481e586ccc75538b5bcca105f17c148747e747437fb20f2ad80d1c",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 581088,
+    "input": 577742,
+    "cached_input": 493318,
+    "output": 3346,
+    "quality": "observed"
+   },
+   "calls": 7,
+   "latency_s": 26.28,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.017159,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.long.b1.r1",
+   "task": "due_dates",
+   "arm": "long",
+   "block": 1,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "992bc290a22abd2fde1ca3dd2782db3b92324d2058dc6fb6666caf6cf15f3815",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 671677,
+    "input": 667428,
+    "cached_input": 581959,
+    "output": 4249,
+    "quality": "observed"
+   },
+   "calls": 8,
+   "latency_s": 31.492,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.018627,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.incremental.b1.r1",
+   "task": "due_dates",
+   "arm": "incremental",
+   "block": 1,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "0f068d96c0fd0bf0ae28a7bee726959f94a377490a9b45e8e9bf0c124ccc7694",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 159298,
+    "input": 155697,
+    "cached_input": 135003,
+    "output": 3601,
+    "quality": "observed"
+   },
+   "calls": 11,
+   "latency_s": 34.651,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.005737,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.bounded.b1.r1",
+   "task": "due_dates",
+   "arm": "bounded",
+   "block": 1,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "5785599c40152751a6abe52708cac5f7899f3fb927a1bfcff5a4bb2c10511164",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 120318,
+    "input": 114426,
+    "cached_input": 67973,
+    "output": 5892,
+    "quality": "observed"
+   },
+   "calls": 18,
+   "latency_s": 52.285,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.009432,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.compact.b2.r2",
+   "task": "due_dates",
+   "arm": "compact",
+   "block": 2,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "867db581387dace26e68b180466525d870e4f6ca16e080b4405cd41534b493cd",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 417502,
+    "input": 413973,
+    "cached_input": 329191,
+    "output": 3529,
+    "quality": "observed"
+   },
+   "calls": 5,
+   "latency_s": 36.325,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.015653,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.long.b2.r2",
+   "task": "due_dates",
+   "arm": "long",
+   "block": 2,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "1d00600d51704302af54775f43aef42f6550273e2efde9ffb5db29a27fcff3ff",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 419774,
+    "input": 415751,
+    "cached_input": 330626,
+    "output": 4023,
+    "quality": "observed"
+   },
+   "calls": 5,
+   "latency_s": 39.969,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.015958,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.incremental.b2.r2",
+   "task": "due_dates",
+   "arm": "incremental",
+   "block": 2,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "1a75e16ab44a1a7acb5a34ec93dc6d37826c17166019619008ef6b14c5b9b18a",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 128567,
+    "input": 125130,
+    "cached_input": 107762,
+    "output": 3437,
+    "quality": "observed"
+   },
+   "calls": 11,
+   "latency_s": 44.395,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.004967,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.bounded.b2.r2",
+   "task": "due_dates",
+   "arm": "bounded",
+   "block": 2,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "d3175ab7807a525a4e8f2f6f6c178d4b8a29eb6f3960d71ba46b40709bf15f21",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 112147,
+    "input": 106106,
+    "cached_input": 60460,
+    "output": 6041,
+    "quality": "observed"
+   },
+   "calls": 17,
+   "latency_s": 69.299,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.009329,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.compact.b3.r3",
+   "task": "due_dates",
+   "arm": "compact",
+   "block": 3,
+   "success": false,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "52b00d867e7964ff02187f3cfdc78463d400e8b3c3f277757725d5473eba5f88",
+     "source_row_sha256": "0fb96022f3bfd579967ee224e9e3e63db0aca4a9f2bac2a7551594b091762f62",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl",
+     "exit_code": 1
+    }
+   },
+   "tokens": {
+    "processed": 414718,
+    "input": 411494,
+    "cached_input": 327404,
+    "output": 3224,
+    "quality": "observed"
+   },
+   "calls": 5,
+   "latency_s": 24.803,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.015397,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.incremental.b3.r3",
+   "task": "due_dates",
+   "arm": "incremental",
+   "block": 3,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "ab239b6e9d537ab0a6342dee80290c2d963ce4ee93663aec29216307441ef98b",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 140493,
+    "input": 136500,
+    "cached_input": 119605,
+    "output": 3993,
+    "quality": "observed"
+   },
+   "calls": 12,
+   "latency_s": 29.753,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.005305,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.long.b3.r3",
+   "task": "due_dates",
+   "arm": "long",
+   "block": 3,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "4ca4a46c42899c41378ed83bcc6aead1d855b9971d6f05ec26864fd2b7b86463",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 752817,
+    "input": 749130,
+    "cached_input": 664194,
+    "output": 3687,
+    "quality": "observed"
+   },
+   "calls": 9,
+   "latency_s": 32.549,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.019102,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.bounded.b3.r3",
+   "task": "due_dates",
+   "arm": "bounded",
+   "block": 3,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "45dc6103a8779afe4bb75c12b95beae2ba7f8dac249cbd35cdb4ecb6dae2b8cd",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 124608,
+    "input": 119006,
+    "cached_input": 73857,
+    "output": 5602,
+    "quality": "observed"
+   },
+   "calls": 19,
+   "latency_s": 46.167,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.00918,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.long.b4.r4",
+   "task": "due_dates",
+   "arm": "long",
+   "block": 4,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "53df6a3cd41998786f4f43d2a7d107ba02b07830f7b1f47b81608b39a9fefd4d",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 502349,
+    "input": 498400,
+    "cached_input": 413131,
+    "output": 3949,
+    "quality": "observed"
+   },
+   "calls": 6,
+   "latency_s": 27.129,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.016764,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.incremental.b4.r4",
+   "task": "due_dates",
+   "arm": "incremental",
+   "block": 4,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "3744d41aa6016a74660848ba1ccf4efd201b608fd93a88b659aa244c32db395c",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 118754,
+    "input": 115128,
+    "cached_input": 98510,
+    "output": 3626,
+    "quality": "observed"
+   },
+   "calls": 11,
+   "latency_s": 28.664,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.004875,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.compact.b4.r4",
+   "task": "due_dates",
+   "arm": "compact",
+   "block": 4,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "cc310f2ffda5339bef7bf25322ee1e2aacec94e25e19d62d4e1131f78aa4e6e9",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 504888,
+    "input": 500284,
+    "cached_input": 414395,
+    "output": 4604,
+    "quality": "observed"
+   },
+   "calls": 6,
+   "latency_s": 30.873,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.017182,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.bounded.b4.r4",
+   "task": "due_dates",
+   "arm": "bounded",
+   "block": 4,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "2de38c5d23b6dda9a402882b6feb0ac1c0317375e0a238c1b02fa5a6b2ccb230",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 120256,
+    "input": 114546,
+    "cached_input": 68689,
+    "output": 5710,
+    "quality": "observed"
+   },
+   "calls": 18,
+   "latency_s": 43.467,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.009274,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.long.b5.r5",
+   "task": "due_dates",
+   "arm": "long",
+   "block": 5,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "e977de0e53dfa71e07818dd5513c76beb3f6bf2e5c8d4b81c3232c31db5dbf48",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 417588,
+    "input": 414224,
+    "cached_input": 329470,
+    "output": 3364,
+    "quality": "observed"
+   },
+   "calls": 5,
+   "latency_s": 24.164,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.015571,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.compact.b5.r5",
+   "task": "due_dates",
+   "arm": "compact",
+   "block": 5,
+   "success": false,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "52b00d867e7964ff02187f3cfdc78463d400e8b3c3f277757725d5473eba5f88",
+     "source_row_sha256": "f1bb1521da042c519bd3e57597ae0505cbe77c21010582f4ac8dda189fb78ed0",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl",
+     "exit_code": 1
+    }
+   },
+   "tokens": {
+    "processed": 585908,
+    "input": 582366,
+    "cached_input": 497450,
+    "output": 3542,
+    "quality": "observed"
+   },
+   "calls": 7,
+   "latency_s": 25.689,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.017358,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.incremental.b5.r5",
+   "task": "due_dates",
+   "arm": "incremental",
+   "block": 5,
+   "success": false,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "52b00d867e7964ff02187f3cfdc78463d400e8b3c3f277757725d5473eba5f88",
+     "source_row_sha256": "ca4fda2e7ae72dcd51aa84c00c6b3f58c5f931d1c79d5875b58bce03cb60a69b",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl",
+     "exit_code": 1
+    }
+   },
+   "tokens": {
+    "processed": 144296,
+    "input": 140523,
+    "cached_input": 123459,
+    "output": 3773,
+    "quality": "observed"
+   },
+   "calls": 14,
+   "latency_s": 35.163,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.005254,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.bounded.b5.r5",
+   "task": "due_dates",
+   "arm": "bounded",
+   "block": 5,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "a6bc7b529bf34fd19867932a21099c78ebaf9b952bf1ca94c22ea0062fe21c18",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 128660,
+    "input": 122161,
+    "cached_input": 71705,
+    "output": 6499,
+    "quality": "observed"
+   },
+   "calls": 18,
+   "latency_s": 49.688,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.010273,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.long.b6.r6",
+   "task": "due_dates",
+   "arm": "long",
+   "block": 6,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "8f63a6ff9c293aff2ba0987a906c9b1369f3ffd42d04e94dd1a8f42a838bb8c4",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 415147,
+    "input": 412227,
+    "cached_input": 327889,
+    "output": 2920,
+    "quality": "observed"
+   },
+   "calls": 5,
+   "latency_s": 22.686,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.015281,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.compact.b6.r6",
+   "task": "due_dates",
+   "arm": "compact",
+   "block": 6,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "a5952708d9d73037559064d677c16dede1d42a9f92b173d1e0546f08029fe7ca",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 416641,
+    "input": 412977,
+    "cached_input": 328200,
+    "output": 3664,
+    "quality": "observed"
+   },
+   "calls": 5,
+   "latency_s": 25.138,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.015711,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.incremental.b6.r6",
+   "task": "due_dates",
+   "arm": "incremental",
+   "block": 6,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "1196986794bf832eb81ecbd70c87db57039eacc4acac4ddc55f23604afe9727b",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 110565,
+    "input": 106906,
+    "cached_input": 90222,
+    "output": 3659,
+    "quality": "observed"
+   },
+   "calls": 10,
+   "latency_s": 30.502,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.004818,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.bounded.b6.r6",
+   "task": "due_dates",
+   "arm": "bounded",
+   "block": 6,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "27e944b8f8ab474e016d2b9fbef7c3daf7dbe9ad4b31c3ad208b9e6111f0f3af",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 136467,
+    "input": 130061,
+    "cached_input": 82500,
+    "output": 6406,
+    "quality": "observed"
+   },
+   "calls": 20,
+   "latency_s": 52.438,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.009973,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.compact.b7.r7",
+   "task": "due_dates",
+   "arm": "compact",
+   "block": 7,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "ddd10497c9a43b1124fcbe840a845eba410304eeb55c5372ee361bbead38672e",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 415236,
+    "input": 411978,
+    "cached_input": 327554,
+    "output": 3258,
+    "quality": "observed"
+   },
+   "calls": 5,
+   "latency_s": 21.745,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.015456,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.long.b7.r7",
+   "task": "due_dates",
+   "arm": "long",
+   "block": 7,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "d22aa88b6ef3e190d28649b6cce359344b4d9525e6217427590f07bdc51def53",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 500784,
+    "input": 497446,
+    "cached_input": 412942,
+    "output": 3338,
+    "quality": "observed"
+   },
+   "calls": 6,
+   "latency_s": 25.544,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.016361,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.incremental.b7.r7",
+   "task": "due_dates",
+   "arm": "incremental",
+   "block": 7,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "f2121a8e930fee56a56c13fbec8a6b6567b44fbf9c4510dee6f36e58d9fa0df2",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 104807,
+    "input": 101769,
+    "cached_input": 86002,
+    "output": 3038,
+    "quality": "observed"
+   },
+   "calls": 9,
+   "latency_s": 28.601,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.00435,
+     "quality": "calculated"
+    }
+   }
+  },
+  {
+   "run_id": "due_dates.bounded.b7.r7",
+   "task": "due_dates",
+   "arm": "bounded",
+   "block": 7,
+   "success": true,
+   "verification": {
+    "method": "acceptance_check",
+    "verified": true,
+    "receipt": {
+     "output_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+     "source_row_sha256": "d51ebeb850669fc313a01c1e12f5a4e3c23eafa8169f73df1c5ad53a56f2834b",
+     "source": "bench/results/2026-12-19-exp3/results_duefix.jsonl"
+    }
+   },
+   "tokens": {
+    "processed": 144819,
+    "input": 138499,
+    "cached_input": 90900,
+    "output": 6320,
+    "quality": "observed"
+   },
+   "calls": 21,
+   "latency_s": 53.753,
+   "cost": {
+    "ledger_usd": {
+     "value": 0.010017,
+     "quality": "calculated"
+    }
+   }
+  }
+ ],
+ "notes": "Post-hoc follow-up on a separate set, not part of the 798 primary executions. At 80k history the long arm stays under the 100k price tier.",
+ "summary": {
+  "arms": {
+   "long": {
+    "runs": 8,
+    "verified_successes": 7,
+    "success_rate": 0.875,
+    "success_ci95": [
+     0.529105,
+     0.977583
+    ],
+    "tokens_per_run": 512038.6,
+    "tokens_per_verified_success": 585187.0,
+    "token_quality": "observed",
+    "calls_per_run": 6.12,
+    "cost": {
+     "ledger_usd": {
+      "per_run": 0.016634,
+      "per_verified_success": 0.019011,
+      "quality": "calculated"
+     }
+    }
+   },
+   "compact": {
+    "runs": 8,
+    "verified_successes": 6,
+    "success_rate": 0.75,
+    "success_ci95": [
+     0.40927,
+     0.928522
+    ],
+    "tokens_per_run": 469128.1,
+    "tokens_per_verified_success": 625504.2,
+    "token_quality": "observed",
+    "calls_per_run": 5.62,
+    "cost": {
+     "ledger_usd": {
+      "per_run": 0.016195,
+      "per_verified_success": 0.021594,
+      "quality": "calculated"
+     }
+    }
+   },
+   "bounded": {
+    "runs": 8,
+    "verified_successes": 8,
+    "success_rate": 1.0,
+    "success_ci95": [
+     0.675584,
+     1.0
+    ],
+    "tokens_per_run": 125874.1,
+    "tokens_per_verified_success": 125874.1,
+    "token_quality": "observed",
+    "calls_per_run": 18.62,
+    "cost": {
+     "ledger_usd": {
+      "per_run": 0.009575,
+      "per_verified_success": 0.009575,
+      "quality": "calculated"
+     }
+    }
+   },
+   "incremental": {
+    "runs": 8,
+    "verified_successes": 7,
+    "success_rate": 0.875,
+    "success_ci95": [
+     0.529105,
+     0.977583
+    ],
+    "tokens_per_run": 130686.1,
+    "tokens_per_verified_success": 149355.6,
+    "token_quality": "observed",
+    "calls_per_run": 11.25,
+    "cost": {
+     "ledger_usd": {
+      "per_run": 0.005056,
+      "per_verified_success": 0.005778,
+      "quality": "calculated"
+     }
+    }
+   }
+  },
+  "versus_baseline": {
+   "compact": {
+    "tokens_per_run_change_pct": -8.38,
+    "tokens_per_verified_success_change_pct": 6.89,
+    "success_rate_delta": -0.125,
+    "success_ci_overlap": true,
+    "paired": {
+     "pairs": 8,
+     "pairing": "same task and block in both arms",
+     "table": {
+      "both": 5,
+      "baseline_only": 2,
+      "treatment_only": 1,
+      "neither": 0
+     },
+     "success_delta": -0.125,
+     "success_delta_ci95": [
+      -0.501663,
+      0.297449
+     ],
+     "method": "Newcombe 1998 method 10 (paired Wilson)",
+     "tokens_per_run_change_pct_ci95": [
+      -24.75,
+      8.86
+     ],
+     "tokens_per_verified_success_change_pct_ci95": [
+      -37.7,
+      99.74
+     ],
+     "cost_change_ci95": {
+      "ledger_usd": {
+       "per_run_change_pct_ci95": [
+        -8.96,
+        3.32
+       ],
+       "per_verified_success_change_pct_ci95": [
+        -31.4,
+        105.63
+       ]
+      }
+     }
+    },
+    "quality_reading": "inconclusive: paired 95% CI includes 0 (no equivalence or non-inferiority claim)",
+    "cost_change": {
+     "ledger_usd": {
+      "per_run_change_pct": -2.64,
+      "per_verified_success_change_pct": 13.59
+     }
+    }
+   },
+   "bounded": {
+    "tokens_per_run_change_pct": -75.42,
+    "tokens_per_verified_success_change_pct": -78.49,
+    "success_rate_delta": 0.125,
+    "success_ci_overlap": true,
+    "paired": {
+     "pairs": 8,
+     "pairing": "same task and block in both arms",
+     "table": {
+      "both": 7,
+      "baseline_only": 0,
+      "treatment_only": 1,
+      "neither": 0
+     },
+     "success_delta": 0.125,
+     "success_delta_ci95": [
+      -0.215248,
+      0.470895
+     ],
+     "method": "Newcombe 1998 method 10 (paired Wilson)",
+     "tokens_per_run_change_pct_ci95": [
+      -79.33,
+      -70.7
+     ],
+     "tokens_per_verified_success_change_pct_ci95": [
+      -85.05,
+      -72.26
+     ],
+     "cost_change_ci95": {
+      "ledger_usd": {
+       "per_run_change_pct_ci95": [
+        -46.73,
+        -38.0
+       ],
+       "per_verified_success_change_pct_ci95": [
+        -64.93,
+        -39.16
+       ]
+      }
+     }
+    },
+    "quality_reading": "inconclusive: paired 95% CI includes 0 (no equivalence or non-inferiority claim)",
+    "cost_change": {
+     "ledger_usd": {
+      "per_run_change_pct": -42.44,
+      "per_verified_success_change_pct": -49.63
+     }
+    }
+   },
+   "incremental": {
+    "tokens_per_run_change_pct": -74.48,
+    "tokens_per_verified_success_change_pct": -74.48,
+    "success_rate_delta": 0.0,
+    "success_ci_overlap": true,
+    "paired": {
+     "pairs": 8,
+     "pairing": "same task and block in both arms",
+     "table": {
+      "both": 6,
+      "baseline_only": 1,
+      "treatment_only": 1,
+      "neither": 0
+     },
+     "success_delta": 0.0,
+     "success_delta_ci95": [
+      -0.374572,
+      0.374572
+     ],
+     "method": "Newcombe 1998 method 10 (paired Wilson)",
+     "tokens_per_run_change_pct_ci95": [
+      -77.86,
+      -70.2
+     ],
+     "tokens_per_verified_success_change_pct_ci95": [
+      -83.41,
+      -58.2
+     ],
+     "cost_change_ci95": {
+      "ledger_usd": {
+       "per_run_change_pct_ci95": [
+        -71.16,
+        -67.96
+       ],
+       "per_verified_success_change_pct_ci95": [
+        -80.77,
+        -51.24
+       ]
+      }
+     }
+    },
+    "quality_reading": "inconclusive: paired 95% CI includes 0 (no equivalence or non-inferiority claim)",
+    "cost_change": {
+     "ledger_usd": {
+      "per_run_change_pct": -69.6,
+      "per_verified_success_change_pct": -69.61
+     }
+    }
+   }
+  }
+ }
+}

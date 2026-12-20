@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "taskrail.benchmark/1",
+  "title": "TaskRail Proof Lab benchmark submission, version 1",
+  "type": "object",
+  "required": ["schema", "id", "evidence_class", "title", "created", "workload", "environment", "arms", "baseline_arm", "runs", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "taskrail.benchmark/1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"},
+    "evidence_class": {"enum": ["controlled", "observational", "replication"]},
+    "replicates": {"type": "string"},
+    "demo": {"type": "boolean"},
+    "noninferiority_margin": {"type": "number", "minimum": 0.001, "maximum": 0.5},
+    "title": {"type": "string", "maxLength": 160},
+    "created": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "contributor": {"type": "string", "maxLength": 80},
+    "notes": {"type": "string", "maxLength": 4000},
+    "workload": {
+      "type": "object",
+      "required": ["description", "domain", "sanitized"],
+      "additionalProperties": false,
+      "properties": {
+        "description": {"type": "string", "maxLength": 2000},
+        "domain": {"enum": ["coding", "security", "science", "model-vetting", "other"]},
+        "tasks": {"type": "integer", "minimum": 1},
+        "sanitized": {"const": true}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": ["worker_model"],
+      "additionalProperties": true,
+      "properties": {
+        "worker_model": {"type": "string"},
+        "taskrail_version": {"type": "string"},
+        "platform": {"type": "string"},
+        "runtime": {"type": "string"}
+      }
+    },
+    "arms": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "description"],
+        "additionalProperties": false,
+        "properties": {"id": {"type": "string", "pattern": "^[A-Za-z0-9_.+-]{1,40}$"}, "description": {"type": "string", "maxLength": 600}}
+      }
+    },
+    "baseline_arm": {"type": "string"},
+    "runs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/run"}},
+    "summary": {"type": "object"}
+  },
+  "$defs": {
+    "money": {
+      "type": "object",
+      "required": ["value", "quality"],
+      "additionalProperties": false,
+      "properties": {"value": {"type": "number", "minimum": 0}, "quality": {"enum": ["observed", "calculated", "reported", "estimated", "unavailable"]}}
+    },
+    "run": {
+      "type": "object",
+      "required": ["run_id", "task", "arm", "success", "verification", "tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {"type": "string", "maxLength": 80},
+        "task": {"type": "string", "maxLength": 80},
+        "arm": {"type": "string"},
+        "block": {"type": "integer", "minimum": 0},
+        "success": {"type": "boolean"},
+        "verification": {
+          "type": "object",
+          "required": ["method", "verified"],
+          "additionalProperties": false,
+          "properties": {
+            "method": {"enum": ["acceptance_check", "independent_replay", "human_review", "none"]},
+            "verified": {"type": "boolean"},
+            "receipt": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "check_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "exit_code": {"type": "integer"},
+                "output_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "source_row_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "source": {"type": "string", "maxLength": 200}
+              }
+            }
+          }
+        },
+        "tokens": {
+          "type": "object",
+          "required": ["processed", "quality"],
+          "additionalProperties": false,
+          "properties": {
+            "processed": {"type": "integer", "minimum": 0},
+            "input": {"type": "integer", "minimum": 0},
+            "cached_input": {"type": "integer", "minimum": 0},
+            "output": {"type": "integer", "minimum": 0},
+            "quality": {"enum": ["observed", "calculated", "reported", "estimated", "unavailable"]}
+          }
+        },
+        "calls": {"type": "integer", "minimum": 0},
+        "latency_s": {"type": "number", "minimum": 0},
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cash_usd": {"$ref": "#/$defs/money"},
+            "ledger_usd": {"$ref": "#/$defs/money"},
+            "api_equivalent_usd": {"$ref": "#/$defs/money"},
+            "free_credit_usd": {"$ref": "#/$defs/money"},
+            "compute_usd": {"$ref": "#/$defs/money"},
+            "subscription_tokens": {"type": "object", "required": ["value", "quality"], "additionalProperties": false,
+              "properties": {"value": {"type": "integer", "minimum": 0}, "quality": {"enum": ["observed", "calculated", "reported", "estimated", "unavailable"]}}}
+          }
+        },
+        "human_review_minutes": {"type": "number", "minimum": 0},
+        "outcome": {"enum": ["verified", "false_positive", "rejected", "inconclusive"]}
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+name: Benchmark result (no pull request needed)
+description: Share a Proof Lab result. Paste the validated benchmark.json; a maintainer will add it.
+title: "benchmark: <short description>"
+labels: ["benchmark"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Run the one prompt in `benchmarks/PROMPT.md` with your agent, then `taskrail-bench validate path/to/benchmark.json`.
+        Do not paste keys, private code, internal hostnames or personal data. The tool refuses unsanitized files, but check once yourself.
+  - type: dropdown
+    id: cls
+    attributes:
+      label: Evidence class
+      options: [controlled, observational, replication]
+    validations: {required: true}
+  - type: textarea
+    id: json
+    attributes:
+      label: benchmark.json
+      description: The whole validated file.
+      render: json
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything a reader should know (optional)

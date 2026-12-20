@@ -13,7 +13,7 @@ Keep the agents and subscriptions you already use. TaskRail sits alongside them 
 
 **Early benchmark results:** 73% fewer processed tokens per run and 36% lower ledger cost per verified success in a 240-run bounded-context experiment. A separate corrected-task follow-up (8 runs per arm, incremental-context arm vs long context) achieved 74% fewer tokens and about 70% lower ledger cost with 7/8 successes in both arms. These are experimental results, not guaranteed savings or proof of general quality parity.
 
-**If you process billions of tokens:** the unit that matters is cost and tokens per *verified* success, split by who paid (cash, prepaid subscription, free credit). In our controlled runs most of the tokens were re-read context (Exp. 2 baseline: 641k processed tokens per run, 85k-token median request), which is what bounded context removes. We have **not** measured production workloads yet and do not extrapolate these percentages to yours; a measurement path for your own workload is planned (Proof Lab, in development).
+**If you process billions of tokens:** the unit that matters is cost and tokens per *verified* success, split by who paid (cash, prepaid subscription, free credit). In our controlled runs most of the tokens were re-read context (Exp. 2 baseline: 641k processed tokens per run, 85k-token median request), which is what bounded context removes. We have **not** measured production workloads yet and do not extrapolate these percentages to yours; a measurement path for your own workload is [Proof Lab](benchmarks/README.md) (alpha).
 
 [Get started](#quickstart-about-two-minutes-no-account-needed) · [Measured results](#measured-efficiency) · [Resource accounting](#know-what-your-agents-actually-cost) · [Architecture](docs/ARCHITECTURE.md)
 
@@ -115,6 +115,19 @@ taskrail approve --by you
 
 Point `--command` at a real agent (`codex exec ...`, `claude -p ...`, `taskrail-router ...`). TaskRail does not care which.
 
+## Benchmark your own workload (Proof Lab, alpha)
+
+Does TaskRail save tokens or money on *your* work without hurting quality? Measure it, and share the result if you like:
+
+```bash
+pip install .                                   # from a clone; no PyPI release yet
+taskrail-bench validate                         # check the committed results
+```
+
+1. **One prompt.** Copy [`benchmarks/PROMPT.md`](benchmarks/PROMPT.md) into your coding agent. It runs a baseline arm and a TaskRail arm on tasks you choose, with your own accounts, and writes a sanitized, validated `benchmark.json`.
+2. **Submit through GitHub.** Fork, add the file under `benchmarks/submissions/<controlled|observational|replications>/<your-id>/`, run `taskrail-bench summarize --write` and `taskrail-bench tables`, and open a pull request with the [benchmark template](.github/PULL_REQUEST_TEMPLATE/benchmark.md). CI re-validates it and checks that the stored numbers match a recomputation.
+3. **Honest statistics.** Runs are paired by task and repeat; the success difference gets a paired (Newcombe) 95% interval and token and cost changes get paired bootstrap intervals. A paired interval that includes 0 is reported as *inconclusive*, never as "equal"; overlapping intervals are not evidence of equivalence, and "non-inferior" appears only for a margin declared before the runs. Cash, subscription tokens, free credit, compute and API-equivalent cost are never merged. Results so far: [benchmarks/RESULTS.md](benchmarks/RESULTS.md) (the 798 preregistered executions plus a clearly labelled zero-cost demo).
+
 ## Know what your agents actually cost
 
 An API key, an already-paid subscription and an expiring credit balance are different resources. TaskRail keeps them separate rather than treating every token as a new cash expense.
@@ -169,6 +182,17 @@ codex mcp add taskrail -- taskrail-mcp           # Codex CLI (non-interactive ru
 Any MCP client can launch `taskrail-mcp` over stdio; the current directory is the project. Tools: `init, new, use, tasks, status, context, run, proof, review, gate`.
 `approve` is **not** exposed, so an agent cannot approve its own work. See [docs/MCP.md](docs/MCP.md).
 
+### OpenClaw
+
+TaskRail needs no plugin to be reachable from [OpenClaw](docs/OPENCLAW.md); OpenClaw's own MCP registry takes it, and a read-only adapter can ingest [ContextClaw](docs/OPENCLAW.md) receipts into the resource ledger:
+
+```bash
+openclaw mcp set taskrail '{"command":"/path/to/venv/bin/taskrail-mcp"}'
+taskrail resources ingest --contextclaw ~/.openclaw/contextclaw/ledger-v2.jsonl
+```
+
+Demonstrated once, at $0 marginal cash on a prepaid subscription: an OpenClaw agent delegated a harmless task to TaskRail through its shell, TaskRail's acceptance check passed, the Codex transcript tokens were recorded as subscription usage, and a [completion receipt](docs/evidence/openclaw-e2e-receipt.json) re-ran the check independently and said "verified". **Not demonstrated:** OpenClaw calling the TaskRail *MCP tools* (the tested OpenClaw version did not forward the server to its CLI backend). Details and limits: [docs/OPENCLAW.md](docs/OPENCLAW.md).
+
 ## What is ready today?
 
 | Capability | v0.1.0 status |
@@ -178,9 +202,10 @@ Any MCP client can launch `taskrail-mcp` over stdio; the current directory is th
 | Resource accounting, usage reconciliation and reports | Alpha; implemented and tested |
 | CLI and MCP | Alpha; independent MCP conformance, real invocation from Claude Code and Codex CLI |
 | Bounded context, incremental nodes, guarded execution, interrupts, economic routing | Experimental; opt-in |
-| OpenClaw integration | Planned; not integrated or verified |
+| Proof Lab benchmark standard (`taskrail-bench`) | Alpha; schema, paired statistics, CI-checked submissions |
+| OpenClaw integration | Alpha; MCP registration and one end-to-end CLI delegation demonstrated; MCP tool calls through OpenClaw not yet |
 
-**Release evidence:** 273 tests, 16/16 independent MCP conformance checks and 35/35 release checks. Clean-install validation on Windows and two Linux hosts; macOS covered by CI. See [compatibility](docs/COMPATIBILITY.md) for exact scope and [release notes](docs/RELEASE_NOTES_0.1.0.md).
+**Release evidence:** 297 tests, 16/16 independent MCP conformance checks and 35/35 release checks. Clean-install validation on Windows and two Linux hosts; macOS covered by CI. See [compatibility](docs/COMPATIBILITY.md) for exact scope and [release notes](docs/RELEASE_NOTES_0.1.0.md).
 
 TaskRail is not an OS sandbox or credential manager. Arbitrary external agent commands may incur spending outside its own router, and workflow gates do not restrict actions taken through other tools. Run untrusted commands in an appropriately isolated environment.
 

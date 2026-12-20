@@ -1,0 +1,247 @@
+{
+ "schema": "taskrail.benchmark/1",
+ "id": "demo-zero-cost",
+ "evidence_class": "controlled",
+ "title": "Demonstration: scripted worker, no model (zero cost)",
+ "created": "2026-12-20",
+ "workload": {
+  "description": "Three tiny synthetic tasks solved by a deterministic script; tokens are chars/4 of the context handed to it.",
+  "domain": "coding",
+  "tasks": 3,
+  "sanitized": true
+ },
+ "environment": {
+  "worker_model": "none (scripted)",
+  "taskrail_version": "0.1.0"
+ },
+ "arms": [
+  {
+   "id": "baseline",
+   "description": "Whole 400-record history in context"
+  },
+  {
+   "id": "bounded",
+   "description": "Keyword-retrieved records only"
+  }
+ ],
+ "baseline_arm": "baseline",
+ "runs": [
+  {
+   "arm": "baseline",
+   "calls": 1,
+   "cost": {
+    "compute_usd": {
+     "quality": "estimated",
+     "value": 0.0
+    }
+   },
+   "run_id": "slug.baseline",
+   "success": true,
+   "task": "slug",
+   "tokens": {
+    "processed": 9857,
+    "quality": "estimated"
+   },
+   "verification": {
+    "method": "acceptance_check",
+    "receipt": {
+     "check_sha256": "0d2b1d305be5e6389a67d0a18e01fb475aca5a19302df0d62fc0f08273cb0800",
+     "exit_code": 0,
+     "output_sha256": "0f16b64c8797ea446a0926ac9f470f5078a82d0a590d3db41585e367b1b51598"
+    },
+    "verified": true
+   }
+  },
+  {
+   "arm": "bounded",
+   "calls": 1,
+   "cost": {
+    "compute_usd": {
+     "quality": "estimated",
+     "value": 0.0
+    }
+   },
+   "run_id": "slug.bounded",
+   "success": true,
+   "task": "slug",
+   "tokens": {
+    "processed": 10,
+    "quality": "estimated"
+   },
+   "verification": {
+    "method": "acceptance_check",
+    "receipt": {
+     "check_sha256": "0d2b1d305be5e6389a67d0a18e01fb475aca5a19302df0d62fc0f08273cb0800",
+     "exit_code": 0,
+     "output_sha256": "0f16b64c8797ea446a0926ac9f470f5078a82d0a590d3db41585e367b1b51598"
+    },
+    "verified": true
+   }
+  },
+  {
+   "arm": "baseline",
+   "calls": 1,
+   "cost": {
+    "compute_usd": {
+     "quality": "estimated",
+     "value": 0.0
+    }
+   },
+   "run_id": "money.baseline",
+   "success": true,
+   "task": "money",
+   "tokens": {
+    "processed": 9857,
+    "quality": "estimated"
+   },
+   "verification": {
+    "method": "acceptance_check",
+    "receipt": {
+     "check_sha256": "0d2b1d305be5e6389a67d0a18e01fb475aca5a19302df0d62fc0f08273cb0800",
+     "exit_code": 0,
+     "output_sha256": "0f16b64c8797ea446a0926ac9f470f5078a82d0a590d3db41585e367b1b51598"
+    },
+    "verified": true
+   }
+  },
+  {
+   "arm": "bounded",
+   "calls": 1,
+   "cost": {
+    "compute_usd": {
+     "quality": "estimated",
+     "value": 0.0
+    }
+   },
+   "run_id": "money.bounded",
+   "success": true,
+   "task": "money",
+   "tokens": {
+    "processed": 14,
+    "quality": "estimated"
+   },
+   "verification": {
+    "method": "acceptance_check",
+    "receipt": {
+     "check_sha256": "0d2b1d305be5e6389a67d0a18e01fb475aca5a19302df0d62fc0f08273cb0800",
+     "exit_code": 0,
+     "output_sha256": "0f16b64c8797ea446a0926ac9f470f5078a82d0a590d3db41585e367b1b51598"
+    },
+    "verified": true
+   }
+  },
+  {
+   "arm": "baseline",
+   "calls": 1,
+   "cost": {
+    "compute_usd": {
+     "quality": "estimated",
+     "value": 0.0
+    }
+   },
+   "run_id": "bucket.baseline",
+   "success": true,
+   "task": "bucket",
+   "tokens": {
+    "processed": 9857,
+    "quality": "estimated"
+   },
+   "verification": {
+    "method": "acceptance_check",
+    "receipt": {
+     "check_sha256": "0d2b1d305be5e6389a67d0a18e01fb475aca5a19302df0d62fc0f08273cb0800",
+     "exit_code": 0,
+     "output_sha256": "0f16b64c8797ea446a0926ac9f470f5078a82d0a590d3db41585e367b1b51598"
+    },
+    "verified": true
+   }
+  },
+  {
+   "arm": "bounded",
+   "calls": 1,
+   "cost": {
+    "compute_usd": {
+     "quality": "estimated",
+     "value": 0.0
+    }
+   },
+   "run_id": "bucket.bounded",
+   "success": false,
+   "task": "bucket",
+   "tokens": {
+    "processed": 0,
+    "quality": "unavailable"
+   },
+   "verification": {
+    "method": "acceptance_check",
+    "receipt": {
+     "check_sha256": "0d2b1d305be5e6389a67d0a18e01fb475aca5a19302df0d62fc0f08273cb0800",
+     "exit_code": 1,
+     "output_sha256": "33bf67c762fdffb2f056b9612497018cedc0321520928a0d1ee338fbaf875dd8"
+    },
+    "verified": false
+   }
+  }
+ ],
+ "demo": true,
+ "notes": "Synthetic demonstration of the Proof Lab pipeline; not evidence of savings. Tokens are estimated (chars/4). The bounded arm misses one rule on purpose.",
+ "summary": {
+  "arms": {
+   "baseline": {
+    "runs": 3,
+    "verified_successes": 3,
+    "success_rate": 1.0,
+    "success_ci95": [
+     0.438494,
+     1.0
+    ],
+    "tokens_per_run": 9857.0,
+    "tokens_per_verified_success": 9857.0,
+    "token_quality": "estimated",
+    "calls_per_run": 1.0,
+    "cost": {
+     "compute_usd": {
+      "per_run": 0.0,
+      "per_verified_success": 0.0,
+      "quality": "estimated"
+     }
+    }
+   },
+   "bounded": {
+    "runs": 3,
+    "verified_successes": 2,
+    "success_rate": 0.666667,
+    "success_ci95": [
+     0.207655,
+     0.93851
+    ],
+    "tokens_per_run": 8.0,
+    "tokens_per_verified_success": 12.0,
+    "token_quality": "unavailable",
+    "calls_per_run": 1.0,
+    "cost": {
+     "compute_usd": {
+      "per_run": 0.0,
+      "per_verified_success": 0.0,
+      "quality": "estimated"
+     }
+    }
+   }
+  },
+  "versus_baseline": {
+   "bounded": {
+    "tokens_per_run_change_pct": -99.92,
+    "tokens_per_verified_success_change_pct": -99.88,
+    "success_rate_delta": -0.333333,
+    "success_ci_overlap": true,
+    "quality_reading": "inconclusive (unpaired; overlapping intervals are not evidence of equivalence)",
+    "cost_change": {
+     "compute_usd": {
+      "per_run_change_pct": null,
+      "per_verified_success_change_pct": null
+     }
+    }
+   }
+  }
+ }
+}

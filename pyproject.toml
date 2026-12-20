@@ -38,6 +38,7 @@ taskrail-audit = "taskrail.audit:main"
 taskrail-usage-wrap = "taskrail.usage_wrap:main"
 taskrail-resources = "taskrail.resources:main"
 taskrail-codex = "taskrail.codexpro:main"
+taskrail-bench = "taskrail.prooflab:main"
 
 [tool.setuptools]
 packages = ["taskrail"]

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Fix: `pid_alive` on Windows declared no ctypes prototypes, so a 64-bit process HANDLE could be truncated; the one unexplained access violation seen on windows-latest/3.10 is most likely this. Prototypes are now explicit and a test covers it.
+- Proof Lab statistics: paired intervals (Newcombe paired Wilson for success, paired bootstrap for tokens and cost), `--block` pairing, declared non-inferiority margin; overlapping unpaired intervals are never read as equivalence.
+- OpenClaw: read-only ContextClaw receipt ingestion (`taskrail resources ingest --contextclaw`), a documented MCP registration, an independent completion-receipt example and one end-to-end demonstration (see docs/OPENCLAW.md for what is and is not demonstrated).
+- GitHub issue form for benchmark results.
+
+- Proof Lab (alpha): versioned benchmark schema, `taskrail-bench` (record, export, validate, summarize, tables), 5 normalized experiment submissions (798 primary executions plus one follow-up), generated results tables, one-prompt contribution flow, PR template, CI job, zero-cost demo, domain profiles (security, science, model vetting).
+
 ## 0.1.0 (release candidate)
 
 First public release. Alpha: the interfaces may change.

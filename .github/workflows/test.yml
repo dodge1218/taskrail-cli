@@ -38,3 +38,20 @@ jobs:
           python examples/first_run.py
           python scripts/mcp_conformance.py
           python scripts/portability_probe.py
+
+  benchmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate every benchmark submission and check the generated tables (deterministic, no network)
+        run: |
+          python -m taskrail.prooflab validate
+          python -m taskrail.prooflab tables --check
+      - name: Zero-cost Proof Lab demo reproduces the committed submission
+        run: |
+          python examples/proof_lab_demo.py --out "$RUNNER_TEMP/demo"
+          cmp "$RUNNER_TEMP/demo/benchmark.json" benchmarks/submissions/controlled/demo-zero-cost/benchmark.json
+

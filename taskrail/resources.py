@@ -850,6 +850,12 @@ def _ingest_all(a):
         batches.append((f"ledger:{p}", rows))
         if bad:
             notes.append(f"{p}: {len(bad)} malformed line(s) left untouched in the source ledger and NOT counted")
+    for p in expand_paths((a.contextclaw or []) + srcs.get("contextclaw", [])):
+        from .openclaw import ingest_contextclaw  # optional adapter: imported only when asked for
+        rows, bad = ingest_contextclaw(cfg, prices, p)
+        batches.append((f"contextclaw:{p}", rows))
+        if bad:
+            notes.append(f"{p}: {len(bad)} malformed line(s) left untouched in the source ledger and NOT counted")
     for d in (a.receipts or []) + srcs.get("receipts", []):
         batches.append((f"receipts:{d}", ingest_receipts(cfg, prices, os.path.expanduser(d))))
     res = {}
@@ -873,7 +879,7 @@ def _main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("ingest", help="Idempotently ingest native transcripts, router ledgers and receipts, then reconcile.")
     s.add_argument("--claude", nargs="?", const="~/.claude/projects"); s.add_argument("--claude-account", default="claude_code")
-    s.add_argument("--codex", nargs="?", const="~/.codex/sessions"); s.add_argument("--ledger", action="append"); s.add_argument("--receipts", action="append"); s.add_argument("--since")
+    s.add_argument("--codex", nargs="?", const="~/.codex/sessions"); s.add_argument("--ledger", action="append"); s.add_argument("--receipts", action="append"); s.add_argument("--contextclaw", action="append", help="OpenClaw ContextClaw ledger (read-only; receipts only)"); s.add_argument("--since")
     s.add_argument("--rebuild", action="store_true", help="archive the store and re-derive automatic records (manual observations and credits are kept)")
     s.set_defaults(fn=_ingest_all)
     s = sub.add_parser("report", help="Resource report: footer | detailed | json.")
