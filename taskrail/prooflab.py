@@ -593,6 +593,7 @@ def cmd_record(a):
         return 2
     run = run_from_proof(proof, run_id=a.run_id, task=a.task, arm=a.arm, tokens=a.tokens, token_quality=a.token_quality, costs=costs or None,
                          calls=a.calls, human_review_minutes=a.human_review_minutes, outcome=a.outcome, latency_s=a.latency_s, block=a.block)
+    pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "a", encoding="utf-8", newline="\n") as f:
         f.write(canonical(sanitize(run)) + "\n")
     print(f"recorded {a.run_id}: success={run['success']} -> {a.out}")

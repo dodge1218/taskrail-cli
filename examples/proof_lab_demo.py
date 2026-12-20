@@ -76,7 +76,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
-    out = pathlib.Path(a.out) if a.out else pathlib.Path(tempfile.mkdtemp(prefix="proof-lab-demo-"))
+    out = (pathlib.Path(a.out) if a.out else pathlib.Path(tempfile.mkdtemp(prefix="proof-lab-demo-"))).resolve()
     out.mkdir(parents=True, exist_ok=True)
     work = pathlib.Path(tempfile.mkdtemp(prefix="plwork-"))
     jl = out / "runs.jsonl"
