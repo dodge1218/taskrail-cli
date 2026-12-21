@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+Fixed
+- Pinned interrupt detectors now stay pinned when outcomes are logged under `source:kind` labels (as the bounded supervisor writes them); before, `Thresholds.adapt` could move `template_nonconformance` and `command_failing`.
+
 ## 0.2.0 (alpha)
 
 Pre-1.0 minor release: new commands and files, and **intentional behavior changes** listed below. See [docs/MIGRATION_0.2.md](docs/MIGRATION_0.2.md).
