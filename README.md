@@ -7,6 +7,7 @@
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![maturity](https://img.shields.io/badge/maturity-alpha-orange)
+[![Listed in ToolIndex](https://toolindex.org/badges/taskrail-9ee5bf72.svg)](https://toolindex.org/tools/taskrail-9ee5bf72/)
 
 Give your AI agents more autonomy while spending fewer tokens, needing less supervision, and **verifying the work they actually deliver**. TaskRail is an open-source, runtime-agnostic layer that sits beside Claude Code, Codex, OpenClaw or any agent you can call from a shell or MCP. Standard library only, no accounts, no new chat interface.
 
