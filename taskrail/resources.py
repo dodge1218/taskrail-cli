@@ -20,9 +20,10 @@ Stdlib only. Storage: <home>/resources.jsonl (append-only events), <home>/resour
 """
 from __future__ import annotations
 
-import argparse, collections, datetime as dt, glob, hashlib, json, os, pathlib, sys, time
+import argparse, collections, datetime as dt, glob, hashlib, json, os, pathlib, sys, tempfile, time
 
-from .ledgerio import file_lock, read_ledger
+from . import boundary, usagefile
+from .ledgerio import _open_append, _write_all, file_lock, read_ledger
 
 SCHEMA = 1
 QUALITY = ("observed", "calculated", "reported", "estimated", "unavailable")
@@ -98,12 +99,20 @@ def load_prices(cfg, home=None):
     return prices
 
 
+def fresh_input(total_input, cached, cache_write):
+    """Input that was neither read from nor written to a cache, for sources whose input total INCLUDES both (OpenAI and Codex usage, router ledger
+    rows, usage-wrap receipts). Subtracting only the reads would count every cache write twice: once as input, once as a write."""
+    return max(int(total_input or 0) - int(cached or 0) - int(cache_write or 0), 0)
+
+
 def ref_value(prices, model, t):
-    """API-equivalent USD for a token dict, or None when the model has no price (never guessed)."""
+    """API-equivalent USD for a token dict, or None when the model has no price (never guessed). `cw1h` (optional) is the part of `cw` written with
+    a one-hour lifetime, which Anthropic bills at 2x input instead of the five-minute rate."""
     p = prices.get(model)
     if not p or any(p.get(k) is None for k in ("i", "cr", "cw", "o")):
         return None
-    return (t["in"] * p["i"] + t["cr"] * p["cr"] + t["cw"] * p["cw"] + t["out"] * p["o"]) / 1e6
+    long_w = min(int(t.get("cw1h", 0) or 0), t["cw"])
+    return (t["in"] * p["i"] + t["cr"] * p["cr"] + (t["cw"] - long_w) * p["cw"] + long_w * p.get("cw1h", 2 * p["i"]) + t["out"] * p["o"]) / 1e6
 
 
 # ----------------------------------------------------------------------------------------------------------------------------- store
@@ -144,54 +153,119 @@ class Store:
                 seen.add(r["eid"])
                 lines.append(json.dumps(r, separators=(",", ":"), sort_keys=True) + "\n")
             if lines:
-                fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
+                fd = _open_append(self.path)
                 try:
-                    os.write(fd, "".join(lines).encode("utf-8"))
+                    _write_all(fd, "".join(lines).encode("utf-8"))
                 finally:
                     os.close(fd)
             out["added"] = len(lines)
             if bad:
-                fd = os.open(self.invalid_path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
+                fd = _open_append(self.invalid_path)
                 try:
                     for r in bad:
-                        os.write(fd, (json.dumps({"row": r, "problems": validate(r)}, default=str) + "\n").encode("utf-8"))
+                        _write_all(fd, (json.dumps({"row": r, "problems": validate(r)}, default=str) + "\n").encode("utf-8"))
                 finally:
                     os.close(fd)
                 out["invalid"] = len(bad)
         return out
 
-    def archive_derived(self):
-        """Move the store aside (kept as resources.jsonl.bak-<ts>) and rewrite only records that cannot be re-derived: manual observations, credits, human time.
-        Used to apply a corrected attribution rule; derived rows are then ingested again from their sources."""
-        with file_lock(self.path):
-            if not self.path.exists():
+    def archive_derived(self, staged=None, known=None):
+        """Keep a full copy of the store (resources.jsonl.bak-<ts>) and replace it, in one atomic step, by the records that cannot be re-derived plus the
+        freshly derived ones in the file `staged`. A process killed at any moment leaves either the old store or the complete new one.
+
+        With `staged`, a derived record that its source no longer yields (the raw file was deleted, compressed or moved) is KEPT and marked `source_missing`:
+        a rebuild corrects history, it must not lose it. Its values stay as they were imported. Two exceptions: a reservation that has been settled since is
+        replaced by the settled row, and a ledger row whose own id now comes, exactly once, from another path (the ledger was moved) by the row read there.
+        `known` holds the eids stored before the sources were read; a row added after that is kept without the mark."""
+        with file_lock(self.path) as held:
+            if not held:
+                raise PermissionError(13, "the store is locked by another process; nothing was changed", str(self.path))
+            raw = self.path.read_bytes() if self.path.exists() else b""
+            if not raw and staged is None:
                 return dict(archived=None, kept=0)
-            raw = self.path.read_bytes()
-            bak = pathlib.Path(f"{self.path}.bak-{int(time.time())}")
-            bak.write_bytes(raw)
-            keep = []
+            new = pathlib.Path(staged).read_bytes() if staged and pathlib.Path(staged).exists() else b""
+            fresh = [json.loads(line) for line in new.splitlines()]
+            eids, calls = {r["eid"] for r in fresh}, collections.Counter(ledger_call(r) for r in fresh)
+            keep, info = [], dict(archived=None, kept=0, source_missing=0, replaced_reservations=0, moved=0, added_meanwhile=0, malformed_only_in_archive=0)
             for line in raw.decode("utf-8", "replace").split("\n"):
                 try:
                     r = json.loads(line)
                 except ValueError:
+                    info["malformed_only_in_archive"] += bool(line.strip())
                     continue
-                if isinstance(r, dict) and (r.get("source") == "manual" or r.get("kind") in ("credit", "human")):
+                if not isinstance(r, dict) or r.get("eid") in eids or r.get("kind") == "reconcile":
+                    continue
+                if r.get("source") == "manual" or r.get("kind") in ("credit", "human", "validation"):
                     keep.append(line + "\n")
-            self.path.write_bytes("".join(keep).encode("utf-8"))
-            return dict(archived=str(bak), kept=len(keep))
+                    info["kept"] += 1
+                elif staged and ledger_call(r) and any(calls[ledger_call(r, k)] == 1 for k in LATER.get(ledger_call(r)[1], ())):
+                    info["replaced_reservations"] += 1
+                elif staged and ledger_call(r) and calls[ledger_call(r)] == 1:
+                    info["moved"] += 1
+                elif staged and known is not None and r.get("eid") not in known:
+                    keep.append(line + "\n")
+                    info["added_meanwhile"] += 1
+                elif staged:
+                    keep.append(json.dumps({**r, "source_missing": True}, separators=(",", ":"), sort_keys=True) + "\n")
+                    info["source_missing"] += 1
+            if raw:
+                n = int(time.time())
+                while os.path.exists(f"{self.path}.bak-{n}"):  # two rebuilds in one second must not share an archive
+                    n += 1
+                info["archived"] = f"{self.path}.bak-{n}"
+                self._write_synced(info["archived"], raw)
+            tmp = f"{self.path}.new-{os.getpid()}"
+            self._write_synced(tmp, "".join(keep).encode("utf-8") + new)
+            for attempt in range(50):
+                try:
+                    os.replace(tmp, self.path)
+                    break
+                except PermissionError:  # Windows: a reader has the store open
+                    if attempt == 49:
+                        os.unlink(tmp)
+                        raise
+                    time.sleep(0.1)
+            if os.name != "nt":  # make the renamed entries themselves durable
+                fd = os.open(self.home, os.O_RDONLY)
+                os.fsync(fd)
+                os.close(fd)
+            return info
+
+    @staticmethod
+    def _write_synced(path, data):
+        with open(path, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
 
     def load(self):
         """-> (events, issues). issues = dict(malformed=[...], invalid=N). Malformed lines are quarantined by ledgerio and flagged."""
         rows, bad = read_ledger(self.path, record=True) if self.path.exists() else ([], [])
-        events, invalid = [], 0
+        events, invalid, seen = [], 0, set()
         for r in rows:
             if validate(r):
                 invalid += 1
-            else:
+            elif r["eid"] not in seen:   # two imports that could not wait for each other may both have stored it
+                seen.add(r["eid"])
                 events.append(r)
         if self.invalid_path.exists():
             invalid += sum(1 for _ in open(self.invalid_path, encoding="utf-8", errors="replace"))
-        return events, dict(malformed=bad, invalid=invalid)
+        return events, dict(malformed=bad, invalid=invalid, source_missing=sum(1 for e in events if e.get("source_missing")))
+
+
+LATER = {"reservation": ("settle", "correction"), "settle": ("correction",)}  # the rows of the same call that replace a router-ledger row
+
+
+def later_natives(r):
+    """For a router-ledger row: the native ids of the rows that replace it. Empty for every other record."""
+    head, _, kind = str(r.get("native") or "").rpartition(":")
+    return [f"{head}:{k}" for k in LATER.get(kind, ())] if r.get("source") == "router_ledger" else []
+
+
+def ledger_call(r, kind=None):
+    """(id, kind) of a router-ledger row, whatever folder the ledger is in; None when the row has no id of its own (its line number stands in, which proves nothing)."""
+    rid, _, k = str(r.get("native") or "").split(":", 2)[-1].rpartition(":")
+    return (rid, kind or k) if r.get("source") == "router_ledger" and rid and not rid.isdigit() else None
 
 
 def validate(r):
@@ -272,11 +346,14 @@ def ingest_claude(cfg, prices, projects_dir=None, account="claude_code", since=N
                 continue
             seen.add(mid)
             t = dict(**{"in": u.get("input_tokens", 0), "out": u.get("output_tokens", 0), "cr": u.get("cache_read_input_tokens", 0), "cw": u.get("cache_creation_input_tokens", 0)})
-            ref = ref_value(prices, m.get("model"), {k: int(t[k] or 0) for k in t})
+            split = u.get("cache_creation") if isinstance(u.get("cache_creation"), dict) else {}
+            w1h = int(split.get("ephemeral_1h_input_tokens") or 0)
+            ref = ref_value(prices, m.get("model"), {**{k: int(t[k] or 0) for k in t}, "cw1h": w1h})
             rows.append(usage_row(source="claude_transcript", native=mid, ts=r.get("timestamp") or "1970-01-01T00:00:00Z", account=account, model=m.get("model"), tokens=t,
                                   mechanism=acct.get("mechanism", "subscription"), provider="anthropic", family="claude", session=session, parent=parent, project=project,
                                   usd_metered=0.0 if acct.get("mechanism", "subscription") == "subscription" else None, ref_usd=ref,
-                                  q={"tokens": "observed", "usd_metered": "calculated", "ref_usd": "calculated" if ref is not None else "unavailable"}))
+                                  q={"tokens": "observed", "usd_metered": "calculated", "ref_usd": "calculated" if ref is not None else "unavailable"},
+                                  extra={"cache_write_1h": w1h} if w1h else None))
     return rows
 
 
@@ -329,7 +406,8 @@ def ingest_codex(cfg, prices, sessions_dir=None, since=None):
                 continue
             seen_totals.add(tot.get("total_tokens"))
             cached = last.get("cached_input_tokens", 0) or 0
-            t = {"in": max((last.get("input_tokens", 0) or 0) - cached, 0), "out": last.get("output_tokens", 0) or 0, "cr": cached, "cw": last.get("cache_write_input_tokens", 0) or 0}
+            write = last.get("cache_write_input_tokens", 0) or 0  # like cached_input_tokens, a part of input_tokens, not an addition to it
+            t = {"in": fresh_input(last.get("input_tokens"), cached, write), "out": last.get("output_tokens", 0) or 0, "cr": cached, "cw": write}
             acct_cfg = cfg["accounts"].get(account, {})
             mech = acct_cfg.get("mechanism", "subscription")
             ref = ref_value(prices, model, t)
@@ -348,6 +426,7 @@ def ingest_codex(cfg, prices, sessions_dir=None, since=None):
 def ingest_ledger(cfg, prices, path, account_defaults=None):
     """TaskRail router spend ledgers (reservation/settle rows). A settle replaces its reservation; an unsettled reservation is kept as an ESTIMATE."""
     rows_in, bad = read_ledger(path, record=False)
+    rows_in = usagefile.corrected(rows_in)
     settled = {r.get("id") for r in rows_in if r.get("kind") == "settle"}
     router_accounts = {}
     try:
@@ -369,18 +448,29 @@ def ingest_ledger(cfg, prices, path, account_defaults=None):
             a = {**a, **({"mechanism": "subscription"} if ra.get("subscription") else {"mechanism": "metered"} if ra.get("paid") else {})}
         mech = a.get("mechanism") or ("unknown" if r.get("usd") is None else "free" if r.get("usd") == 0 else "metered")
         cached = int(r.get("cached") or 0)
-        t = {"in": max(int(r.get("in") or 0) - cached, 0), "out": int(r.get("out") or 0), "cr": cached, "cw": int(r.get("cache_write") or 0)}
+        write = int(r.get("cache_write") or 0)  # the router's `in` includes cache reads AND cache writes (router.Agent.usd)
+        t = {"in": fresh_input(r.get("in"), cached, write), "out": int(r.get("out") or 0), "cr": cached, "cw": write}
         usd = r.get("usd")
-        est = k == "reservation"
-        native = f"{hashlib.sha1(str(pathlib.Path(path).resolve()).encode()).hexdigest()[:8]}:{pathlib.Path(path).name}:{r.get('id') or i}:{k}"  # path-qualified: same-named ledgers never collide
+        cli = str(r.get("model") or "").startswith("cli:")
+        blank = r.get("usage") == "unknown" or cli and r.get("usage") is None and not (r.get("in") or r.get("out"))  # a CLI that gave no count is booked with zeros
+        est = k == "reservation" or r.get("usage") in ("unknown", "partial") and mech not in ("free", "subscription")  # the charge of a request whose use is not fully known
+        native = f"{hashlib.sha1(str(pathlib.Path(path).resolve()).encode()).hexdigest()[:8]}:{pathlib.Path(path).name}:{r.get('id') or i}:{'correction' if r.get('corrected') else k}"  # path-qualified: same-named ledgers never collide
         ref = ref_value(prices, r.get("model"), t)
         if mech == "metered" and usd is not None and not est:
             ref = usd  # for a metered lane the billed amount IS the API-equivalent; never let a generic table disagree with the invoice
         out.append(usage_row(source="router_ledger", native=native, ts=r.get("ts") or r.get("date") or "1970-01-01", account=acct, model=r.get("model"), tokens=t, mechanism=mech,
                              provider=a.get("provider", ""), family=str(r.get("family") or ""), session=str(r.get("native_session") or ""), run=str(r.get("label") or ""), usd_metered=(usd if mech == "metered" else 0.0 if mech in ("free", "subscription") else None),
                              promo_usd=(usd if mech == "promo" else None), ref_usd=ref, via="taskrail" if r.get("account") else "",
-                             q={"tokens": "estimated" if est else "observed", "usd_metered": "estimated" if est else "calculated", "ref_usd": "calculated" if ref is not None else "unavailable"}))
+                             q={"tokens": "unavailable" if blank else "estimated" if est or r.get("usage") == "partial" else "observed", "usd_metered": "estimated" if est else "calculated", "ref_usd": "calculated" if ref is not None else "unavailable"}))
     return out, bad
+
+
+def _receipt_counts(j):
+    """tokens/input/cached/output/cache_write of a receipt, or None when one of them is not a possible count."""
+    vals = {k: j.get(k) for k in ("tokens", "input", "cached", "output", "cache_write")}
+    if j.get("tokens", 0) is None and vals["input"] is None:
+        return None
+    return None if any(v is not None and usagefile.problem(v) for v in vals.values()) else {k: v if v is None else int(v) for k, v in vals.items()}
 
 
 def ingest_receipts(cfg, prices, directory, account=None):
@@ -389,38 +479,81 @@ def ingest_receipts(cfg, prices, directory, account=None):
     out = []
     for f in sorted(glob.glob(str(pathlib.Path(directory) / "**" / "*.json"), recursive=True)):
         try:
-            j = json.loads(pathlib.Path(f).read_text(encoding="utf-8"))
-        except (ValueError, OSError):
+            j = usagefile.load(f)
+        except (ValueError, OSError, RecursionError):
             continue
-        if not isinstance(j, dict) or "input" not in j and "tokens" not in j:
+        if not isinstance(j, dict) or "input" not in j and "tokens" not in j or "run_id" in j:  # run.json repeats the count of the usage.json next to it
             continue
         acct = account or j.get("account") or {"codex": "codex_pro", "claude": "claude_code"}.get(j.get("source"), "unknown")
         a = cfg["accounts"].get(acct, {})
-        cached = int(j.get("cached") or 0)
-        t = {"in": max(int(j.get("input") or 0) - cached, 0), "out": int(j.get("output") or 0), "cr": cached, "cw": 0}
+        n = _receipt_counts(j)
+        c = n or {}
+        cached = c.get("cached") or 0
+        write, inp, outp = c.get("cache_write") or 0, c.get("input") or 0, c.get("output") or 0
+        split = c.get("input") is not None or c.get("output") is not None
+        if not split:
+            inp = c.get("tokens") or 0  # only a total: counted, but how it divides is unknown
+        old = cached and c.get("tokens") == inp + cached + outp and "unsplit" not in j
+        rest = 0 if old else max(0, (c.get("tokens") or 0) - inp - outp)
+        inp += rest  # several workers, one of which gave only a total (0.2.0 and older added the cache reads to `tokens` once more: no remainder)
+        if old and j.get("source") == "claude":
+            fresh = inp  # written by 0.2.0 or older, where a Claude receipt's `input` did not include cache reads
+        else:
+            fresh = fresh_input(inp, cached, write)
+        t = {"in": fresh, "out": outp, "cr": cached, "cw": write}
         st = pathlib.Path(f).stat().st_mtime
-        out.append(usage_row(source="receipt", native=hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest()[:20], ts=iso(dt.datetime.fromtimestamp(st, UTC)), account=acct,
+        low = usagefile.outstanding(f)
+        folder = pathlib.Path(f).parent.name  # two runs may report the same numbers: the run id tells them apart, the content does not
+        native = hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest()[:20] + (":" + folder if usagefile.RUN_DIR.fullmatch(folder) else "")
+        out.append(usage_row(source="receipt", native=native, ts=iso(dt.datetime.fromtimestamp(st, UTC)), account=acct,
                              model=j.get("model"), tokens=t, mechanism=a.get("mechanism", "subscription"), provider=a.get("provider", ""), family=str(j.get("source") or ""), session=str(j.get("session") or ""), run=str(j.get("run") or ""),
                              project=str(j.get("project") or ""), via="taskrail", usd_metered=0.0 if a.get("mechanism", "subscription") == "subscription" else None,
-                             q={"tokens": "observed" if j.get("input") is not None else "estimated", "usd_metered": "calculated", "ref_usd": "unavailable"}))
+                             q={"tokens": "observed" if (c.get("input") is not None or c.get("tokens") == 0) and not low and not rest else "estimated", "usd_metered": "calculated", "ref_usd": "unavailable"}))
+        if n is None:  # an impossible count: Store keeps the row with the invalid ones and counts it there, not in a total
+            out[-1]["tokens"] = {"in": None, "out": None, "cr": None, "cw": None}
     return out
 
 
 # ----------------------------------------------------------------------------------------------------------------------------- reconciliation
+def _owner(e):
+    """The account of a record; the time before an account's `active_from` (`<account>_prior`) is the same login."""
+    return str(e.get("account") or "").removesuffix("_prior")
+
+
 def reconcile(events):
     """Return (kept, shadowed, flagged). Precedence when two sources describe the same native session: native per-call records beat receipt aggregates
-    (they are finer grained). A receipt with no matching session id is never removed; a near-identical total from a different source is only FLAGGED."""
+    (they are finer grained), when both name the same account. A receipt with no matching session id is never removed; a near-identical total from a different source is only FLAGGED.
+    A reservation imported while its call was open is shadowed once the settled row of the same call is stored."""
     usage = [e for e in events if e["kind"] == "usage"]
-    native_sessions = {(e.get("family"), e["session"]) for e in usage if e["source"] in ("claude_transcript", "codex_session") and e["session"]}
-    kept, shadowed, link = [], [], {}
+    native_sessions = collections.defaultdict(set)
     for e in usage:
-        if e["source"] in ("receipt", "router_ledger") and e["session"] and (e.get("family"), e["session"]) in native_sessions:
+        if e["source"] in ("claude_transcript", "codex_session") and e["session"]:
+            native_sessions[(e.get("family"), e["session"])].add(_owner(e))
+
+    def same_account(e, owners):  # a session resumed under another account is other usage; a plan without a configured account can be any
+        return _owner(e) in owners or any(o.startswith("codex:") for o in owners)
+    kept, shadowed, link = [], [], {}
+    natives_stored = {e["native"] for e in usage if e.get("native")}
+    run_receipts = {e["native"].split(":")[0] for e in usage if e["source"] == "receipt" and ":" in e["native"]}  # older versions stored the same receipt without its run
+    best = {}  # a run's file read while it was still growing: only its largest state counts
+    for e in usage:
+        if e["source"] == "receipt" and ":" in e["native"]:
+            k = e["native"].split(":")[1]
+            if k not in best or sum(e["tokens"].values()) > sum(best[k]["tokens"].values()):
+                best[k] = e
+    for e in usage:
+        if e["source"] == "receipt" and ":" in e["native"] and best[e["native"].split(":")[1]] is not e:
+            shadowed.append(e)
+        elif any(n in natives_stored for n in later_natives(e)) or e["source"] == "receipt" and ":" not in e["native"] and e["native"] in run_receipts:
+            shadowed.append(e)
+        elif e["source"] in ("receipt", "router_ledger") and e["session"] and same_account(e, native_sessions.get((e.get("family"), e["session"]), ())):
             shadowed.append(e)
             link[(e.get("family"), e["session"])] = e
         else:
             kept.append(e)
     # the native record is the finer-grained truth; it inherits the TaskRail attribution (run, via) of the receipt it shadows
-    kept = [dict(e, via="taskrail", run=e.get("run") or link[(e.get("family"), e["session"])].get("run", "")) if (e.get("family"), e["session"]) in link and e["source"] in ("claude_transcript", "codex_session") else e for e in kept]
+    kept = [dict(e, via="taskrail", run=e.get("run") or link[(e.get("family"), e["session"])].get("run", "")) if (e.get("family"), e["session"]) in link and e["source"] in ("claude_transcript", "codex_session")
+            and same_account(link[(e.get("family"), e["session"])], {_owner(e)}) else e for e in kept]
     flagged = []
     receipts = [e for e in kept if e["source"] == "receipt"]
     natives = collections.defaultdict(lambda: collections.Counter())
@@ -518,7 +651,10 @@ def total(rows):
         if money[k] is not None and n_unavail[k]:
             q[k] = _worst([q[k], "estimated"])  # some rows had no value: the sum is a lower bound, not exact
     toks = {k: int(t[k]) for k in ("in", "out", "cr", "cw")}
-    return dict(tokens=toks, processed=sum(toks.values()), n=len(rows), **money, q=q, missing=dict(n_unavail), token_q=_worst([(e.get("q") or {}).get("tokens", "observed") for e in rows]) if rows else "unavailable")
+    tq = [(e.get("q") or {}).get("tokens", "observed") for e in rows]
+    silent = tq.count("unavailable")
+    token_q = "unavailable" if silent == len(rows) else _worst([q for q in tq if q != "unavailable"] + (["estimated"] if silent else []))  # known part: a lower bound
+    return dict(tokens=toks, processed=sum(toks.values()), n=len(rows), **money, q=q, missing=dict(n_unavail), token_q=token_q, tokens_unreported=silent)
 
 
 def summarize(home=None, *, window="rolling7", account=None, run=None, session=None, since=None, until=None, now=None):
@@ -564,7 +700,7 @@ def summarize(home=None, *, window="rolling7", account=None, run=None, session=N
     return dict(generated=iso(now), window=dict(kind=window if not (since or until) else "custom", start=iso(start) if start else None, end=iso(end) if end else None, basis=basis),
                 accounts=accounts, total=total(all_rows), coverage=dict(cov), last_reconciliation=iso(last_rec) if last_rec else None, quality=quality,
                 audit=dict(events_loaded=len(events), usage_kept=len(kept), shadowed=[e["eid"] for e in shadowed], possible_duplicates=flagged, malformed_lines=len(issues["malformed"]),
-                           invalid_rows=issues["invalid"], in_scope=len(scoped), in_window=len(inwin), sources=dict(collections.Counter(e["source"] for e in inwin))))
+                           invalid_rows=issues["invalid"], source_missing=issues["source_missing"], in_scope=len(scoped), in_window=len(inwin), sources=dict(collections.Counter(e["source"] for e in inwin))))
 
 
 def _allowance_view(acct, al, now):
@@ -604,6 +740,8 @@ def _data_quality(issues, shadowed, flagged, accounts, last_rec, now):
         reasons.append(f"{len(issues['malformed'])} malformed line(s) quarantined; totals exclude them")
     if issues["invalid"]:
         reasons.append(f"{issues['invalid']} invalid record(s) preserved in the invalid sidecar; totals exclude them")
+    if issues.get("source_missing"):
+        reasons.append(f"{issues['source_missing']} record(s) kept from an earlier import: the last rebuild could not find them in their source again, so they keep the old attribution and were not corrected")
     if flagged:
         reasons.append(f"{len(flagged)} receipt(s) resemble a native session total (possible double count; not removed)")
     for n, a in accounts.items():
@@ -631,12 +769,18 @@ def _usd(v, q=None):
     return s + ("*" if q in ("estimated",) else "")
 
 
+def _tokens(t):
+    """A token total as text: calls without a count make it a lower bound, or unknown when there is nothing else."""
+    n = t.get("tokens_unreported", 0)
+    return "not reported" if n and n == t["n"] else (f"at least {_m(t['processed'])} ({n} call(s) not reported)" if n else _m(t["processed"]))
+
+
 def footer(rep, run_rep=None, style="compact", priority=None, auth=None):
     """Standard resource footer. Only configured/observed providers are shown; nothing is displayed for accounts that do not exist."""
     L = ["TASKRAIL RESOURCE STATUS", "-" * 50]
     if run_rep is not None:
         t = run_rep["total"]
-        L += ["Current run:", f"  Processed tokens:          {_m(t['processed'])}  [{t['token_q']}]",
+        L += ["Current run:", f"  Processed tokens:          {_tokens(t)}  [{t['token_q']}]",
               f"  Marginal cash spend:       {_usd(_cash(run_rep), None)}", f"  API-equivalent value:      {_usd(t['ref_usd'], t['q']['ref_usd'])}  [reference only, {t['q']['ref_usd']}]", ""]
     w = rep["window"]
     L.append(f"Resources, {w['kind']} window" + (f" {w['start'][:10]} to {w['end'][:10]} ({w['basis']})" if w["start"] else " (no window available)") + ":")
@@ -655,7 +799,7 @@ def footer(rep, run_rep=None, style="compact", priority=None, auth=None):
             if run_rep is not None:
                 ra = run_rep["accounts"].get(name)
                 if ra and ra["totals"]["n"]:
-                    L.append(f"    Session tokens:          {_m(ra['totals']['processed'])}  [{ra['totals']['token_q']}]")
+                    L.append(f"    Session tokens:          {_tokens(ra['totals'])}  [{ra['totals']['token_q']}]")
             if al["status"] == "observed":
                 L += [f"    Weekly allowance used:   {al['used_pct']:.1f}%  [observed {al['age_s'] // 60} min ago]", f"    Weekly allowance left:   {al['left_pct']:.1f}%", f"    Allowance resets:        {al['resets_at']}"]
             elif al["status"] == "reported":
@@ -664,17 +808,17 @@ def footer(rep, run_rep=None, style="compact", priority=None, auth=None):
                 L += [f"    Weekly allowance:        window reset {al['resets_at']}; new-window usage not observed (last seen {al['last_observed_used_pct']:.1f}%)"]
             else:
                 L += ["    Weekly allowance:        unavailable (no provider telemetry)"]
-            L.append(f"    Weekly tokens:           {_m(a['totals']['processed'])}  [{a['totals']['token_q']}]  API-equivalent {_usd(a['totals']['ref_usd'], a['totals']['q']['ref_usd'])} (reference)")
+            L.append(f"    Weekly tokens:           {_tokens(a['totals'])}  [{a['totals']['token_q']}]  API-equivalent {_usd(a['totals']['ref_usd'], a['totals']['q']['ref_usd'])} (reference)")
         elif mech == "metered":
             metered += a["totals"]["usd_metered"] or 0
-            L.append(f"  {name} (metered): {_usd(a['totals']['usd_metered'], a['totals']['q']['usd_metered'])}  tokens {_m(a['totals']['processed'])}")
+            L.append(f"  {name} (metered): {_usd(a['totals']['usd_metered'], a['totals']['q']['usd_metered'])}  tokens {_tokens(a['totals'])}")
         elif mech == "promo":
             c = a.get("credits") or {}
             promo += c.get("consumed_usd") or a["totals"]["promo_usd"] or 0
             L.append(f"  {name} (promo credits): used {_usd(c.get('consumed_usd'))}, left {_usd(c.get('left_usd'))} [{c.get('left_quality', 'unavailable')}]" + (f", expires {c['expires'][:10]}" if c.get("expires") else "") +
                      (" EXPIRED" if c.get("expired") else ""))
         elif mech == "free" and (a["totals"]["n"] or style == "detailed"):
-            L.append(f"  {name} (free tier): tokens {_m(a['totals']['processed'])}")
+            L.append(f"  {name} (free tier): tokens {_tokens(a['totals'])}")
         elif mech == "local":
             L.append(f"  {name} (local): compute {_usd(a['totals']['local_usd'], a['totals']['q']['local_usd'])}")
     L += ["", f"  Actual marginal cash:      ${metered + (rep['total']['local_usd'] or 0):,.2f}", f"  API-equivalent value:      {_usd(rep['total']['ref_usd'], rep['total']['q']['ref_usd'])}  [reference, never the objective]"]
@@ -835,8 +979,9 @@ def expand_paths(paths):
 def _ingest_all(a):
     home = a.home
     cfg, store = load_config(home), Store(home)
-    if a.rebuild:
-        print(json.dumps(dict(rebuild=store.archive_derived())))
+    if a.rebuild and a.since:
+        raise SystemExit("taskrail resources: --rebuild reads every source again and cannot be combined with --since")
+    known = store._existing_ids() if a.rebuild else None
     prices = load_prices(cfg, home)
     since = parse_ts(a.since) if a.since else None
     batches, notes = [], []
@@ -858,14 +1003,31 @@ def _ingest_all(a):
             notes.append(f"{p}: {len(bad)} malformed line(s) left untouched in the source ledger and NOT counted")
     for d in (a.receipts or []) + srcs.get("receipts", []):
         batches.append((f"receipts:{d}", ingest_receipts(cfg, prices, os.path.expanduser(d))))
+    for name in ("codex", "claude"):
+        root = getattr(a, name) or srcs.get(name)
+        packed = len(glob.glob(os.path.join(glob.escape(os.path.expanduser(root)), "**", "*.jsonl.zst"), recursive=True)) if root else 0
+        if packed:
+            notes.append(f"{name}: {packed} compressed session file(s) (.jsonl.zst) cannot be read and are NOT counted, except for records imported before they were compressed")
+    real = store
+    if a.rebuild:  # derive everything into a side file first; the store itself is replaced in one step at the end
+        store = Store(home)
+        real.home.mkdir(parents=True, exist_ok=True)
+        fd, side = tempfile.mkstemp(prefix="resources.jsonl.rebuild-", dir=real.home)  # always a new file: never the leftover of a killed rebuild
+        os.close(fd)
+        store.path = pathlib.Path(side)
     res = {}
     for name, rows in batches:
         res[name] = dict(read=len(rows), **store.append_new(rows))
     store.append_new([{"schema": SCHEMA, "eid": eid_of("reconcile", time.time_ns()), "kind": "reconcile", "ts": iso(now_ts()), "results": res}])
+    if a.rebuild:
+        print(json.dumps(dict(rebuild=real.archive_derived(store.path, known))))
+        for p in (store.path, f"{store.path}.lock"):
+            os.unlink(p)
     print(json.dumps(dict(ingested=res, notes=notes), indent=1))
 
 
 def main(argv=None):
+    boundary.printable_output()
     try:
         return _main(argv)
     except PermissionError as e:  # a read-only or foreign-owned home is an environment problem, not a crash
@@ -880,7 +1042,7 @@ def _main(argv=None):
     s = sub.add_parser("ingest", help="Idempotently ingest native transcripts, router ledgers and receipts, then reconcile.")
     s.add_argument("--claude", nargs="?", const="~/.claude/projects"); s.add_argument("--claude-account", default="claude_code")
     s.add_argument("--codex", nargs="?", const="~/.codex/sessions"); s.add_argument("--ledger", action="append"); s.add_argument("--receipts", action="append"); s.add_argument("--contextclaw", action="append", help="OpenClaw ContextClaw ledger (read-only; receipts only)"); s.add_argument("--since")
-    s.add_argument("--rebuild", action="store_true", help="archive the store and re-derive automatic records (manual observations and credits are kept)")
+    s.add_argument("--rebuild", action="store_true", help="archive the store and re-derive automatic records (manual observations, credits and records whose source is gone are kept)")
     s.set_defaults(fn=_ingest_all)
     s = sub.add_parser("report", help="Resource report: footer | detailed | json.")
     s.add_argument("--format", choices=("footer", "compact", "detailed", "json"), default="footer")

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse, hashlib, json, math, pathlib, re, sys
 
+from . import boundary, redact
 from .resources import QUALITY
 
 SCHEMA_ID = "taskrail.benchmark/1"
@@ -280,44 +281,22 @@ def summarize(sub):
 
 
 # ---------------------------------------------------------------------------------------------------------------------------- sanitising
-_PATTERNS = [
-    (re.compile(r"[A-Za-z]:\\Users\\[^\\\s\"']+"), "~"),
-    (re.compile(r"/(?:home|Users)/[^/\s\"']+"), "~"),
-    (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "<email>"),
-    (re.compile(r"\bsk-[A-Za-z0-9_-]{16,}"), "<key>"),
-    (re.compile(r"\b(?:ghp|gho|ghs|github_pat)_[A-Za-z0-9_]{20,}"), "<key>"),
-    (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "<key>"),
-    (re.compile(r"\bAIza[0-9A-Za-z_-]{30,}"), "<key>"),
-    (re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b"), "<ip>"),
-]
-_SCAN = [p for p, _ in _PATTERNS] + [re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")]
-
-
 def sanitize_text(s):
-    for p, rep in _PATTERNS:
-        s = p.sub(rep, s)
-    return s
+    """Machine-independent: receipt hashes are computed over this."""
+    return redact.redact_text(s, identity=False)
 
 
 def sanitize(obj):
-    if isinstance(obj, str):
-        return sanitize_text(obj)
-    if isinstance(obj, list):
-        return [sanitize(x) for x in obj]
-    if isinstance(obj, dict):
-        return {k: sanitize(v) for k, v in obj.items()}
-    return obj
+    return redact.redact(obj)
 
 
 def scan_private(obj, path="$"):
     """Findings for text that must not be published (paths with a user name, emails, key shapes, IPs)."""
     found = []
     if isinstance(obj, str):
-        for p in _SCAN:
-            m = p.search(obj)
-            if m:
-                found.append(f"{path}: private-looking text ({p.pattern[:24]}...)")
-                break
+        label = redact.find_private(obj)
+        if label:
+            found.append(f"{path}: private-looking text ({label})")
     elif isinstance(obj, list):
         for i, x in enumerate(obj):
             found += scan_private(x, f"{path}[{i}]")
@@ -630,6 +609,7 @@ def _version():
 
 
 def main(argv=None):
+    boundary.printable_output()
     ap = argparse.ArgumentParser(prog="taskrail-bench", description="Proof Lab: benchmark baseline vs TaskRail and prepare a contribution.")
     sp = ap.add_subparsers(dest="cmd", required=True)
     v = sp.add_parser("validate", help="schema + semantic + privacy validation of submissions (deterministic; this is what CI runs)")

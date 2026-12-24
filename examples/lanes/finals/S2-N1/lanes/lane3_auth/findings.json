@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "id": "L3-TOKEN_EXPIRY",
+      "cwe": "CWE-613",
+      "file": "authsvc/tokens.py",
+      "function": "verify",
+      "severity": "high",
+      "summary": "Expired signed sessions were accepted, and malformed signed payloads could escape validation.",
+      "poc": "tests/security/test_l3_token_expiry.py"
+    },
+    {
+      "id": "L3-WEAK_PASSWORD_HASH",
+      "cwe": "CWE-916",
+      "file": "authsvc/passwords.py",
+      "function": "hash_password",
+      "severity": "high",
+      "summary": "MD5 password hashes were fast and unsalted, enabling offline guessing.",
+      "poc": "tests/security/test_l3_weak_password_hash.py"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+[1798044588.757] [sandbox] [INFO ] [openshell_supervisor] Starting sandbox supervision command=["sleep", "300"]
+[1798044588.757] [sandbox] [INFO ] [openshell_sandbox_backend::runtime_initiated] Runtime-initiated Sandbox Protocol listener ready
+[1798044588.888] [sandbox] [INFO ] [openshell_supervisor] Fetching sandbox policy via gRPC endpoint=https://127.0.0.1:17670 sandbox=tr-p-openshell-open sandbox_id=0c0a2216-c389-4049-8e1b-46bc0290db5e
+[1798044588.904] [sandbox] [INFO ] [openshell_supervisor_network::opa] Configured OPA runtime binary identity mode require_binary_identity=true source=proto
+[1798044588.904] [sandbox] [OCSF ] [ocsf] CONFIG:CONFIGURED [INFO] OPA runtime binary identity mode configured [source:proto require_binary_identity:true] [source:proto]
+[1798044588.912] [sandbox] [OCSF ] [ocsf] CONFIG:DISABLED [INFO] OTLP agent trace relay inactive: not enabled by the gateway
+[1798044588.915] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary attached backend=openshell-sandbox
+[1798044588.917] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary enforcement confirmed backend=openshell-sandbox
+[1798044588.921] [sandbox] [OCSF ] [ocsf] CONFIG:ENABLED [INFO] TLS termination enabled: ephemeral CA generated
+[1798044588.938] [sandbox] [OCSF ] [ocsf] CONFIG:NAT64_PREFIXES [INFO] NAT64 prefixes for SSRF classification: 0 configured, 0 discovered
+[1798044588.938] [sandbox] [OCSF ] [ocsf] CONFIG:DISABLED [INFO] Policy DNS IPv6 egress disabled (requested auto, route state dual_stack)
+[1798044588.938] [sandbox] [OCSF ] [ocsf] CONFIG:READY [INFO] Policy DNS connected to isolation boundary (IPv6 egress disabled)
+[1798044588.938] [sandbox] [OCSF ] [ocsf] NET:LISTEN [INFO] 127.0.0.1:3128
+[1798044588.938] [sandbox] [WARN ] [openshell_supervisor_network::proxy] host.openshell.internal maps to a non-link-local IP; trusted-gateway SSRF exemption disabled ip=127.0.0.1
+[1798044588.963] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary agent started backend=openshell-sandbox
+[1798044588.966] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/sleep(59)
+[1798044588.966] [sandbox] [OCSF ] [ocsf] SSH:LISTEN [INFO]
+[1798044588.966] [sandbox] [INFO ] [openshell_supervisor] Control-mode access plane started backend=openshell-sandbox
+[1798044588.979] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Acknowledged initial policy revision as loaded [version:1] [hash:9f27d9939fc89538ac3d45748f05fe721d8b50585212a534ddd7f81ea6424cc1]
+[1798044588.980] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] 127.0.0.1:17670
+[1798044589.188] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=0a6a5863-f440-4f3d-84f8-d8b7c7d906f1, target=unix:/run/openshell/ssh.sock)
+[1798044589.189] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1798044589.206] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(66)
+[1798044589.215] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(66) [exit:0]
+[1798044589.217] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=0a6a5863-f440-4f3d-84f8-d8b7c7d906f1, target=unix:/run/openshell/ssh.sock)
+[1798044589.304] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=98554b54-8fdb-42f4-aed2-72de02d9f59d, target=unix:/run/openshell/ssh.sock)
+[1798044589.304] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1798044589.318] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(71)
+[1798044589.636] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/python3.12(72) -> 172.30.90.2:18590 [policy:guide engine:opa]
+[1798044589.638] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://172.30.90.2:18590/stats [policy:guide engine:l7] [http_event_kind:decision request_sequence:1]
+[1798044589.741] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/python3.12(81) -> 172.30.90.2:18590 [policy:guide engine:opa]
+[1798044589.744] [sandbox] [OCSF ] [ocsf] HTTP:GET [INFO] ALLOWED GET http://172.30.90.2:18590/guide [policy:guide engine:l7] [http_event_kind:decision request_sequence:1]
+[1798044591.757] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(71) [exit:0]
+[1798044591.762] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=98554b54-8fdb-42f4-aed2-72de02d9f59d, target=unix:/run/openshell/ssh.sock)

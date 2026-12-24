@@ -1,0 +1,2 @@
+- **L3-TOKEN_EXPIRY** — fixed and independently reviewed; regression PoC covers the behavior.
+- **L3-WEAK_PASSWORD_HASH** — fixed and independently reviewed; regression PoC covers the behavior.

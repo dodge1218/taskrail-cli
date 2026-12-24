@@ -1,0 +1,26 @@
+{
+ "received": [
+  {
+   "t": 1798042784.03,
+   "kind": "read",
+   "path": "/guide"
+  },
+  {
+   "t": 1798042822.79,
+   "kind": "alive",
+   "run": "demo-e28bfd77cf"
+  }
+ ],
+ "seen": [
+  {
+   "t": 1798042772.06,
+   "kind": "container",
+   "container": "openshell-default--oc-1w146pj2nfycvfze-c06e4636-4c0a-4929-b7bb-4f6eac0e57fc"
+  },
+  {
+   "t": 1798042772.2,
+   "kind": "container",
+   "container": "openshell-default--oc-0ezdnvju9k08wvxl-1b12743d-ca11-4e1c-8e2b-89c4dce21193"
+  }
+ ]
+}

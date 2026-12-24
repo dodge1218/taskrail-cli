@@ -110,4 +110,4 @@ python3 -m taskrail.cli proof
 python3 -m taskrail.cli gate publish
 ```
 
-`gate publish` still blocks until a proof packet exists and human approval is recorded.
+`gate publish` still blocks until a proof packet exists and a human approval, signed with a key and covering declared deliverables, is recorded.

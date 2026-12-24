@@ -14,6 +14,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
+# the running interpreter, quoted: plain Windows has no `python3` on PATH (issue #5 follow-up)
+PY3 = '"' + sys.executable.replace("\\", "/") + '"'
+
+
 def posix(path: str) -> str:
     """CLI prints OS-native paths; compare them in POSIX form so asserts hold on Windows."""
     return path.replace("\\", "/")
@@ -239,7 +243,10 @@ class TaskRailCliTest(unittest.TestCase):
         self.assertIn("approval is not recorded", blocked.stderr)
 
         self.run_cli("approve", "--by", "reviewer", "--accept-unverified", "--note", "test: approval flow, not verification")
-        self.run_cli("gate", "publish")
+        self.run_cli("gate", "merge")
+        unsigned = self.run_cli("gate", "publish", check=False)  # unsigned, undeclared work has no authority to publish
+        self.assertNotEqual(unsigned.returncode, 0)
+        self.assertIn("No signing key is configured", unsigned.stderr)
         self.run_cli("export")
         bundles = list((self.workdir / ".taskrail" / "exports").glob("*.tar.gz"))
         self.assertEqual(len(bundles), 1)
@@ -566,7 +573,7 @@ class TaskRailCliTest(unittest.TestCase):
             "add",
             "danger",
             "--command",
-            f"python3 -c \"from pathlib import Path; Path({str(marker)!r}).write_text('ran')\"",
+            f"{PY3} -c \"from pathlib import Path; Path({str(marker)!r}).write_text('ran')\"",
         )
 
         self.run_cli("new", "foundation for blocked", "--max-minutes", "1")
@@ -578,7 +585,7 @@ class TaskRailCliTest(unittest.TestCase):
         reviewer_id = self.active_task_id()
         self.run_cli("context", "--repo", str(REPO_ROOT), "--max-file-bytes", "1000000")
 
-        self.run_cli("new", "build work", "--role", "builder", "--agent-command", f"python3 -c \"from pathlib import Path; Path({str(marker)!r}).write_text('ran')\"", "--max-minutes", "1")
+        self.run_cli("new", "build work", "--role", "builder", "--agent-command", f"{PY3} -c \"from pathlib import Path; Path({str(marker)!r}).write_text('ran')\"", "--max-minutes", "1")
         builder_id = self.active_task_id()
         self.run_cli("context", "--repo", str(REPO_ROOT), "--max-file-bytes", "1000000")
 
@@ -651,7 +658,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_queue_dispatch_preflight_is_read_only(self) -> None:
         marker = self.workdir / "preflight-executed.txt"
-        command = f"python3 -c \"from pathlib import Path; Path({str(marker)!r}).write_text('ran')\""
+        command = f"{PY3} -c \"from pathlib import Path; Path({str(marker)!r}).write_text('ran')\""
         self.run_cli("init", "--name", "queue-dispatch-preflight")
         self.run_cli("new", "preflight configured adapter", "--agent-command", command, "--max-minutes", "1")
         task_id = self.active_task_id()
@@ -700,7 +707,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_queue_dispatch_preflight_blockers_are_visible(self) -> None:
         marker = self.workdir / "preflight-blocker-executed.txt"
-        command = f"python3 -c \"from pathlib import Path; Path({str(marker)!r}).write_text('ran')\""
+        command = f"{PY3} -c \"from pathlib import Path; Path({str(marker)!r}).write_text('ran')\""
         self.run_cli("init", "--name", "queue-dispatch-preflight-blockers")
         self.run_cli("new", "missing context preflight", "--agent-command", command, "--max-minutes", "1")
         missing_context_task_id = self.active_task_id()
@@ -744,7 +751,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_queue_dispatch_nondry_requires_configured_adapter_and_receipts(self) -> None:
         self.run_cli("init", "--name", "queue-dispatch-live")
-        command = "python3 -c \"from pathlib import Path; Path('queue-dispatch-ran.txt').write_text('ran'); print('ran')\""
+        command = PY3 + " -c \"from pathlib import Path; Path('queue-dispatch-ran.txt').write_text('ran'); print('ran')\""
         self.run_cli("new", "dispatch configured adapter", "--agent-command", command, "--max-minutes", "1")
         task_id = self.active_task_id()
         self.run_cli("context", "--repo", str(REPO_ROOT), "--max-file-bytes", "1000000")
@@ -779,7 +786,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_queue_dispatch_nondry_model_adapter_requires_bundle(self) -> None:
         self.run_cli("init", "--name", "queue-dispatch-model")
-        command = "python3 -c \"from pathlib import Path; print(Path('.taskrail/bundle/prompt.md').read_text()[:40])\""
+        command = PY3 + " -c \"from pathlib import Path; print(Path('.taskrail/bundle/prompt.md').read_text()[:40])\""
         self.run_cli("new", "dispatch model adapter", "--agent-command", command, "--max-minutes", "1")
         task_id = self.active_task_id()
         self.run_cli("context", "--repo", str(REPO_ROOT), "--max-file-bytes", "1000000")
@@ -798,7 +805,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_queue_dispatch_no_proof_default(self) -> None:
         self.run_cli("init", "--name", "queue-dispatch-no-proof")
-        command = "python3 -c \"print('ran')\""
+        command = PY3 + " -c \"print('ran')\""
         self.run_cli("new", "dispatch without proof", "--agent-command", command, "--max-minutes", "1")
         self.run_cli("context", "--repo", str(REPO_ROOT), "--max-file-bytes", "1000000")
         self.run_cli("adapters", "add", "dispatch-print", "--command", command)
@@ -813,7 +820,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_queue_dispatch_proof_success_does_not_approve_or_redispatch(self) -> None:
         self.run_cli("init", "--name", "queue-dispatch-proof")
-        command = "python3 -c \"from pathlib import Path; Path('proof-marker.txt').write_text('ok'); print('ok')\""
+        command = PY3 + " -c \"from pathlib import Path; Path('proof-marker.txt').write_text('ok'); print('ok')\""
         self.run_cli(
             "new",
             "dispatch with proof",
@@ -851,7 +858,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_queue_dispatch_proof_failure_returns_nonzero_and_keeps_pending_approval(self) -> None:
         self.run_cli("init", "--name", "queue-dispatch-proof-fail")
-        command = "python3 -c \"print('ran')\""
+        command = PY3 + " -c \"print('ran')\""
         self.run_cli(
             "new",
             "dispatch with failing proof",
@@ -880,7 +887,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_queue_dispatch_notifications_and_dry_emit_payload(self) -> None:
         self.run_cli("init", "--name", "queue-dispatch-notifications")
-        command = "python3 -c \"print('ran')\""
+        command = PY3 + " -c \"print('ran')\""
         self.run_cli(
             "new",
             "dispatch notification proof failure",
@@ -939,7 +946,7 @@ class TaskRailCliTest(unittest.TestCase):
         dry_receipt = json.loads(self.run_cli("queue", "dispatch", "--dry-run", "--proof", "--json").stdout)
 
         command = (
-            "python3 -c \"from pathlib import Path; "
+            PY3 + " -c \"from pathlib import Path; "
             "p=Path('history-count.txt'); "
             "n=int(p.read_text()) if p.exists() else 0; "
             "p.write_text(str(n+1)); print('ran')\""
@@ -977,7 +984,7 @@ class TaskRailCliTest(unittest.TestCase):
         self.run_cli("init", "--name", "queue-dispatch-filters")
         self.run_cli("policy", "set", "--allow-queue-dispatch")
 
-        pass_command = "python3 -c \"from pathlib import Path; Path('pass-marker.txt').write_text('ok'); print('ok')\""
+        pass_command = PY3 + " -c \"from pathlib import Path; Path('pass-marker.txt').write_text('ok'); print('ok')\""
         self.run_cli(
             "new",
             "history proof pass",
@@ -993,7 +1000,7 @@ class TaskRailCliTest(unittest.TestCase):
         self.run_cli("adapters", "add", "filter-pass", "--command", pass_command)
         pass_receipt = json.loads(self.run_cli("queue", "dispatch", "--proof", "--json").stdout)
 
-        fail_command = "python3 -c \"print('fail')\""
+        fail_command = PY3 + " -c \"print('fail')\""
         self.run_cli(
             "new",
             "history proof fail",
@@ -1011,7 +1018,7 @@ class TaskRailCliTest(unittest.TestCase):
         self.assertNotEqual(fail_result.returncode, 0)
         fail_receipt = json.loads(fail_result.stdout)
 
-        none_command = "python3 -c \"print('none')\""
+        none_command = PY3 + " -c \"print('none')\""
         self.run_cli("new", "history proof none", "--agent-command", none_command, "--max-minutes", "1")
         none_task_id = self.active_task_id()
         self.run_cli("context", "--repo", str(REPO_ROOT), "--max-file-bytes", "1000000")
@@ -1065,7 +1072,7 @@ class TaskRailCliTest(unittest.TestCase):
         self.assertIn("No queue dispatch receipts.", empty.stdout)
 
         command = (
-            "python3 -c \"from pathlib import Path; "
+            PY3 + " -c \"from pathlib import Path; "
             "Path('text-marker.txt').write_text('ok'); print('ok')\""
         )
         self.run_cli(
@@ -1149,7 +1156,7 @@ class TaskRailCliTest(unittest.TestCase):
     def test_queue_dispatches_artifacts_path_helper(self) -> None:
         self.run_cli("init", "--name", "queue-dispatch-artifacts")
         command = (
-            "python3 -c \"from pathlib import Path; "
+            PY3 + " -c \"from pathlib import Path; "
             "p=Path('artifact-count.txt'); n=int(p.read_text()) if p.exists() else 0; "
             "p.write_text(str(n+1)); print('artifact')\""
         )
@@ -1203,7 +1210,7 @@ class TaskRailCliTest(unittest.TestCase):
     def test_queue_dispatches_verify_receipt_integrity(self) -> None:
         self.run_cli("init", "--name", "queue-dispatch-verify")
         command = (
-            "python3 -c \"from pathlib import Path; "
+            PY3 + " -c \"from pathlib import Path; "
             "p=Path('verify-count.txt'); n=int(p.read_text()) if p.exists() else 0; "
             "p.write_text(str(n+1)); print('verify')\""
         )
@@ -1249,7 +1256,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_queue_dispatches_export_receipt_bundle(self) -> None:
         self.run_cli("init", "--name", "queue-dispatch-export")
-        command = "python3 -c \"from pathlib import Path; Path('export-marker.txt').write_text('ok'); print('export')\""
+        command = PY3 + " -c \"from pathlib import Path; Path('export-marker.txt').write_text('ok'); print('export')\""
         self.run_cli(
             "new",
             "export dispatch receipt",
@@ -1311,7 +1318,7 @@ class TaskRailCliTest(unittest.TestCase):
             names = set(bundle.getnames())
             manifest = json.loads(bundle.extractfile(dry_exported["manifest_path"]).read().decode("utf-8"))  # type: ignore[union-attr]
         self.assertEqual(names, {Path(dry_receipt["receipt_path"]).relative_to(self.workdir).as_posix(), dry_exported["manifest_path"]})
-        self.assertEqual(manifest["included_files"], [dry_receipt["receipt_path"]])
+        self.assertEqual(manifest["included_files"], [Path(dry_receipt["receipt_path"]).relative_to(self.workdir).as_posix()])
 
     def test_queue_dispatches_export_listing(self) -> None:
         self.run_cli("init", "--name", "queue-dispatch-export-list")
@@ -1347,7 +1354,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_queue_dispatches_export_show(self) -> None:
         self.run_cli("init", "--name", "queue-dispatch-export-show")
-        command = "python3 -c \"from pathlib import Path; Path('show-marker.txt').write_text('ok'); print('show')\""
+        command = PY3 + " -c \"from pathlib import Path; Path('show-marker.txt').write_text('ok'); print('show')\""
         self.run_cli(
             "new",
             "show dispatch export",
@@ -1569,7 +1576,7 @@ class TaskRailCliTest(unittest.TestCase):
             "add",
             "telegram",
             "--command",
-            "python3 -c \"print('would send')\"",
+            PY3 + " -c \"print('would send')\"",
             "--disabled",
         )
         adapters = json.loads(self.run_cli("notifications", "list", "--json").stdout)
@@ -1609,7 +1616,7 @@ class TaskRailCliTest(unittest.TestCase):
             "add",
             "local",
             "--command",
-            "python3 -c \"import sys; data=sys.stdin.read(); print('sent', len(data))\"",
+            PY3 + " -c \"import sys; data=sys.stdin.read(); print('sent', len(data))\"",
             "--enabled",
         )
         self.run_cli("policy", "set", "--allow-outbound-notifications")
@@ -1625,7 +1632,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_token_budget_is_passed_to_worker_and_enforced(self) -> None:
         worker = (
-            "python3 -c \"import os, json; "
+            PY3 + " -c \"import os, json; "
             "open(os.environ['TASKRAIL_USAGE_FILE'], 'w').write(json.dumps({'tokens': 600})); "
             "print('remaining', os.environ['TASKRAIL_MAX_TOKENS'])\""
         )
@@ -1652,7 +1659,7 @@ class TaskRailCliTest(unittest.TestCase):
 
     def test_worker_utf8_output_is_captured(self) -> None:
         # bytes like 0x9d (inside the UTF-8 for a right double quote) crashed cp1252 decoding on Windows
-        worker = "python3 -c \"import sys; sys.stdout.buffer.write('done \\u201dok\\u201d'.encode('utf-8'))\""
+        worker = PY3 + " -c \"import sys; sys.stdout.buffer.write('done \\u201dok\\u201d'.encode('utf-8'))\""
         self.init_task_with_context("utf8 worker", "--agent-command", worker, "--max-minutes", "1")
         self.run_cli("run", "--adapter", "shell")
         task = self.read_state("task.json")
@@ -1693,7 +1700,7 @@ class TaskRailCliTest(unittest.TestCase):
             self.init_task_with_context(
                 "kill timeout",
                 "--agent-command",
-                "python3 -c \"import time; time.sleep(1)\"",
+                PY3 + " -c \"import time; time.sleep(1)\"",
                 "--max-minutes",
                 "0.001",
             )
@@ -1764,7 +1771,7 @@ class TaskRailCliTest(unittest.TestCase):
             "add",
             "codex",
             "--command",
-            "python3 -c \"from pathlib import Path; print(Path('.taskrail/bundle/prompt.md').read_text()[:80])\"",
+            PY3 + " -c \"from pathlib import Path; print(Path('.taskrail/bundle/prompt.md').read_text()[:80])\"",
         )
         missing_bundle = self.run_cli("run", "--adapter", "codex", check=False)
         self.assertNotEqual(missing_bundle.returncode, 0)
@@ -1871,6 +1878,10 @@ class TaskRailCliTest(unittest.TestCase):
         refused = self.run_cli("approve", "--by", "reviewer", check=False)
         self.assertNotEqual(refused.returncode, 0)
         self.assertIn("failing check", refused.stderr)
+
+    def test_version_flag_prints_the_installed_version(self) -> None:
+        from taskrail import __version__
+        self.assertEqual(self.run_cli("--version").stdout.strip(), f"taskrail {__version__}")
 
 
 if __name__ == "__main__":

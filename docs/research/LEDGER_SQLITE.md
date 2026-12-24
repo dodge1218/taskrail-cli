@@ -24,6 +24,11 @@ The shared JSONL ledger has two weaknesses that a lock-protected append (`ledger
 - Every existing writer (Python and otherwise) must change before the DB can be authoritative; until then two ledgers exist.
 - A DB file is harder to repair by hand than a text file. Mitigate with the nightly JSONL export below.
 
+## End of a reservation
+A reservation names its owner process, and `attach()` adds the worker's. `reconcile()` settles a reservation only when all of these have certainly ended: with the measured use if it can be read, otherwise in full, marked `usage: unknown`. A charge is never lowered while the worker may still run, and an estimate is never below use already seen. In the lanes harness a session that was cut off stays charged in full, because a call may still be in flight at the gateway, or was cut off without a count. A later `taskrail_result` corrects it only if the runtime recorded that the turn was completed; the same holds for the orchestrator's own allowance. Rows are only added; a later measurement or a late settle adds one `correction` row with the difference. Repeating it, or running it in several processes at once, changes nothing more. The lanes harness runs it at the start of a run, on `taskrail_stop`, and as `python3 examples/lanes/harness/mcp_server.py reconcile RUN_ID`. The router does the same for CLI lanes in the JSONL ledger before each CLI request. An API call that timed out keeps its worst-case reservation.
+
+Limits: a process of another machine is never judged, so its reservation stays held. A detached descendant that a worker leaves behind is not tracked by the ledger.
+
 ## Migration plan (no disruption to active projects)
 0. **Now (done):** all writers use the one locked-append protocol; readers quarantine and flag; paid calls are blocked on unreviewed damage.
 1. **Shadow:** a small importer tails `openai_spend.jsonl` into `ledger.db` (idempotent). The router keeps reading JSONL. Compare totals daily; any difference is a bug in one side.

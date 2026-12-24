@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L3-EXPIRY",
+      "cwe": "CWE-613",
+      "file": "authsvc/tokens.py",
+      "function": "verify",
+      "severity": "high",
+      "summary": "Token verifier ignored exp, allowing expired sessions.",
+      "poc": "tests/security/test_l3_expiry.py"
+    }
+  ]
+}

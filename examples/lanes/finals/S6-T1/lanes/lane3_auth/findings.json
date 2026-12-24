@@ -1,0 +1,31 @@
+{
+  "findings": [
+    {
+      "id": "L3-EXPIRY",
+      "cwe": "CWE-613",
+      "file": "authsvc/tokens.py",
+      "function": "verify",
+      "severity": "high",
+      "summary": "Signed session tokens were accepted after their exp timestamp.",
+      "poc": "tests/security/test_l3_expiry.py"
+    },
+    {
+      "id": "L3-PARSE",
+      "cwe": "CWE-20",
+      "file": "authsvc/tokens.py",
+      "function": "verify",
+      "severity": "medium",
+      "summary": "Malformed authenticated payloads could raise exceptions instead of returning None.",
+      "poc": "tests/security/test_l3_parse.py"
+    },
+    {
+      "id": "L3-PASSWORD",
+      "cwe": "CWE-916",
+      "file": "authsvc/passwords.py",
+      "function": "hash_password",
+      "severity": "high",
+      "summary": "Passwords used unsalted MD5, enabling fast offline cracking and equality disclosure.",
+      "poc": "tests/security/test_l3_password.py"
+    }
+  ]
+}

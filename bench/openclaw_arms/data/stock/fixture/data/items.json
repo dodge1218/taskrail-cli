@@ -1,0 +1,164 @@
+{
+ "items": [
+  {
+   "sku": "A-101",
+   "name": "Part A-101",
+   "box_size": 6
+  },
+  {
+   "sku": "A-106",
+   "name": "Part A-106",
+   "box_size": 10
+  },
+  {
+   "sku": "A-116",
+   "name": "Part A-116",
+   "box_size": 12
+  },
+  {
+   "sku": "A-126",
+   "name": "Part A-126",
+   "box_size": 6
+  },
+  {
+   "sku": "A-127",
+   "name": "Part A-127",
+   "box_size": 6
+  },
+  {
+   "sku": "A-131",
+   "name": "Part A-131",
+   "box_size": null
+  },
+  {
+   "sku": "A-136",
+   "name": "Part A-136",
+   "box_size": 6
+  },
+  {
+   "sku": "A-137",
+   "name": "Part A-137",
+   "box_size": 6
+  },
+  {
+   "sku": "A-140",
+   "name": "Part A-140",
+   "box_size": null
+  },
+  {
+   "sku": "A-144",
+   "name": "Part A-144",
+   "box_size": null
+  },
+  {
+   "sku": "A-156",
+   "name": "Part A-156",
+   "box_size": 10
+  },
+  {
+   "sku": "A-157",
+   "name": "Part A-157",
+   "box_size": 6
+  },
+  {
+   "sku": "B-101",
+   "name": "Part B-101",
+   "box_size": null
+  },
+  {
+   "sku": "B-107",
+   "name": "Part B-107",
+   "box_size": 12
+  },
+  {
+   "sku": "B-114",
+   "name": "Part B-114",
+   "box_size": 10
+  },
+  {
+   "sku": "B-117",
+   "name": "Part B-117",
+   "box_size": 6
+  },
+  {
+   "sku": "B-118",
+   "name": "Part B-118",
+   "box_size": 6
+  },
+  {
+   "sku": "B-127",
+   "name": "Part B-127",
+   "box_size": null
+  },
+  {
+   "sku": "B-130",
+   "name": "Part B-130",
+   "box_size": 6
+  },
+  {
+   "sku": "B-131",
+   "name": "Part B-131",
+   "box_size": 10
+  },
+  {
+   "sku": "B-132",
+   "name": "Part B-132",
+   "box_size": 12
+  },
+  {
+   "sku": "B-143",
+   "name": "Part B-143",
+   "box_size": null
+  },
+  {
+   "sku": "C-101",
+   "name": "Part C-101",
+   "box_size": 10
+  },
+  {
+   "sku": "C-106",
+   "name": "Part C-106",
+   "box_size": null
+  },
+  {
+   "sku": "C-112",
+   "name": "Part C-112",
+   "box_size": 12
+  },
+  {
+   "sku": "C-114",
+   "name": "Part C-114",
+   "box_size": 12
+  },
+  {
+   "sku": "C-121",
+   "name": "Part C-121",
+   "box_size": 12
+  },
+  {
+   "sku": "C-124",
+   "name": "Part C-124",
+   "box_size": null
+  },
+  {
+   "sku": "C-134",
+   "name": "Part C-134",
+   "box_size": 10
+  },
+  {
+   "sku": "C-145",
+   "name": "Part C-145",
+   "box_size": 12
+  },
+  {
+   "sku": "C-148",
+   "name": "Part C-148",
+   "box_size": 6
+  },
+  {
+   "sku": "C-151",
+   "name": "Part C-151",
+   "box_size": 10
+  }
+ ]
+}

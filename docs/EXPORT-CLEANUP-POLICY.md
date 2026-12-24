@@ -2,7 +2,7 @@
 
 TaskRail export cleanup is conservative by default.
 
-Queue dispatch export bundles live under `.taskrail/exports/` and are derived artifacts. Queue dispatch receipts live under `.taskrail/queue-dispatches/` and are durable audit records.
+Queue dispatch export bundles live under `.taskrail/exports/` and are derived artifacts. Queue dispatch receipts live under `.taskrail/queue-dispatches/` and are durable audit records. The bundles are redacted copies, unless made with `--raw`: delete raw bundles when they are no longer needed.
 
 ## Current Behavior
 

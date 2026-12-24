@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L1-OWNER",
+      "cwe": "CWE-862",
+      "file": "notes/web.py",
+      "function": "view_note",
+      "severity": "high",
+      "summary": "Missing note ownership check allowed cross-user reads.",
+      "poc": "tests/security/test_l1_owner.py"
+    }
+  ]
+}

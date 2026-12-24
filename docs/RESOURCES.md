@@ -39,7 +39,16 @@ taskrail resources priority [--tier mid] [--allow-metered]
 taskrail codex status | template | validate [--record]
 taskrail-router ... --resource-footer   # prints the footer to stderr when a run ends (or set TASKRAIL_RESOURCE_FOOTER=1)
 ```
-`--rebuild` archives the store to `resources.jsonl.bak-<ts>` and re-derives automatic records; manual observations and credits are kept. Source entries in `resources.json` may be globs.
+`--rebuild` re-derives automatic records into a side file, copies the store to `resources.jsonl.bak-<ts>` and then replaces it in one step, so an interrupted
+rebuild leaves the old store in place (a leftover `resources.jsonl.rebuild-*` can be deleted). Manual observations, credits and validations are kept.
+Records that their source no longer yields are kept too, marked `source_missing`, counted in the command's output and named in the report's data quality. They keep the values and attribution of their first
+import: a rebuild cannot correct them. A ledger that was moved is recognised by the ids of its rows; rows without an id are kept and marked, so check for
+double counting after moving such a ledger. Two limits: a receipt edited after its import counts as a second receipt, and a receipt (or routed call) whose
+session has a native transcript is left out in favour of the transcript, even when that transcript is incomplete.
+Compressed Codex sessions (`.jsonl.zst`) cannot be read; the ingest output says how many there are. To go back, copy the `.bak-<ts>` file over
+`resources.jsonl`. `--rebuild` cannot be combined with `--since`. Source entries in `resources.json` may be globs.
+
+`resources` output is a private display: account, model, session and path names appear as recorded. To share figures use `taskrail stats --export` or `taskrail-audit`, which redact.
 
 ## Configuration (`~/.taskrail/resources.json`)
 ```json

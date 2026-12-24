@@ -16,7 +16,7 @@ needs model calls and is not measured here.
 """
 from __future__ import annotations
 
-import argparse, json, pathlib, re, shutil, sys, tempfile, time
+import argparse, atexit, json, pathlib, re, shutil, sys, tempfile, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -33,6 +33,7 @@ def load_dev():
     import facts as f2, facts3 as f3
     facts = {**f2.FACTS, **f3.FACTS}
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="pr-dev-"))
+    atexit.register(shutil.rmtree, tmp, ignore_errors=True)
     shutil.copytree(HERE / "exp2" / "project", tmp / "p")
     shutil.copytree(HERE / "exp3" / "history_extra", tmp / "p" / "docs" / "history", dirs_exist_ok=True)
     tasks = []

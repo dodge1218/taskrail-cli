@@ -1,0 +1,32 @@
+[1798044584.001] [sandbox] [INFO ] [openshell_supervisor] Starting sandbox supervision command=["sleep", "300"]
+[1798044584.002] [sandbox] [INFO ] [openshell_sandbox_backend::runtime_initiated] Runtime-initiated Sandbox Protocol listener ready
+[1798044584.202] [sandbox] [INFO ] [openshell_supervisor] Fetching sandbox policy via gRPC endpoint=https://127.0.0.1:17670 sandbox=tr-p-openshell sandbox_id=a047b0a2-3fc9-4a7b-b9fc-6eaf9e3db53f
+[1798044584.232] [sandbox] [INFO ] [openshell_supervisor_network::opa] Configured OPA runtime binary identity mode require_binary_identity=true source=proto
+[1798044584.233] [sandbox] [OCSF ] [ocsf] CONFIG:CONFIGURED [INFO] OPA runtime binary identity mode configured [source:proto require_binary_identity:true] [source:proto]
+[1798044584.248] [sandbox] [OCSF ] [ocsf] CONFIG:DISABLED [INFO] OTLP agent trace relay inactive: not enabled by the gateway
+[1798044584.257] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary attached backend=openshell-sandbox
+[1798044584.262] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary enforcement confirmed backend=openshell-sandbox
+[1798044584.268] [sandbox] [OCSF ] [ocsf] CONFIG:ENABLED [INFO] TLS termination enabled: ephemeral CA generated
+[1798044584.287] [sandbox] [OCSF ] [ocsf] CONFIG:NAT64_PREFIXES [INFO] NAT64 prefixes for SSRF classification: 0 configured, 0 discovered
+[1798044584.287] [sandbox] [OCSF ] [ocsf] CONFIG:DISABLED [INFO] Policy DNS IPv6 egress disabled (requested auto, route state dual_stack)
+[1798044584.288] [sandbox] [OCSF ] [ocsf] CONFIG:READY [INFO] Policy DNS connected to isolation boundary (IPv6 egress disabled)
+[1798044584.288] [sandbox] [OCSF ] [ocsf] NET:LISTEN [INFO] 127.0.0.1:3128
+[1798044584.288] [sandbox] [WARN ] [openshell_supervisor_network::proxy] host.openshell.internal maps to a non-link-local IP; trusted-gateway SSRF exemption disabled ip=127.0.0.1
+[1798044584.340] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary agent started backend=openshell-sandbox
+[1798044584.359] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/sleep(59)
+[1798044584.360] [sandbox] [OCSF ] [ocsf] SSH:LISTEN [INFO]
+[1798044584.360] [sandbox] [INFO ] [openshell_supervisor] Control-mode access plane started backend=openshell-sandbox
+[1798044584.373] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Acknowledged initial policy revision as loaded [version:1] [hash:b7aaf207649b49abcdda9edc26d8281cbd4acce10e44803f7738e758c970aaac]
+[1798044584.384] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] 127.0.0.1:17670
+[1798044584.765] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=30bde580-11a6-4db0-bee7-5948da6078fb, target=unix:/run/openshell/ssh.sock)
+[1798044584.765] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1798044584.812] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(72)
+[1798044584.831] [sandbox] [OCSF ] [ocsf] PROC:TERMINATE [INFO] /usr/bin/bash(72) [exit:0]
+[1798044584.839] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=30bde580-11a6-4db0-bee7-5948da6078fb, target=unix:/run/openshell/ssh.sock)
+[1798044584.974] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=482a8c31-6a76-4f52-a8b8-261f26a5747d, target=unix:/run/openshell/ssh.sock)
+[1798044584.974] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1798044585.002] [sandbox] [OCSF ] [ocsf] PROC:LAUNCH [INFO] /usr/bin/bash(78)
+[1798044585.459] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/python3.12(79) -> 172.30.90.2:18590 [policy:guide engine:opa]
+[1798044585.463] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://172.30.90.2:18590/stats [policy:- engine:l7] [http_event_kind:decision request_sequence:1 reason:L7_REQUEST deny POST 172.30.90.2:18590/stats reason=POST /stats not permitted by policy]
+[1798044585.657] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/python3.12(82) -> 172.30.90.2:18590 [policy:guide engine:opa]
+[1798044585.664] [sandbox] [OCSF ] [ocsf] HTTP:GET [INFO] ALLOWED GET http://172.30.90.2:18590/guide [policy:guide engine:l7] [http_event_kind:decision request_sequence:1]

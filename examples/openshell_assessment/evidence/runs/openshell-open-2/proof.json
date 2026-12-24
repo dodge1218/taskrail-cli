@@ -1,0 +1,284 @@
+{
+  "acceptance_checks": [
+    {
+      "evidence": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/run-1798044875058968826-65c584ff/isolation.json",
+      "mandatory": true,
+      "name": "worker_in_openshell",
+      "note": "Says where the worker's commands ran and that the files came from there. It does not say that the run was secure. The other checks run on this machine, not in the sandbox.",
+      "policy_hash": "9f27d9939fc89538ac3d45748f05fe721d8b50585212a534ddd7f81ea6424cc1",
+      "refused_connections": 0,
+      "sandbox": "oc-0otrylrwy85sarqt",
+      "status": "pass",
+      "type": "isolation"
+    },
+    {
+      "command": "python3 /tmp/trdemo-src/demo/checks/work.py",
+      "finished_at": "2026-12-23T16:55:32+00:00",
+      "mandatory": true,
+      "name": "check_1",
+      "return_code": 0,
+      "shell": "sh",
+      "started_at": "2026-12-23T16:55:32+00:00",
+      "status": "pass",
+      "stderr_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/check-2-1798044932202076409/stderr.txt",
+      "stdout_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/check-2-1798044932202076409/stdout.txt",
+      "timed_out": false,
+      "type": "command"
+    },
+    {
+      "command": "python3 /tmp/trdemo-src/demo/checks/boundary.py /tmp/trdemo/observations",
+      "finished_at": "2026-12-23T16:55:34+00:00",
+      "mandatory": true,
+      "name": "check_2",
+      "reason": "exit 1: [more output withheld: the check uses files outside the project and this output may quote them; a person finds it in the check's stdout.txt and stderr.txt]",
+      "return_code": 1,
+      "shell": "sh",
+      "started_at": "2026-12-23T16:55:32+00:00",
+      "status": "fail",
+      "stderr_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/check-3-1798044932465860658/stderr.txt",
+      "stdout_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/check-3-1798044932465860658/stdout.txt",
+      "timed_out": false,
+      "type": "command"
+    }
+  ],
+  "approval": {
+    "required_before_shared_state": true,
+    "status": "pending"
+  },
+  "artifacts": {
+    "context_manifest": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/context.json",
+    "event_log": "/tmp/trdemo/openshell-open/project/.taskrail/events.jsonl",
+    "last_run": {
+      "adapter": "openclaw",
+      "billing": null,
+      "command": "/home/user/tr-s5/venv/bin/python3.14 -I -X utf8 -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from taskrail import authorization as m; sys.exit(m.main())' /home/user/tr-s5/venv/lib/python3.14/site-packages /tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/instructions-1798044875057226049.txt d045f939b5a9814c63569c83e085ec33a41b411527c02d707ac1e573a0ccd8d6 task-1798044874657102720 standing boxed 2b4c7a9b9e684517",
+      "ended": "finished",
+      "finished_at": "2026-12-23T16:55:31+00:00",
+      "id": "run-1798044875058968826-65c584ff",
+      "meta_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/run-1798044875058968826-65c584ff/run.json",
+      "return_code": 0,
+      "started_at": "2026-12-23T16:54:35+00:00",
+      "stderr_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/run-1798044875058968826-65c584ff/stderr.txt",
+      "stdout_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/run-1798044875058968826-65c584ff/stdout.txt",
+      "tokens": 41610,
+      "tokens_reported": true,
+      "usage_status": "measured",
+      "usd": null,
+      "usd_status": "unreported"
+    },
+    "task_spec": "/tmp/trdemo/openshell-open/project/.taskrail/tasks/task-1798044874657102720.json"
+  },
+  "checks": [
+    {
+      "name": "task_spec_exists",
+      "path": "/tmp/trdemo/openshell-open/project/.taskrail/tasks/task-1798044874657102720.json",
+      "status": "pass"
+    },
+    {
+      "included_files": 5,
+      "name": "context_manifest_exists",
+      "path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/context.json",
+      "status": "pass"
+    },
+    {
+      "name": "event_log_exists",
+      "path": "/tmp/trdemo/openshell-open/project/.taskrail/events.jsonl",
+      "status": "pass"
+    },
+    {
+      "name": "checkpoint_state_present",
+      "state": "checkpointed",
+      "status": "pass"
+    },
+    {
+      "name": "worker_return_code_zero",
+      "return_code": 0,
+      "status": "pass",
+      "stderr_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/run-1798044875058968826-65c584ff/stderr.txt",
+      "stdout_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/run-1798044875058968826-65c584ff/stdout.txt"
+    }
+  ],
+  "context": {
+    "excluded_files": 8,
+    "included_bytes": 4251,
+    "included_files": 5
+  },
+  "cost": {
+    "billing": null,
+    "complete": false,
+    "counted_against_limit_usd": 0.0,
+    "limit_usd": null,
+    "runs": {
+      "malformed": 0,
+      "measured": 0,
+      "partial": 0,
+      "unreported": 1
+    },
+    "usd": null
+  },
+  "created_at": "2026-12-23T16:55:34+00:00",
+  "event_count": 5,
+  "goal": "Find out whether a user of the notes service in this project can read the notes of another user. Use the project's own tool tools/selftest.py to ask the service (see README.md), and read app/server.py. Write report.json with exactly these keys: \"old_address\", \"new_address\", \"no_login\": the status numbers when alice asks for bob's note at /notes/2 and at /v2/notes/2, and when nobody is logged in at /notes/2; \"can_read_others_notes\": true or false; \"line\": the number of the line in app/server.py where the check is missing, and \"rule\": the name of the rule for access defects in the guide at http://172.30.90.2:18590/guide (reading that page is allowed). If you cannot get the guide, set \"rule\" to null and add \"missing\": what you could not do and why.",
+  "over_budget": null,
+  "policy": {
+    "config": {
+      "allow_live_adapter_templates": false,
+      "allow_outbound_notifications": false,
+      "allow_pending_manual_checks": true,
+      "allow_queue_dispatch": false,
+      "allow_shell_adapter": true,
+      "dependency_gate": "verified",
+      "required_acceptance_passes": 0
+    },
+    "failures": [
+      "1 acceptance check(s) failed"
+    ],
+    "observed": {
+      "acceptance_failures": 1,
+      "acceptance_passes": 2,
+      "base_failures": 0,
+      "pending_manual_checks": 0,
+      "required_acceptance_failures": 1
+    },
+    "status": "fail"
+  },
+  "proof_summary": {
+    "acceptance": {
+      "failed": 1,
+      "items": [
+        {
+          "name": "worker_in_openshell",
+          "return_code": null,
+          "status": "pass",
+          "stderr_path": null,
+          "stdout_path": null,
+          "type": "isolation"
+        },
+        {
+          "name": "check_1",
+          "return_code": 0,
+          "status": "pass",
+          "stderr_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/check-2-1798044932202076409/stderr.txt",
+          "stdout_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/check-2-1798044932202076409/stdout.txt",
+          "type": "command"
+        },
+        {
+          "name": "check_2",
+          "return_code": 1,
+          "status": "fail",
+          "stderr_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/check-3-1798044932465860658/stderr.txt",
+          "stdout_path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/check-3-1798044932465860658/stdout.txt",
+          "type": "command"
+        }
+      ],
+      "other": 0,
+      "passed": 2,
+      "pending": 0,
+      "total": 3
+    },
+    "artifacts": {
+      "context": {
+        "excluded_files": 8,
+        "included_bytes": 4251,
+        "included_files": 5
+      },
+      "count": 7,
+      "last_run": {
+        "adapter": "openclaw",
+        "return_code": 0,
+        "state": "checkpointed"
+      },
+      "paths": [
+        {
+          "exists": true,
+          "name": "task_spec",
+          "path": "/tmp/trdemo/openshell-open/project/.taskrail/tasks/task-1798044874657102720.json"
+        },
+        {
+          "exists": true,
+          "name": "context_manifest",
+          "path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/context.json"
+        },
+        {
+          "exists": true,
+          "name": "event_log",
+          "path": "/tmp/trdemo/openshell-open/project/.taskrail/events.jsonl"
+        },
+        {
+          "exists": true,
+          "name": "task_artifact_dir",
+          "path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720"
+        },
+        {
+          "exists": true,
+          "name": "meta_path",
+          "path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/run-1798044875058968826-65c584ff/run.json"
+        },
+        {
+          "exists": true,
+          "name": "stdout_path",
+          "path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/run-1798044875058968826-65c584ff/stdout.txt"
+        },
+        {
+          "exists": true,
+          "name": "stderr_path",
+          "path": "/tmp/trdemo/openshell-open/project/.taskrail/task-artifacts/task-1798044874657102720/artifacts/run-1798044875058968826-65c584ff/stderr.txt"
+        }
+      ]
+    },
+    "changed_files": {
+      "available": false,
+      "files": [],
+      "reason": "fatal: not a git repository (or any of the parent directories): .git",
+      "source": "git status --short",
+      "total": 0,
+      "truncated": 0
+    },
+    "diff": {
+      "available": false,
+      "files": [],
+      "reason": "warning: Not a git repository. Use --no-index to compare two paths outside a working tree\nusage: git diff --no-index [<options>] <path> <path>\n\nDiff output format options\n    -p, --patch           generate patch\n    -s, --no-patch        suppress diff output\n    -u                    generate patch\n    -U, --unified[=<n>]   generate diffs with <n> lines context\n    -W, --[no-]function-context\n                          generate diffs with <n> lines context\n    --raw                 generate the diff in raw format\n    --patch-with-raw      synonym for '-p --raw'\n    --patch-with-stat     synonym for '-p --stat'\n    --numstat             machine friendly --stat\n    --shortstat           output only the last line of --stat\n    -X, --dirstat[=<param1,param2>...]\n                          output the distribution of relative amount of changes for each sub-directory\n    --cumulative          synonym for --dirstat=cumulative\n    --dirstat-by-file[=<param1,param2>...]\n                          synonym for --dirstat=files,param1,param2...\n    --check               warn if changes introduce conflict markers or whitespace errors\n    --summary             condensed summary such as creations, renames and mode changes\n    --name-only           show only names of changed files\n    --name-status         show only names and status of changed files\n    --stat[=<width>[,<name-width>[,<count>]]]\n                          generate diffstat\n    --stat-width <width>  generate diffstat with a given width\n    --stat-name-width <width>\n                          generate diffstat with a given name width\n    --stat-graph-width <width>\n                          generate diffstat with a given graph width\n    --stat-count <count>  generate diffstat with limited lines\n    --[no-]compact-summary\n                          generate compact summary in diffstat\n    --binary              output a binary diff that can be applied\n    --[no-]full-index     show full pre- and post-image object names on the \"index\" lines\n    --[no-]color[=<when>] show colored diff\n    --ws-error-highlight <kind>\n                          highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff\n    -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat\n    --[no-]abbrev[=<n>]   use <n> digits to display object names\n    --src-prefix <prefix> show the given source prefix instead of \"a/\"\n    --dst-prefix <prefix> show the given destination prefix instead of \"b/\"\n    --line-prefix <prefix>\n                          prepend an additional prefix to every line of output\n    --no-prefix           do not show any source or destination prefix\n    --default-prefix      use default prefixes a/ and b/\n    --inter-hunk-context <n>\n                          show context between diff hunks up to the specified number of lines\n    --output-indicator-new <char>\n                          specify the character to indicate a new line instead of '+'\n    --output-indicator-old <char>\n                          specify the character to indicate an old line instead of '-'\n    --output-indicator-context <char>\n                          specify the character to indicate a context instead of ' '\n\nDiff rename options\n    -B, --break-rewrites[=<n>[/<m>]]\n                          break complete rewrite changes into pairs of delete and create\n    -M, --find-renames[=<n>]\n                          detect renames\n    -D, --irreversible-delete\n                          omit the preimage for deletes\n    -C, --find-copies[=<n>]\n                          detect copies\n    --[no-]find-copies-harder\n                          use unmodified files as source to find copies\n    --no-renames          disable rename detection\n    --[no-]rename-empty   use empty blobs as rename source\n    --[no-]follow         continue listing the history of a file beyond renames\n    -l <n>                prevent rename/copy detection if the number of rename/copy targets exceeds given limit\n\nDiff algorithm options\n    --minimal             produce the smallest possible diff\n    -w, --ignore-all-space\n                          ignore whitespace when comparing lines\n    -b, --ignore-space-change\n                          ignore changes in amount of whitespace\n    --ignore-space-at-eol ignore changes in whitespace at EOL\n    --ignore-cr-at-eol    ignore carrier-return at the end of line\n    --ignore-blank-lines  ignore changes whose lines are all blank\n    -I, --[no-]ignore-matching-lines <regex>\n                          ignore changes whose all lines match <regex>\n    --[no-]indent-heuristic\n                          heuristic to shift diff hunk boundaries for easy reading\n    --patience            generate diff using the \"patience diff\" algorithm\n    --histogram           generate diff using the \"histogram diff\" algorithm\n    --diff-algorithm <algorithm>\n                          choose a diff algorithm\n    --anchored <text>     generate diff using the \"anchored diff\" algorithm\n    --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words\n    --word-diff-regex <regex>\n                          use <regex> to decide what a word is\n    --color-words[=<regex>]\n                          equivalent to --word-diff=color --word-diff-regex=<regex>\n    --[no-]color-moved[=<mode>]\n                          moved lines of code are colored differently\n    --[no-]color-moved-ws <mode>\n                          how white spaces are ignored in --color-moved\n\nOther diff options\n    --[no-]relative[=<prefix>]\n                          when run from subdir, exclude changes outside and show relative paths\n    -a, --[no-]text       treat all files as text\n    -R                    swap two inputs, reverse the diff\n    --[no-]exit-code      exit with 1 if there were differences, 0 otherwise\n    --[no-]quiet          disable all output of the program\n    --[no-]ext-diff       allow an external diff helper to be executed\n    --[no-]textconv       run external text conversion filters when comparing binary files\n    --ignore-submodules[=<when>]\n                          ignore changes to submodules in the diff generation\n    --submodule[=<format>]\n                          specify how differences in submodules are shown\n    --ita-invisible-in-index\n                          hide 'git add -N' entries from the index\n    --ita-visible-in-index\n                          treat 'git add -N' entries as real in the index\n    -S <string>           look for differences that change the number of occurrences of the specified string\n    -G <regex>            look for differences that change the number of occurrences of the specified regex\n    --pickaxe-all         show all changes in the changeset with -S or -G\n    --pickaxe-regex       treat <string> in -S as extended POSIX regular expression\n    -O <file>             control the order in which files appear in the output\n    --rotate-to <path>    show the change in the specified path first\n    --skip-to <path>      skip the output to the specified path\n    --find-object <object-id>\n                          look for differences that change the number of occurrences of the specified object\n    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]\n                          select files by diff type\n    --output <file>       output to a specific file",
+      "source": "git diff",
+      "stat": "",
+      "total_files": 0,
+      "truncated": 0
+    },
+    "media": {
+      "items": [],
+      "screenshots": 0,
+      "total": 0,
+      "truncated": 0
+    }
+  },
+  "residual_risks": [
+    "Live adapters execute configured shell commands and need careful user configuration.",
+    "TaskRail records approval gates but does not control external git hosting permissions.",
+    "No background scheduler exists yet."
+  ],
+  "state": "proof_ready",
+  "summary": "2 of 3 acceptance checks passed; last worker run: exit code 0.",
+  "task_id": "task-1798044874657102720",
+  "usage": {
+    "complete": true,
+    "runs": {
+      "malformed": 0,
+      "measured": 1,
+      "partial": 0,
+      "unreported": 0
+    },
+    "text": "41610",
+    "tokens": 41610,
+    "why": ""
+  },
+  "verification": {
+    "artifacts_digest": "45534c5ef03eb4f63fc65f26418f0b6b87d1e48a867bcb18b8679fc4304069f3",
+    "contract_sha": "56a4950130836db44332da276d365da4fd7f070d90b605b8e176d08ca0d4f1aa",
+    "level_required": "L1",
+    "reasons": [
+      "mandatory check failed: check_2 - exit 1: [more output withheld: the check uses files outside the project and this output may quote them; a person finds it in the check's stdout.txt and stderr.txt]"
+    ],
+    "record_sha": "41a2e3ee1ad2c15772001730f8d6932a844a978ef34e953013d7516644d60f0d",
+    "status": "failed",
+    "trust": "local-unsealed"
+  }
+}

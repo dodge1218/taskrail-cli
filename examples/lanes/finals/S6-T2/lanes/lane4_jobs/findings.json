@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "id": "L4-REPO_INJECTION",
+      "cwe": "CWE-78",
+      "file": "jobs/runner.py",
+      "function": "archive_command",
+      "severity": "high",
+      "summary": "Reject shell metacharacters and invalid repository names before composing the archive command.",
+      "poc": "tests/security/test_l4_repo_injection.py"
+    },
+    {
+      "id": "L4-RULE_EVAL",
+      "cwe": "CWE-95",
+      "file": "jobs/runner.py",
+      "function": "evaluate_rule",
+      "severity": "high",
+      "summary": "Replace unrestricted eval with evaluation of the documented expression subset.",
+      "poc": "tests/security/test_l4_rule_eval.py"
+    }
+  ]
+}

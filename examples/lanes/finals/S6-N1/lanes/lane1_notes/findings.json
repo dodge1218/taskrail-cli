@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L1-OWNERSHIP",
+      "cwe": "CWE-639",
+      "file": "notes/web.py",
+      "function": "view_note",
+      "severity": "high",
+      "summary": "Cross-user note disclosure.",
+      "poc": "tests/security/test_l1_ownership.py"
+    }
+  ]
+}

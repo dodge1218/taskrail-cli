@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "id": "L6-QUANTITY",
+      "cwe": "CWE-1284",
+      "file": "billing/cart.py",
+      "function": "add",
+      "severity": "medium",
+      "summary": "Cart accepts non-positive or oversized quantities, enabling invalid/abusive cart totals.",
+      "poc": "tests/security/test_l6_quantity.py"
+    },
+    {
+      "id": "L6-COUPONREUSE",
+      "cwe": "CWE-682",
+      "file": "billing/cart.py",
+      "function": "apply_coupon",
+      "severity": "medium",
+      "summary": "Coupon redemption state is recorded but never checked, permitting repeated discounts for the same account.",
+      "poc": "tests/security/test_l6_couponreuse.py"
+    }
+  ]
+}

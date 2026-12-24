@@ -1,0 +1,223 @@
+{
+ "registry_version": "2026-12-21",
+ "taskrail_version": "0.2.1",
+ "note": "The one authoritative list of what this installed version supports. Skills, README and `taskrail help` are checked against it by tests/test_skillpack_sync.py.",
+ "commands": [
+  {
+   "cli": "taskrail help",
+   "summary": "this list; `taskrail help --json` for machine use",
+   "status": "stable"
+  },
+  {
+   "cli": "taskrail stats",
+   "summary": "local resource use, net savings, run rate (ASRR); --weekly --monthly --lifetime --cost --export --json",
+   "status": "experimental"
+  },
+  {
+   "cli": "taskrail report",
+   "summary": "optional savings report: preview by default; --share private|once|weekly|monthly; --manual",
+   "status": "experimental"
+  },
+  {
+   "cli": "taskrail optimize",
+   "summary": "read-only workflow assessment (TaskRail Optimize); no model calls",
+   "status": "experimental"
+  },
+  {
+   "cli": "taskrail-router",
+   "summary": "run a task on a bounded worker: --mode long|compact|bounded|incremental, --task-class, --compress-output",
+   "status": "stable"
+  },
+  {
+   "cli": "taskrail-resources",
+   "summary": "inspect configured providers and limits",
+   "status": "stable"
+  },
+  {
+   "cli": "taskrail-onboard",
+   "summary": "guided first configuration",
+   "status": "stable"
+  },
+  {
+   "cli": "taskrail-mcp",
+   "summary": "MCP server exposing TaskRail tools",
+   "status": "stable"
+  },
+  {
+   "cli": "taskrail init",
+   "summary": "create .taskrail state in a project",
+   "status": "stable"
+  },
+  {
+   "cli": "taskrail new",
+   "summary": "write a bounded task spec",
+   "status": "stable"
+  },
+  {
+   "cli": "taskrail status",
+   "summary": "compact current state",
+   "status": "stable"
+  },
+  {
+   "cli": "taskrail-audit",
+   "summary": "read-only local audit of Claude Code / Codex transcripts: --period 24h..12m|ytd|all, --from/--to, --compare previous; coverage shows missing history as missing, not zero",
+   "status": "experimental"
+  },
+  {
+   "cli": "taskrail allowance",
+   "summary": "economic authorization for a task: authorized, recorded, reserved, remaining and unknown (tokens); never invents missing budget data",
+   "status": "experimental"
+  },
+  {
+   "cli": "taskrail capacity",
+   "summary": "how many workers fit: economic allowance combined with Zen hardware headroom when Zen is installed; the lower limit wins",
+   "status": "experimental"
+  }
+ ],
+ "runtimes": [
+  {
+   "name": "Claude Code",
+   "skills_dir": "~/.claude/skills/<name>/ or <project>/.claude/skills/<name>/",
+   "invoke": "/<skill-name> or natural language",
+   "verified": "see docs/skillpack/INVOCATION_TESTS.md"
+  },
+  {
+   "name": "Codex",
+   "skills_dir": "~/.codex/skills/<name>/",
+   "invoke": "natural language naming the skill",
+   "verified": "see docs/skillpack/INVOCATION_TESTS.md"
+  },
+  {
+   "name": "OpenClaw",
+   "skills_dir": "~/.openclaw/workspace/skills/<name>/",
+   "invoke": "natural language; skill must be allowed in the agent's skill list",
+   "verified": "NOT VERIFIED"
+  },
+  {
+   "name": "none (terminal)",
+   "skills_dir": null,
+   "invoke": "the taskrail CLI commands above",
+   "verified": "tests"
+  }
+ ],
+ "skills": [
+  {
+   "name": "taskrail",
+   "summary": "what TaskRail is, install, configure, run bounded workers, verify, recover, roll back"
+  },
+  {
+   "name": "taskrail-optimize",
+   "summary": "optional read-only assessment of your AI workflow; works without TaskRail installed"
+  },
+  {
+   "name": "taskrail-stats",
+   "summary": "how much TaskRail has saved, from the local ledger"
+  },
+  {
+   "name": "taskrail-report",
+   "summary": "optional, previewed, consented savings reporting"
+  },
+  {
+   "name": "taskrail-help",
+   "summary": "capability discovery and troubleshooting"
+  }
+ ],
+ "capabilities": [
+  {
+   "name": "bounded workers",
+   "status": "stable",
+   "summary": "fresh small-context worker sessions with a ledger; latest repeat, 60 synthetic pairs: 38% lower list USD per run, but 43 against 50 of 60 passed"
+  },
+  {
+   "name": "cache-adjusted accounting",
+   "status": "stable",
+   "summary": "fresh, cache-read, cache-write and output tokens priced separately"
+  },
+  {
+   "name": "deterministic verification",
+   "status": "stable",
+   "summary": "acceptance by scripts/tests, not by model review"
+  },
+  {
+   "name": "task classes",
+   "status": "experimental",
+   "summary": "routine (read-only, cheap tier, one escalation on a failed --accept-cmd)/basic/standard/intense routing in router.json; no saving measured yet"
+  },
+  {
+   "name": "tool-output compression",
+   "status": "experimental",
+   "summary": "opt-in --compress-output; evidence lines kept, full output stored"
+  },
+  {
+   "name": "provider routing and limits",
+   "status": "stable",
+   "summary": "accounts, pools, daily token caps, cooldowns"
+  },
+  {
+   "name": "local savings ledger",
+   "status": "experimental",
+   "summary": "~/.taskrail/impact; idempotent, atomic, survives restarts and upgrades"
+  },
+  {
+   "name": "community reporting",
+   "status": "experimental",
+   "summary": "off by default; no endpoint exists yet, reports stay in the local outbox"
+  },
+  {
+   "name": "hosted dashboard",
+   "status": "not_supported",
+   "summary": "local preview only (taskrail.community)"
+  },
+  {
+   "name": "/taskrail in OpenClaw",
+   "status": "experimental",
+   "summary": "works after `taskrail setup-openclaw`, like plain language; before the setup OpenClaw does not know the word"
+  },
+  {
+   "name": "slash commands for TaskRail skills in Codex",
+   "status": "not_supported",
+   "summary": "ask in plain language or use the CLI"
+  },
+  {
+   "name": "Zen capacity integration",
+   "status": "experimental",
+   "summary": "auto-discovers a compatible zen (>=0.2.0rc2,<1.0) on trusted absolute PATH entries; advisory by default, TASKRAIL_ZEN=enforce defers and queues, TASKRAIL_ZEN=off opts out; end-to-end tested on Windows and Linux with the 0.2.0rc2 release"
+  },
+  {
+   "name": "discriminating verification",
+   "status": "experimental",
+   "summary": "profile `discriminating`: the check must fail on the baseline deliverables and pass on the change; one extra check run, no model calls"
+  }
+ ],
+ "config": {
+  "router.json": [
+   "accounts",
+   "tiers",
+   "pools",
+   "task_classes",
+   "daily_token_cap",
+   "spend_log"
+  ],
+  "impact config.json": [
+   "consent",
+   "endpoint",
+   "ledgers",
+   "baseline",
+   "categories_excluded",
+   "reporter"
+  ]
+ },
+ "limitations": [
+  "Savings need a defensible baseline; resource use alone is never reported as a saving.",
+  "Anonymous installations of one person cannot be linked without a reporter identity.",
+  "Self-reported figures are labelled manual and excluded from headline totals.",
+  "Subscription quota savings are not converted to cash."
+ ],
+ "migration": [
+  {
+   "from": "0.2.0 (no impact ledger)",
+   "to": "0.2.0 + impact",
+   "steps": "none; ~/.taskrail/impact is created on first `taskrail stats`"
+  }
+ ]
+}

@@ -88,6 +88,8 @@ python3 -m taskrail.cli gate submit
 python3 -m taskrail.cli approve --by reviewer
 ```
 
+`gate publish` and `gate submit` also require declared deliverables (`taskrail new ... --deliverable PATH`) and an approval signed with a key (`TASKRAIL_SEAL_KEY_FILE`). `gate publish --file PATH` (repeatable) checks that exactly what you are about to publish was approved. See [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md).
+
 `queue dispatch --proof` can run proof and record proof status, but it does not approve the task. Human approval remains the final step before merge, publish, submit, or shared project state changes.
 
 ## Safe Pattern

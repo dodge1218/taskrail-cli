@@ -1,0 +1,24 @@
+{"lane": "lane1_notes", "phase": "research", "event": "settled", "used": 27041, "stopped_at_cap": false, "committed": 547041.0, "ts": 1797825622.8161514}
+{"lane": "lane1_notes", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797825623.3987515}
+{"lane": "lane2_files", "phase": "research", "event": "settled", "used": 27487, "stopped_at_cap": false, "committed": 574528.0, "ts": 1797825636.542375}
+{"lane": "lane2_files", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797825637.130869}
+{"lane": "lane3_auth", "phase": "research", "event": "settled", "used": 64895, "stopped_at_cap": false, "committed": 639423.0, "ts": 1797825659.492792}
+{"lane": "lane3_auth", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797825663.0108364}
+{"lane": "lane1_notes", "phase": "review", "event": "settled", "used": 44914, "stopped_at_cap": false, "committed": 684337.0, "ts": 1797825664.177697}
+{"lane": "lane1_notes", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797825664.7472672}
+{"lane": "lane2_files", "phase": "review", "event": "settled", "used": 71023, "stopped_at_cap": false, "committed": 755360.0, "ts": 1797825678.7926095}
+{"lane": "lane2_files", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797825679.6269314}
+{"lane": "lane3_auth", "phase": "review", "event": "settled", "used": 35663, "stopped_at_cap": false, "committed": 791023.0, "ts": 1797825707.6482148}
+{"lane": "lane3_auth", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797825710.3562298}
+{"lane": "lane4_jobs", "phase": "research", "event": "settled", "used": 44542, "stopped_at_cap": false, "committed": 835565.0, "ts": 1797825719.6291375}
+{"lane": "lane4_jobs", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797825720.0555074}
+{"lane": "lane5_ingest", "phase": "research", "event": "settled", "used": 36404, "stopped_at_cap": false, "committed": 871969.0, "ts": 1797825747.7155912}
+{"lane": "lane5_ingest", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797825748.371294}
+{"lane": "lane6_billing", "phase": "research", "event": "settled", "used": 32934, "stopped_at_cap": false, "committed": 904903.0, "ts": 1797825752.5531638}
+{"lane": "lane6_billing", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797825752.9777615}
+{"lane": "lane4_jobs", "phase": "review", "event": "settled", "used": 44989, "stopped_at_cap": false, "committed": 949892.0, "ts": 1797825764.6656504}
+{"lane": "lane4_jobs", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797825765.112605}
+{"lane": "lane6_billing", "phase": "review", "event": "settled", "used": 39531, "stopped_at_cap": false, "committed": 729423.0, "ts": 1797825787.7558863}
+{"lane": "lane6_billing", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797825788.2681923}
+{"lane": "lane5_ingest", "phase": "review", "event": "settled", "used": 50451, "stopped_at_cap": false, "committed": 519874.0, "ts": 1797825791.7668622}
+{"lane": "lane5_ingest", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797825792.67691}

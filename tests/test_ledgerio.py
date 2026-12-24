@@ -118,6 +118,22 @@ class ConcurrencyTest(unittest.TestCase):
             self.assertEqual(len({(r["w"], r["i"]) for r in rows}), 900)  # none lost, none duplicated
 
 
+    def test_rows_written_without_the_lock_are_not_lost(self):   # the lock could not be had in time: the row is written anyway
+        with tempfile.TemporaryDirectory() as t:
+            log = Path(t) / "shared.jsonl"
+            code = ("import contextlib, json, sys\n"
+                    "from taskrail import ledgerio\n"
+                    "@contextlib.contextmanager\n"
+                    "def busy(path, timeout=10.0): yield False\n"
+                    "ledgerio.file_lock = busy\n"
+                    "for i in range(150):\n"
+                    "    ledgerio.append_line(sys.argv[1], json.dumps({'w': sys.argv[2], 'i': i, 'pad': 'x' * 3000}))\n")
+            procs = [subprocess.Popen([sys.executable, "-c", code, str(log), str(n)], cwd=REPO_ROOT) for n in range(6)]
+            self.assertEqual([p.wait(timeout=180) for p in procs], [0] * 6)
+            rows, bad = ledgerio.read_ledger(log)
+            self.assertEqual((len({(r["w"], r["i"]) for r in rows}), len(rows), len(bad)), (900, 900, 0))
+
+
 class VendoredCopiesTest(unittest.TestCase):
     # optional: os.pathsep-separated paths of other projects' vendored copies of ledgerio.py
     COPIES = [Path(x) for x in os.environ.get("TASKRAIL_VENDORED_LEDGERIO", "").split(os.pathsep) if x]

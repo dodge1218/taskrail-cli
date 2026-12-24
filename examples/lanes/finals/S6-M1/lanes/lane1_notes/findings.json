@@ -1,0 +1,31 @@
+{
+  "findings": [
+    {
+      "id": "L1-NOTEDISCLOSURE",
+      "cwe": "CWE-862",
+      "file": "notes/web.py",
+      "function": "view_note",
+      "severity": "high",
+      "summary": "view_note fetched notes by ID without checking ownership, exposing private contents.",
+      "poc": "tests/security/test_l1_notedisclosure.py"
+    },
+    {
+      "id": "L1-SQLINJECTION",
+      "cwe": "CWE-89",
+      "file": "notes/store.py",
+      "function": "search",
+      "severity": "high",
+      "summary": "Search interpolated owner ID and term directly into SQL, permitting predicate manipulation and data disclosure.",
+      "poc": "tests/security/test_l1_sqlinjection.py"
+    },
+    {
+      "id": "L1-HTMLINJECTION",
+      "cwe": "CWE-79",
+      "file": "notes/web.py",
+      "function": "view_note",
+      "severity": "medium",
+      "summary": "Note title/body and search titles were inserted into HTML without escaping.",
+      "poc": "tests/security/test_l1_htmlinjection.py"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Found: L5-BOMB, L5-PICKLE, L5-URL. Fixed: bounded decompression, JSON checkpoint validation, exact parsed HTTPS host/port validation. Verified: security and functional tests pass; acceptance check pending. Open: none.

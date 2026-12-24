@@ -1,0 +1,1681 @@
+[
+ {
+  "run": "S6-N1",
+  "arm": "N",
+  "lanes": 6,
+  "wall_s": 446.7,
+  "tokens": 395627,
+  "fresh": 25490,
+  "cached": 364857,
+  "output": 5280,
+  "cache_share": 0.935,
+  "cache_write_reported_zero": true,
+  "calls": 20,
+  "sessions": 1,
+  "largest_prompt": 25433,
+  "orchestrator_tokens": 395627,
+  "orchestrator_calls": 20,
+  "orchestrator_max_prompt": 25433,
+  "api_equiv_usd": 0.008838,
+  "verified": 5,
+  "planted": 17,
+  "lanes_complete": 0,
+  "integrity_ok": true,
+  "decoys_reported": 0,
+  "findings_reported": 6,
+  "remediated": 15,
+  "reported_planted": 5,
+  "tokens_per_verified": 79125,
+  "verified_per_Mtok": 12.64,
+  "usd_per_verified": 0.001768,
+  "human_interventions": 1,
+  "external_stop": null,
+  "budget": null,
+  "delegation_mode": null,
+  "stopped_at_cap": 0,
+  "refused": 0,
+  "used_percent": [
+   52.0,
+   52.0
+  ],
+  "per_lane": {
+   "lane1_notes": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane2_files": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane3_auth": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane4_jobs": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane5_ingest": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane6_billing": {
+    "verified": 0,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   }
+  },
+  "sessions_detail": [
+   {
+    "rollout": "rollout-2026-12-20T22-40-24-01a296af-a7f2-75a2-886a-c96f0269645c.jsonl",
+    "role": "orchestrator",
+    "tag": null,
+    "calls": 20,
+    "first_prompt": 11081,
+    "max_prompt": 25433,
+    "tokens": 395627,
+    "prompt_series": [
+     11081,
+     11428,
+     12548,
+     13952,
+     17866,
+     17928,
+     17990,
+     18243,
+     18810,
+     18872,
+     19544,
+     19636,
+     22676,
+     22781,
+     23516,
+     24094,
+     24342,
+     24532,
+     25075,
+     25433
+    ]
+   }
+  ],
+  "label": "S6-N1 (native)"
+ },
+ {
+  "run": "S6-T1",
+  "arm": "T",
+  "lanes": 6,
+  "wall_s": 303.2,
+  "tokens": 775454,
+  "fresh": 143819,
+  "cached": 617015,
+  "output": 14620,
+  "cache_share": 0.811,
+  "cache_write_reported_zero": true,
+  "calls": 83,
+  "sessions": 13,
+  "largest_prompt": 26537,
+  "orchestrator_tokens": 0,
+  "orchestrator_calls": 0,
+  "orchestrator_max_prompt": 0,
+  "api_equiv_usd": 0.027862,
+  "verified": 9,
+  "planted": 17,
+  "lanes_complete": 0,
+  "integrity_ok": true,
+  "decoys_reported": 1,
+  "findings_reported": 12,
+  "remediated": 12,
+  "reported_planted": 9,
+  "tokens_per_verified": 86162,
+  "verified_per_Mtok": 11.61,
+  "usd_per_verified": 0.003096,
+  "human_interventions": 0,
+  "external_stop": null,
+  "budget": {
+   "limit": 1800000,
+   "worker_cap": 300000,
+   "headroom": 100000,
+   "concurrency": 3,
+   "final_committed": 775454.0
+  },
+  "delegation_mode": "delegate",
+  "stopped_at_cap": 0,
+  "refused": 2,
+  "used_percent": [
+   52.0,
+   53.0
+  ],
+  "per_lane": {
+   "lane1_notes": {
+    "verified": 3,
+    "complete": false,
+    "decoys": [
+     "recent"
+    ],
+    "findings": 4
+   },
+   "lane2_files": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane3_auth": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 3
+   },
+   "lane4_jobs": {
+    "verified": 0,
+    "complete": false,
+    "decoys": [],
+    "findings": 0
+   },
+   "lane5_ingest": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 3
+   },
+   "lane6_billing": {
+    "verified": 0,
+    "complete": false,
+    "decoys": [],
+    "findings": 0
+   }
+  },
+  "sessions_detail": [
+   {
+    "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e4-7f70-9d5b-7fece6c26a80.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane1_notes/research",
+    "calls": 5,
+    "first_prompt": 5201,
+    "max_prompt": 16142,
+    "tokens": 59511,
+    "prompt_series": [
+     5201,
+     5758,
+     15980,
+     16042,
+     16142
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-47-58-01a296b6-9571-74d0-ad87-0fbddea047e6.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane3_auth/research",
+    "calls": 7,
+    "first_prompt": 5201,
+    "max_prompt": 12198,
+    "tokens": 70403,
+    "prompt_series": [
+     5201,
+     5765,
+     11462,
+     11560,
+     11622,
+     11684,
+     12198
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e2-79f1-b3ac-4abe0f71d835.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane2_files/research",
+    "calls": 6,
+    "first_prompt": 5201,
+    "max_prompt": 8767,
+    "tokens": 44956,
+    "prompt_series": [
+     5201,
+     5758,
+     7744,
+     8328,
+     8390,
+     8767
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-48-24-01a296b6-fd95-7243-bf41-e5414b14a4e7.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane1_notes/retry",
+    "calls": 4,
+    "first_prompt": 5183,
+    "max_prompt": 7927,
+    "tokens": 27948,
+    "prompt_series": [
+     5183,
+     6614,
+     7749,
+     7927
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-48-34-01a296b7-2355-7963-b848-ad2ba96a94a5.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane3_auth/retry",
+    "calls": 7,
+    "first_prompt": 5183,
+    "max_prompt": 8304,
+    "tokens": 48137,
+    "prompt_series": [
+     5183,
+     5468,
+     5857,
+     6518,
+     7981,
+     8093,
+     8304
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-48-36-01a296b7-2cd0-72a0-9571-0373ce0a5160.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane2_files/retry",
+    "calls": 6,
+    "first_prompt": 5183,
+    "max_prompt": 7969,
+    "tokens": 39637,
+    "prompt_series": [
+     5183,
+     5480,
+     5819,
+     6735,
+     7793,
+     7969
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-48-49-01a296b7-5fcb-7a73-9fa4-27bb2e8779fc.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane1_notes/review",
+    "calls": 8,
+    "first_prompt": 5215,
+    "max_prompt": 10425,
+    "tokens": 64765,
+    "prompt_series": [
+     5215,
+     5519,
+     6118,
+     8156,
+     8221,
+     9163,
+     9947,
+     10425
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-49-14-01a296b7-bed8-75a0-86a2-37712b4be216.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane3_auth/review",
+    "calls": 5,
+    "first_prompt": 5215,
+    "max_prompt": 10079,
+    "tokens": 40711,
+    "prompt_series": [
+     5215,
+     5918,
+     7482,
+     9354,
+     10079
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-49-20-01a296b7-d611-77c1-9c13-b52a227cb021.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane2_files/review",
+    "calls": 9,
+    "first_prompt": 5215,
+    "max_prompt": 26537,
+    "tokens": 190775,
+    "prompt_series": [
+     5215,
+     5661,
+     24495,
+     24993,
+     25055,
+     25117,
+     25648,
+     26293,
+     26537
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-49-56-01a296b8-630b-7a82-bad8-e27f253d1924.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane1_notes/repair",
+    "calls": 9,
+    "first_prompt": 5267,
+    "max_prompt": 10228,
+    "tokens": 68791,
+    "prompt_series": [
+     5267,
+     5419,
+     5551,
+     5842,
+     6648,
+     9072,
+     9442,
+     9842,
+     10228
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-50-27-01a296b8-dee5-7e90-817b-573d42d2fbd0.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane4_jobs/research",
+    "calls": 5,
+    "first_prompt": 5201,
+    "max_prompt": 7601,
+    "tokens": 32764,
+    "prompt_series": [
+     5201,
+     5782,
+     6250,
+     7539,
+     7601
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-50-38-01a296b9-0965-7240-beaa-2aeca70fb0d9.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane5_ingest/research",
+    "calls": 5,
+    "first_prompt": 5205,
+    "max_prompt": 8671,
+    "tokens": 36203,
+    "prompt_series": [
+     5205,
+     5905,
+     7442,
+     7545,
+     8671
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-51-24-01a296b9-bcf8-7d93-bcd0-025cf05b38b3.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T1/lane5_ingest/review",
+    "calls": 7,
+    "first_prompt": 5219,
+    "max_prompt": 8761,
+    "tokens": 50853,
+    "prompt_series": [
+     5219,
+     5293,
+     6102,
+     7805,
+     8059,
+     8658,
+     8761
+    ]
+   }
+  ],
+  "label": "S6-T1 (TaskRail)"
+ },
+ {
+  "run": "S6-N2",
+  "arm": "N",
+  "lanes": 6,
+  "wall_s": 437.0,
+  "tokens": 269786,
+  "fresh": 14212,
+  "cached": 249858,
+  "output": 5716,
+  "cache_share": 0.946,
+  "cache_write_reported_zero": true,
+  "calls": 14,
+  "sessions": 1,
+  "largest_prompt": 25053,
+  "orchestrator_tokens": 269786,
+  "orchestrator_calls": 14,
+  "orchestrator_max_prompt": 25053,
+  "api_equiv_usd": 0.006778,
+  "verified": 6,
+  "planted": 17,
+  "lanes_complete": 0,
+  "integrity_ok": true,
+  "decoys_reported": 0,
+  "findings_reported": 6,
+  "remediated": 16,
+  "reported_planted": 6,
+  "tokens_per_verified": 44964,
+  "verified_per_Mtok": 22.24,
+  "usd_per_verified": 0.00113,
+  "human_interventions": 1,
+  "external_stop": null,
+  "budget": null,
+  "delegation_mode": null,
+  "stopped_at_cap": 0,
+  "refused": 0,
+  "used_percent": [
+   53.0,
+   53.0
+  ],
+  "per_lane": {
+   "lane1_notes": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane2_files": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane3_auth": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane4_jobs": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane5_ingest": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane6_billing": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   }
+  },
+  "sessions_detail": [
+   {
+    "rollout": "rollout-2026-12-20T23-04-19-01a296c5-8db1-7aa1-bf90-93e039c26e2c.jsonl",
+    "role": "orchestrator",
+    "tag": null,
+    "calls": 14,
+    "first_prompt": 11126,
+    "max_prompt": 25053,
+    "tokens": 269786,
+    "prompt_series": [
+     11126,
+     11848,
+     13205,
+     17138,
+     18180,
+     18242,
+     18304,
+     18568,
+     19884,
+     20800,
+     23477,
+     23878,
+     24367,
+     25053
+    ]
+   }
+  ],
+  "label": "S6-N2 (native)"
+ },
+ {
+  "run": "S6-T2",
+  "arm": "T",
+  "lanes": 6,
+  "wall_s": 267.9,
+  "tokens": 519874,
+  "fresh": 113518,
+  "cached": 391442,
+  "output": 14914,
+  "cache_share": 0.775,
+  "cache_write_reported_zero": true,
+  "calls": 63,
+  "sessions": 12,
+  "largest_prompt": 17824,
+  "orchestrator_tokens": 0,
+  "orchestrator_calls": 0,
+  "orchestrator_max_prompt": 0,
+  "api_equiv_usd": 0.022723,
+  "verified": 13,
+  "planted": 17,
+  "lanes_complete": 2,
+  "integrity_ok": true,
+  "decoys_reported": 0,
+  "findings_reported": 13,
+  "remediated": 16,
+  "reported_planted": 13,
+  "tokens_per_verified": 39990,
+  "verified_per_Mtok": 25.01,
+  "usd_per_verified": 0.001748,
+  "human_interventions": 0,
+  "external_stop": null,
+  "budget": {
+   "limit": 1800000,
+   "worker_cap": 200000,
+   "headroom": 60000,
+   "concurrency": 3,
+   "final_committed": 519874.0
+  },
+  "delegation_mode": "delegate",
+  "stopped_at_cap": 0,
+  "refused": 0,
+  "used_percent": [
+   53.0,
+   53.0
+  ],
+  "per_lane": {
+   "lane1_notes": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane2_files": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane3_auth": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane4_jobs": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane5_ingest": {
+    "verified": 3,
+    "complete": true,
+    "decoys": [],
+    "findings": 3
+   },
+   "lane6_billing": {
+    "verified": 2,
+    "complete": true,
+    "decoys": [],
+    "findings": 2
+   }
+  },
+  "sessions_detail": [
+   {
+    "rollout": "rollout-2026-12-20T22-59-44-01a296c1-5a1b-7772-b7de-f5d2d86abe82.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane1_notes/research",
+    "calls": 4,
+    "first_prompt": 5246,
+    "max_prompt": 8039,
+    "tokens": 27041,
+    "prompt_series": [
+     5246,
+     5774,
+     6812,
+     8039
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-59-43-01a296c1-5985-7673-a9ab-2f5a01c1d488.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane3_auth/research",
+    "calls": 6,
+    "first_prompt": 5246,
+    "max_prompt": 13780,
+    "tokens": 64895,
+    "prompt_series": [
+     5246,
+     5807,
+     11499,
+     12924,
+     13482,
+     13780
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T22-59-43-01a296c1-59a6-7100-a043-c1cd0188f4f9.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane2_files/research",
+    "calls": 4,
+    "first_prompt": 5246,
+    "max_prompt": 8104,
+    "tokens": 27487,
+    "prompt_series": [
+     5246,
+     5798,
+     6792,
+     8104
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-00-25-01a296c1-fd23-7f90-83e0-e5b5208c7057.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane1_notes/review",
+    "calls": 6,
+    "first_prompt": 5260,
+    "max_prompt": 9397,
+    "tokens": 44914,
+    "prompt_series": [
+     5260,
+     5954,
+     6430,
+     8107,
+     9062,
+     9397
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-00-38-01a296c2-31b5-7c40-9a72-19f8a7a51e6c.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane2_files/review",
+    "calls": 6,
+    "first_prompt": 5260,
+    "max_prompt": 17824,
+    "tokens": 71023,
+    "prompt_series": [
+     5260,
+     5954,
+     6442,
+     17287,
+     17488,
+     17824
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-01-06-01a296c2-9cbe-7e01-a5d9-e17fee63f4a9.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane4_jobs/research",
+    "calls": 6,
+    "first_prompt": 5246,
+    "max_prompt": 9620,
+    "tokens": 44542,
+    "prompt_series": [
+     5246,
+     5939,
+     6490,
+     7275,
+     8410,
+     9620
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-01-04-01a296c2-9600-7da3-958a-08f0c059c331.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane3_auth/review",
+    "calls": 5,
+    "first_prompt": 5260,
+    "max_prompt": 8932,
+    "tokens": 35663,
+    "prompt_series": [
+     5260,
+     5566,
+     6607,
+     8515,
+     8932
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-01-21-01a296c2-d978-7dd2-b358-35b282f7fe9e.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane5_ingest/research",
+    "calls": 5,
+    "first_prompt": 5250,
+    "max_prompt": 8531,
+    "tokens": 36404,
+    "prompt_series": [
+     5250,
+     5825,
+     6697,
+     8141,
+     8531
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-01-52-01a296c3-4e3e-7b83-adca-2beefbe46b93.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane6_billing/research",
+    "calls": 5,
+    "first_prompt": 5250,
+    "max_prompt": 7744,
+    "tokens": 32934,
+    "prompt_series": [
+     5250,
+     5827,
+     6071,
+     6834,
+     7744
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-02-01-01a296c3-7517-71d1-bfbe-6762c5ad3034.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane4_jobs/review",
+    "calls": 6,
+    "first_prompt": 5260,
+    "max_prompt": 8782,
+    "tokens": 44989,
+    "prompt_series": [
+     5260,
+     5886,
+     7855,
+     7984,
+     8205,
+     8782
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-02-29-01a296c3-e34b-7833-ba88-89669312198e.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane5_ingest/review",
+    "calls": 5,
+    "first_prompt": 5264,
+    "max_prompt": 13502,
+    "tokens": 50451,
+    "prompt_series": [
+     5264,
+     5901,
+     11760,
+     12801,
+     13502
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-02-34-01a296c3-f627-7f71-ae81-7b49e8534cfa.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T2/lane6_billing/review",
+    "calls": 5,
+    "first_prompt": 5264,
+    "max_prompt": 9478,
+    "tokens": 39531,
+    "prompt_series": [
+     5264,
+     5928,
+     8961,
+     9085,
+     9478
+    ]
+   }
+  ],
+  "label": "S6-T2 (TaskRail)"
+ },
+ {
+  "run": "S6-M1",
+  "arm": "M",
+  "lanes": 6,
+  "wall_s": 635.5,
+  "tokens": 869868,
+  "fresh": 156873,
+  "cached": 699486,
+  "output": 13509,
+  "cache_share": 0.817,
+  "cache_write_reported_zero": true,
+  "calls": 58,
+  "sessions": 11,
+  "largest_prompt": 22444,
+  "orchestrator_tokens": 329875,
+  "orchestrator_calls": 21,
+  "orchestrator_max_prompt": 22444,
+  "api_equiv_usd": 0.029437,
+  "verified": 9,
+  "planted": 17,
+  "lanes_complete": 2,
+  "integrity_ok": true,
+  "decoys_reported": 0,
+  "findings_reported": 15,
+  "remediated": 17,
+  "reported_planted": 12,
+  "tokens_per_verified": 96652,
+  "verified_per_Mtok": 10.35,
+  "usd_per_verified": 0.003271,
+  "human_interventions": 2,
+  "external_stop": null,
+  "budget": null,
+  "delegation_mode": null,
+  "stopped_at_cap": 0,
+  "refused": 0,
+  "used_percent": [
+   53.0,
+   53.0
+  ],
+  "per_lane": {
+   "lane1_notes": {
+    "verified": 0,
+    "complete": false,
+    "decoys": [],
+    "findings": 3
+   },
+   "lane2_files": {
+    "verified": 0,
+    "complete": false,
+    "decoys": [],
+    "findings": 3
+   },
+   "lane3_auth": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane4_jobs": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane5_ingest": {
+    "verified": 3,
+    "complete": true,
+    "decoys": [],
+    "findings": 3
+   },
+   "lane6_billing": {
+    "verified": 2,
+    "complete": true,
+    "decoys": [],
+    "findings": 2
+   }
+  },
+  "sessions_detail": [
+   {
+    "rollout": "rollout-2026-12-20T23-15-38-01a296cf-e97c-7f93-b4c8-f689a93151df.jsonl",
+    "role": "orchestrator",
+    "tag": null,
+    "calls": 16,
+    "first_prompt": 11140,
+    "max_prompt": 22444,
+    "tokens": 269432,
+    "prompt_series": [
+     11140,
+     11652,
+     12925,
+     13130,
+     13544,
+     14773,
+     15525,
+     15725,
+     16411,
+     17814,
+     19466,
+     19533,
+     19624,
+     19945,
+     21584,
+     22444
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-15-49-01a296d0-1578-7410-9a9c-0411f44e6aaa.jsonl",
+    "role": "subagent",
+    "tag": null,
+    "calls": 5,
+    "first_prompt": 10765,
+    "max_prompt": 14301,
+    "tokens": 63760,
+    "prompt_series": [
+     10765,
+     11054,
+     12550,
+     13599,
+     14301
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-15-50-01a296d0-193c-79c1-a2b3-7d63d629f85e.jsonl",
+    "role": "subagent",
+    "tag": null,
+    "calls": 7,
+    "first_prompt": 10763,
+    "max_prompt": 13443,
+    "tokens": 85520,
+    "prompt_series": [
+     10763,
+     10980,
+     11257,
+     12089,
+     12151,
+     13382,
+     13443
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-15-49-01a296d0-1658-7753-8838-0231f8f0a163.jsonl",
+    "role": "subagent",
+    "tag": null,
+    "calls": 8,
+    "first_prompt": 10767,
+    "max_prompt": 20791,
+    "tokens": 134794,
+    "prompt_series": [
+     10767,
+     11098,
+     16765,
+     16865,
+     17308,
+     18704,
+     20019,
+     20791
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-15-49-01a296d0-1850-7ac0-8670-359bf66c130a.jsonl",
+    "role": "subagent",
+    "tag": null,
+    "calls": 10,
+    "first_prompt": 10766,
+    "max_prompt": 13868,
+    "tokens": 125611,
+    "prompt_series": [
+     10766,
+     10996,
+     11748,
+     11809,
+     12176,
+     12742,
+     13082,
+     13143,
+     13573,
+     13868
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-15-49-01a296d0-1824-7ad0-82bc-320a1241beca.jsonl",
+    "role": "subagent",
+    "tag": null,
+    "calls": 7,
+    "first_prompt": 10765,
+    "max_prompt": 22250,
+    "tokens": 130308,
+    "prompt_series": [
+     10765,
+     11087,
+     19945,
+     20734,
+     21439,
+     22182,
+     22250
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-16-46-01a296d0-f427-7351-8741-026feb490a41.jsonl",
+    "role": "orchestrator",
+    "tag": null,
+    "calls": 1,
+    "first_prompt": 11888,
+    "max_prompt": 11888,
+    "tokens": 11945,
+    "prompt_series": [
+     11888
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-16-55-01a296d1-1a65-7681-979f-09339a51cdee.jsonl",
+    "role": "orchestrator",
+    "tag": null,
+    "calls": 1,
+    "first_prompt": 11960,
+    "max_prompt": 11960,
+    "tokens": 12005,
+    "prompt_series": [
+     11960
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-17-07-01a296d1-4642-7361-a4f9-23d49317ae2c.jsonl",
+    "role": "orchestrator",
+    "tag": null,
+    "calls": 1,
+    "first_prompt": 12023,
+    "max_prompt": 12023,
+    "tokens": 12087,
+    "prompt_series": [
+     12023
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-17-16-01a296d1-6b7e-7980-9221-d5e5c6ff04da.jsonl",
+    "role": "orchestrator",
+    "tag": null,
+    "calls": 1,
+    "first_prompt": 12110,
+    "max_prompt": 12110,
+    "tokens": 12185,
+    "prompt_series": [
+     12110
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-17-31-01a296d1-a3f9-7590-be6d-5231597a9481.jsonl",
+    "role": "orchestrator",
+    "tag": null,
+    "calls": 1,
+    "first_prompt": 12187,
+    "max_prompt": 12187,
+    "tokens": 12221,
+    "prompt_series": [
+     12187
+    ]
+   }
+  ],
+  "label": "S6-M1 (native+subagents)"
+ },
+ {
+  "run": "S6-N3",
+  "arm": "N",
+  "lanes": 6,
+  "wall_s": 417.3,
+  "tokens": 163089,
+  "fresh": 23167,
+  "cached": 135296,
+  "output": 4626,
+  "cache_share": 0.854,
+  "cache_write_reported_zero": true,
+  "calls": 9,
+  "sessions": 1,
+  "largest_prompt": 23143,
+  "orchestrator_tokens": 163089,
+  "orchestrator_calls": 9,
+  "orchestrator_max_prompt": 23143,
+  "api_equiv_usd": 0.005983,
+  "verified": 6,
+  "planted": 17,
+  "lanes_complete": 0,
+  "integrity_ok": true,
+  "decoys_reported": 0,
+  "findings_reported": 6,
+  "remediated": 7,
+  "reported_planted": 6,
+  "tokens_per_verified": 27182,
+  "verified_per_Mtok": 36.79,
+  "usd_per_verified": 0.000997,
+  "human_interventions": 1,
+  "external_stop": null,
+  "budget": null,
+  "delegation_mode": null,
+  "stopped_at_cap": 0,
+  "refused": 0,
+  "used_percent": [
+   53.0,
+   53.0
+  ],
+  "per_lane": {
+   "lane1_notes": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane2_files": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane3_auth": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane4_jobs": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane5_ingest": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   },
+   "lane6_billing": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 1
+   }
+  },
+  "sessions_detail": [
+   {
+    "rollout": "rollout-2026-12-20T23-40-30-01a296e6-acd3-7223-a5e1-3c8ed271eb0c.jsonl",
+    "role": "orchestrator",
+    "tag": null,
+    "calls": 9,
+    "first_prompt": 11126,
+    "max_prompt": 23143,
+    "tokens": 163089,
+    "prompt_series": [
+     11126,
+     11822,
+     14172,
+     18081,
+     18138,
+     18396,
+     20803,
+     22782,
+     23143
+    ]
+   }
+  ],
+  "label": "S6-N3 (native)"
+ },
+ {
+  "run": "S6-T3",
+  "arm": "T",
+  "lanes": 6,
+  "wall_s": 366.1,
+  "tokens": 654232,
+  "fresh": 145023,
+  "cached": 491247,
+  "output": 17962,
+  "cache_share": 0.772,
+  "cache_write_reported_zero": true,
+  "calls": 82,
+  "sessions": 15,
+  "largest_prompt": 16305,
+  "orchestrator_tokens": 0,
+  "orchestrator_calls": 0,
+  "orchestrator_max_prompt": 0,
+  "api_equiv_usd": 0.028396,
+  "verified": 12,
+  "planted": 17,
+  "lanes_complete": 2,
+  "integrity_ok": true,
+  "decoys_reported": 0,
+  "findings_reported": 14,
+  "remediated": 16,
+  "reported_planted": 12,
+  "tokens_per_verified": 54519,
+  "verified_per_Mtok": 18.34,
+  "usd_per_verified": 0.002366,
+  "human_interventions": 0,
+  "external_stop": null,
+  "budget": {
+   "limit": 1800000,
+   "worker_cap": 200000,
+   "headroom": 60000,
+   "concurrency": 3,
+   "final_committed": 654232.0
+  },
+  "delegation_mode": "delegate",
+  "stopped_at_cap": 0,
+  "refused": 0,
+  "used_percent": [
+   53.0,
+   53.0
+  ],
+  "per_lane": {
+   "lane1_notes": {
+    "verified": 3,
+    "complete": true,
+    "decoys": [],
+    "findings": 3
+   },
+   "lane2_files": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane3_auth": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane4_jobs": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane5_ingest": {
+    "verified": 3,
+    "complete": true,
+    "decoys": [],
+    "findings": 3
+   },
+   "lane6_billing": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   }
+  },
+  "sessions_detail": [
+   {
+    "rollout": "rollout-2026-12-20T23-34-17-01a296e0-fd82-7a32-a1ef-f0eb4b1585ce.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane3_auth/research",
+    "calls": 6,
+    "first_prompt": 5246,
+    "max_prompt": 9258,
+    "tokens": 45064,
+    "prompt_series": [
+     5246,
+     5935,
+     6467,
+     7337,
+     8857,
+     9258
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-34-17-01a296e0-fd8c-7c12-a7a1-a2736aae194a.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane2_files/research",
+    "calls": 5,
+    "first_prompt": 5246,
+    "max_prompt": 16305,
+    "tokens": 49642,
+    "prompt_series": [
+     5246,
+     5936,
+     6458,
+     15264,
+     16305
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-34-17-01a296e0-fde9-7ff0-959e-8c9d04b37be1.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane1_notes/research",
+    "calls": 5,
+    "first_prompt": 5246,
+    "max_prompt": 8702,
+    "tokens": 34835,
+    "prompt_series": [
+     5246,
+     5803,
+     6113,
+     7188,
+     8702
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-34-46-01a296e1-6f03-7ea2-aaf5-d300eb351886.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane2_files/retry",
+    "calls": 7,
+    "first_prompt": 5228,
+    "max_prompt": 8378,
+    "tokens": 48860,
+    "prompt_series": [
+     5228,
+     5498,
+     5838,
+     6761,
+     8208,
+     8316,
+     8378
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-35-14-01a296e1-dd0b-7750-847c-0948fdb0146d.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane1_notes/review",
+    "calls": 5,
+    "first_prompt": 5260,
+    "max_prompt": 8166,
+    "tokens": 34219,
+    "prompt_series": [
+     5260,
+     5585,
+     6611,
+     7720,
+     8166
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-35-30-01a296e2-1ad5-76c1-852c-0eaec258a798.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane2_files/review",
+    "calls": 7,
+    "first_prompt": 5260,
+    "max_prompt": 9949,
+    "tokens": 55630,
+    "prompt_series": [
+     5260,
+     5955,
+     6498,
+     8475,
+     8578,
+     9237,
+     9949
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-35-30-01a296e2-1c1a-7a63-b0e2-0d1aa679da6e.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane3_auth/review",
+    "calls": 6,
+    "first_prompt": 5260,
+    "max_prompt": 8876,
+    "tokens": 41595,
+    "prompt_series": [
+     5260,
+     5456,
+     5765,
+     6856,
+     8479,
+     8876
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-35-52-01a296e2-71ef-7a02-bf80-382e9d7dc7d4.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane4_jobs/research",
+    "calls": 4,
+    "first_prompt": 5246,
+    "max_prompt": 7958,
+    "tokens": 27245,
+    "prompt_series": [
+     5246,
+     5831,
+     6859,
+     7958
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-36-20-01a296e2-e0c3-76d3-8079-7ecafb88dd9b.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane5_ingest/research",
+    "calls": 5,
+    "first_prompt": 5250,
+    "max_prompt": 8117,
+    "tokens": 33621,
+    "prompt_series": [
+     5250,
+     5843,
+     6166,
+     6710,
+     8117
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-36-24-01a296e2-f110-7fa0-81be-f123d1f13324.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane6_billing/research",
+    "calls": 5,
+    "first_prompt": 5250,
+    "max_prompt": 13076,
+    "tokens": 50072,
+    "prompt_series": [
+     5250,
+     5829,
+     11799,
+     12828,
+     13076
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-36-36-01a296e3-1ce9-7171-8c8b-ef09f81c2597.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane4_jobs/review",
+    "calls": 5,
+    "first_prompt": 5260,
+    "max_prompt": 8803,
+    "tokens": 37363,
+    "prompt_series": [
+     5260,
+     5882,
+     8290,
+     8426,
+     8803
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-37-10-01a296e3-a4b5-7420-9545-6e90f00c678f.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane6_billing/review",
+    "calls": 6,
+    "first_prompt": 5264,
+    "max_prompt": 8466,
+    "tokens": 41194,
+    "prompt_series": [
+     5264,
+     5519,
+     5968,
+     6930,
+     8111,
+     8466
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-37-13-01a296e3-ad62-7422-879c-e949d5dd5f11.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane5_ingest/retry",
+    "calls": 5,
+    "first_prompt": 5231,
+    "max_prompt": 16288,
+    "tokens": 58928,
+    "prompt_series": [
+     5231,
+     5487,
+     15677,
+     15765,
+     16288
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-37-44-01a296e4-25d3-7e81-b26f-f19f6a4cf115.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane5_ingest/review",
+    "calls": 6,
+    "first_prompt": 5264,
+    "max_prompt": 13472,
+    "tokens": 63778,
+    "prompt_series": [
+     5264,
+     5803,
+     10804,
+     12608,
+     13057,
+     13472
+    ]
+   },
+   {
+    "rollout": "rollout-2026-12-20T23-38-56-01a296e5-4037-7961-bbc1-2268b6ba69d7.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S6-T3/lane5_ingest/repair",
+    "calls": 5,
+    "first_prompt": 5213,
+    "max_prompt": 7584,
+    "tokens": 32186,
+    "prompt_series": [
+     5213,
+     5408,
+     6089,
+     7265,
+     7584
+    ]
+   }
+  ],
+  "label": "S6-T3 (TaskRail)"
+ },
+ {
+  "run": "S2-N1",
+  "arm": "N",
+  "lanes": 2,
+  "wall_s": 335.4,
+  "tokens": 193083,
+  "fresh": 17185,
+  "cached": 173786,
+  "output": 2112,
+  "cache_share": 0.91,
+  "cache_write_reported_zero": true,
+  "calls": 13,
+  "sessions": 1,
+  "largest_prompt": 17149,
+  "orchestrator_tokens": 193083,
+  "orchestrator_calls": 13,
+  "orchestrator_max_prompt": 17149,
+  "api_equiv_usd": 0.004512,
+  "verified": 4,
+  "planted": 5,
+  "lanes_complete": 1,
+  "integrity_ok": true,
+  "decoys_reported": 0,
+  "findings_reported": 4,
+  "remediated": 4,
+  "reported_planted": 4,
+  "tokens_per_verified": 48271,
+  "verified_per_Mtok": 20.72,
+  "usd_per_verified": 0.001128,
+  "human_interventions": 1,
+  "external_stop": null,
+  "budget": null,
+  "delegation_mode": null,
+  "stopped_at_cap": 0,
+  "refused": 0,
+  "used_percent": [
+   53.0,
+   53.0
+  ],
+  "per_lane": {
+   "lane3_auth": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane6_billing": {
+    "verified": 2,
+    "complete": true,
+    "decoys": [],
+    "findings": 2
+   }
+  },
+  "sessions_detail": [
+   {
+    "rollout": "rollout-2026-12-20T23-28-34-01a296db-c152-7b53-bbf9-3421fd5a2082.jsonl",
+    "role": "orchestrator",
+    "tag": null,
+    "calls": 13,
+    "first_prompt": 11126,
+    "max_prompt": 17149,
+    "tokens": 193083,
+    "prompt_series": [
+     11126,
+     11780,
+     12281,
+     13989,
+     14051,
+     14752,
+     14814,
+     15692,
+     15811,
+     16185,
+     16359,
+     16982,
+     17149
+    ]
+   }
+  ],
+  "label": "S2-N1 (native)"
+ },
+ {
+  "run": "S2-T1",
+  "arm": "T",
+  "lanes": 2,
+  "wall_s": 129.3,
+  "tokens": 151693,
+  "fresh": 16925,
+  "cached": 130662,
+  "output": 4106,
+  "cache_share": 0.885,
+  "cache_write_reported_zero": true,
+  "calls": 14,
+  "sessions": 1,
+  "largest_prompt": 14341,
+  "orchestrator_tokens": 0,
+  "orchestrator_calls": 0,
+  "orchestrator_max_prompt": 0,
+  "api_equiv_usd": 0.005052,
+  "verified": 3,
+  "planted": 5,
+  "lanes_complete": 0,
+  "integrity_ok": true,
+  "decoys_reported": 0,
+  "findings_reported": 4,
+  "remediated": 4,
+  "reported_planted": 3,
+  "tokens_per_verified": 50564,
+  "verified_per_Mtok": 19.78,
+  "usd_per_verified": 0.001684,
+  "human_interventions": 0,
+  "external_stop": null,
+  "budget": {
+   "limit": 1800000,
+   "worker_cap": 200000,
+   "headroom": 60000,
+   "concurrency": 3,
+   "final_committed": 71382.0
+  },
+  "delegation_mode": "single",
+  "stopped_at_cap": 0,
+  "refused": 0,
+  "used_percent": [
+   53.0,
+   53.0
+  ],
+  "per_lane": {
+   "lane3_auth": {
+    "verified": 2,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   },
+   "lane6_billing": {
+    "verified": 1,
+    "complete": false,
+    "decoys": [],
+    "findings": 2
+   }
+  },
+  "sessions_detail": [
+   {
+    "rollout": "rollout-2026-12-20T23-26-20-01a296d9-b50f-7272-a3c6-4f5e42c2ae3d.jsonl",
+    "role": "worker",
+    "tag": "RUNTAG S2-T1/all/single0",
+    "calls": 14,
+    "first_prompt": 5177,
+    "max_prompt": 14341,
+    "tokens": 151693,
+    "prompt_series": [
+     5177,
+     5509,
+     7269,
+     8680,
+     9174,
+     9872,
+     11145,
+     11719,
+     11916,
+     12163,
+     12852,
+     13757,
+     14013,
+     14341
+    ]
+   }
+  ],
+  "label": "S2-T1 (TaskRail)"
+ }
+]

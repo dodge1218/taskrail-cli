@@ -1,0 +1,28 @@
+{
+ "openclaw": "314d6669df9bc738",
+ "prompts": {
+  "kv": "a0360b093e639d60",
+  "rename": "126ca391356ccb0f",
+  "percent": "8f464dc60bdee10c",
+  "stock": "bb188382ddc94ed4",
+  "average": "d42f6f887bed6bb8",
+  "two_conf": "d33caf4b31d48cd9",
+  "lanes36": "d34ad1395f71e78f",
+  "slug": "474d6cba878e043e",
+  "release": "376f1732bbac7125",
+  "stack": "de00b3441a5ab2e9",
+  "hours": "91ee5e9da280d182",
+  "latefee": "dc9675d6f1ca3e0a",
+  "two_ledger": "c2f2b2e27efe4a62",
+  "lanes15": "3b7fe7269dba862b"
+ },
+ "bench/openclaw_arms": "72470a05689999af",
+ "bench/tasks": "e60442562db0695b",
+ "bench/exp2": "54bc4cb5e34125c1",
+ "bench/exp3": "51189579345a0f3c",
+ "bench/exp4": "c28b595b6793f865",
+ "examples/finops_bench": "81d858fc28fc7765",
+ "examples/lanes": "710b04f99fa2550d",
+ "taskrail b1c6f64": "e7a9f6305303b5f7",
+ "taskrail ab96bbb": "e52995fd3ce3fc9e"
+}

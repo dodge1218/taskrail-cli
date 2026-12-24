@@ -83,6 +83,17 @@ class Primitives(unittest.TestCase):
         self.assertEqual(th.get("template_nonconformance:work"), 0.5)
         self.assertEqual(th.get("command_failing:work"), 0.5)
 
+    def test_a_learned_threshold_is_the_one_the_decision_uses(self):
+        # PR #1 follow-up: thresholds were learned and gated under "source:kind" but `hot` read them under "source"
+        th = I.Thresholds(base=0.5)
+        self.assertEqual(th.adapt({"objective_drift:work": dict(fired=10, precision=0.9, missed=2)}), {"objective_drift:work": (0.5, 0.45)})
+        def hot(weight, kind="work"):
+            acc = I.Accumulator(); acc.add(I.Signal("objective_drift", "r", kind, ["e"], 1.0, weight)); return len(acc.hot(th))
+        self.assertEqual((hot(0.46), hot(0.45), hot(0.44), hot(0.46, "other")), (1, 1, 0, 0))  # lowered for this kind only
+        th.per["objective_drift:work"] = 0.8
+        self.assertEqual(hot(0.7), 0)  # raised
+        self.assertEqual(I.Thresholds(0.5, per={"objective_drift": 0.3}).get("objective_drift:work"), 0.3)  # a bare name covers its kinds
+
     def test_budget_tree_charges_ancestors_reserve_and_depth(self):
         root = I.BudgetNode("lane", 1000, review_reserve=0.2, max_depth=2)
         kid = root.spawn("review", 600)
@@ -164,6 +175,10 @@ class InRun(unittest.TestCase):
         s = [TB.use("write_file", path="ledgerkit/tax.py", content="x = 2\n"), TB.use("step_done", summary="a"), TB.use("step_done", summary="b"), TB.text("final")]
         ag, rc = self.run_it(s, d, interrupt_priors=str(pri))
         self.assertNotIn("BEFORE YOU FINISH", json.dumps([m for x in ag.seen for m in x["msgs"]]))
+        pri.write_text(json.dumps({"command_failing:x": 0.95, "template_nonconformance": 0.95, "objective_drift:x": 0.95}), encoding="utf-8")
+        a = types.SimpleNamespace(**{**vars(TB.A), "supervise": "event", "interrupt_priors": str(pri)})
+        th = bounded._Supervisor(TB.FakeAgent(d, []), a, bounded.context.Store.from_dir(d, "docs/history"), "t", {}).th
+        self.assertEqual([th.get(k) for k in ("command_failing:x", "template_nonconformance:y", "objective_drift:x")], [0.5, 0.5, 0.95])
 
     def test_flag_off_changes_nothing(self):
         d = project()

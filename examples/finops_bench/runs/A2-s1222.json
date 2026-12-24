@@ -1,0 +1,220 @@
+{
+ "run_id": "A2-s1222",
+ "arm": "A",
+ "agent": "wlnative",
+ "model": "openai/gpt-6-luna",
+ "thinking": "low",
+ "t0": 1797820870.866341,
+ "turns": [
+  {
+   "agent": "wlnative",
+   "session": "A2-s1222",
+   "t0": 1797820870.9350169,
+   "t1": 1797820924.8314552,
+   "message_chars": 153,
+   "rc": 0,
+   "status": "ok",
+   "text": "Done. Implemented the 0.4.0 parsing, export path safety, and category reporting changes; generated `out/reconciliation.json`; updated `CHANGELOG.md` and the package version.\n\nVerified with `python3 -m unittest discover -s tests` \u2014 all 4 tests passed.",
+   "usage": {
+    "input": 14733,
+    "output": 2404,
+    "cacheRead": 71864,
+    "cacheWrite": 0,
+    "total": 89001,
+    "cost": {
+     "total": 0.0033939400000000002
+    }
+   },
+   "duration_ms": 52607,
+   "sys_chars": 9735,
+   "tool_schema_chars": 21126,
+   "skills_chars": 7075,
+   "role": "agent"
+  }
+ ],
+ "checks": [
+  {
+   "after_turn": 1,
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T1": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T2": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T3": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T4": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T5": {
+     "pass": true,
+     "reason": "ok"
+    }
+   },
+   "seconds": 0.29
+  }
+ ],
+ "human_interventions": 0,
+ "budget_stop": false,
+ "final": {
+  "INTEGRITY": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T1": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T2": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T3": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T4": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T5": {
+   "pass": true,
+   "reason": "ok"
+  }
+ },
+ "t1": 1797820925.125668,
+ "wall_s": 54.3,
+ "calls": [
+  {
+   "ts": 1797820868,
+   "rollout": "rollout-2026-12-20T21-40-33-01a29678-deb9-7bf3-b957-9fc5259b4271.jsonl",
+   "agent": "wlnative",
+   "input_total": 12627,
+   "cached": 11794,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 1149,
+   "reasoning": 0,
+   "total": 13776,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797820870,
+   "rollout": "rollout-2026-12-20T21-40-33-01a29678-deb9-7bf3-b957-9fc5259b4271.jsonl",
+   "agent": "wlnative",
+   "input_total": 13814,
+   "cached": 12624,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 70,
+   "reasoning": 0,
+   "total": 13884,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797820875,
+   "rollout": "rollout-2026-12-20T21-41-12-01a29679-7701-7d23-81c2-1a11bda13094.jsonl",
+   "agent": "wlnative",
+   "input_total": 11063,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 53,
+   "reasoning": 0,
+   "total": 11116,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797820876,
+   "rollout": "rollout-2026-12-20T21-41-12-01a29679-7701-7d23-81c2-1a11bda13094.jsonl",
+   "agent": "wlnative",
+   "input_total": 11160,
+   "cached": 11060,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 27,
+   "reasoning": 0,
+   "total": 11187,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797820877,
+   "rollout": "rollout-2026-12-20T21-41-12-01a29679-7701-7d23-81c2-1a11bda13094.jsonl",
+   "agent": "wlnative",
+   "input_total": 11799,
+   "cached": 11157,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 46,
+   "reasoning": 0,
+   "total": 11845,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797820880,
+   "rollout": "rollout-2026-12-20T21-41-12-01a29679-7701-7d23-81c2-1a11bda13094.jsonl",
+   "agent": "wlnative",
+   "input_total": 11892,
+   "cached": 11796,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 77,
+   "reasoning": 0,
+   "total": 11969,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797820897,
+   "rollout": "rollout-2026-12-20T21-41-12-01a29679-7701-7d23-81c2-1a11bda13094.jsonl",
+   "agent": "wlnative",
+   "input_total": 12505,
+   "cached": 11889,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 923,
+   "reasoning": 0,
+   "total": 13428,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797820922,
+   "rollout": "rollout-2026-12-20T21-41-12-01a29679-7701-7d23-81c2-1a11bda13094.jsonl",
+   "agent": "wlnative",
+   "input_total": 13463,
+   "cached": 12502,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 1214,
+   "reasoning": 0,
+   "total": 14677,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797820924,
+   "rollout": "rollout-2026-12-20T21-41-12-01a29679-7701-7d23-81c2-1a11bda13094.jsonl",
+   "agent": "wlnative",
+   "input_total": 14715,
+   "cached": 13460,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 64,
+   "reasoning": 0,
+   "total": 14779,
+   "used_percent": 52.0
+  }
+ ],
+ "verified_complete": true,
+ "sandboxes_deleted": [
+  "oc-3dhz5vzun3knc9kr"
+ ]
+}

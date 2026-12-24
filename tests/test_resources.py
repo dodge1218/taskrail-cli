@@ -81,6 +81,13 @@ class Idempotence(Base):
         self.assertEqual((a["added"], b["added"], b["duplicate"]), (2, 0, 2))
         self.assertEqual(self.summary()["accounts"]["claude_code"]["totals"]["n"], 2)
 
+    def test_an_event_stored_twice_counts_once(self):   # two imports that could not get the lock in time
+        write_lines(self.claude_dir() / "proj" / "s1.jsonl", [claude_msg("m1", "2026-12-18T10:00:00Z"), claude_msg("m2", "2026-12-18T10:01:00Z")])
+        self.store.append_new(R.ingest_claude(self.cfg, self.prices, self.claude_dir()))
+        data = Path(self.store.path).read_bytes()
+        Path(self.store.path).write_bytes(data + data)
+        self.assertEqual(self.summary()["accounts"]["claude_code"]["totals"]["n"], 2)
+
     def test_resumed_and_compacted_sessions_replaying_message_ids_count_once(self):
         d = self.claude_dir() / "proj"
         write_lines(d / "orig.jsonl", [claude_msg("m1", "2026-12-18T10:00:00Z"), claude_msg("m2", "2026-12-18T10:01:00Z")])

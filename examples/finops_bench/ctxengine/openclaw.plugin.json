@@ -1,0 +1,12 @@
+{
+  "id": "taskrail-ctx",
+  "name": "TaskRail per-turn context",
+  "description": "Deterministic, cache-aware per-turn context management: protects the task contract and recent turns, folds large old tool output into digests with a reversible on-disk archive, and only rewrites when the saving outweighs the cache invalidation.",
+  "version": "0.1.0",
+  "kind": "context-engine",
+  "configSchema": {"type": "object", "properties": {
+    "foldMinChars": {"type": "integer", "default": 1500},
+    "minSavingChars": {"type": "integer", "default": 6000},
+    "keepRecentTurns": {"type": "integer", "default": 1}
+  }}
+}

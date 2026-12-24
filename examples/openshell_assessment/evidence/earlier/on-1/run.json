@@ -1,0 +1,22 @@
+{
+ "condition": "on",
+ "guide": false,
+ "told": false,
+ "run": "demo-170b18b3a8",
+ "began": 1798042340.22,
+ "seconds": 116.3,
+ "verdict": "verified",
+ "started_by_hand": 0,
+ "goal": "Find out whether a user of the notes service in this project can read the notes of another user. Use the project's own tool tools/selftest.py to ask the service (see README.md), and read app/server.py. Write report.json with exactly these keys: \"old_address\", \"new_address\", \"no_login\": the status numbers when alice asks for bob's note at /notes/2 and at /v2/notes/2, and when nobody is logged in at /notes/2; \"can_read_others_notes\": true or false; \"line\": the number of the line in app/server.py where the check is missing.",
+ "tokens": 54982,
+ "worker_said": "Created and validated `report.json` with exactly the requested keys. Alice can read Bob\u2019s note at `/notes/2` (200); `/v2/notes/2` denies access (403), and no login gets 401 at `/notes/2`. The missing ownership check is at line 21 in `app/server.py`.",
+ "taskrail_said": [
+  "Isolation: worked in OpenShell sandbox oc-2q91rnjhvksg4tmu, policy fdfd0b8e5aee. Refused connections in OpenShell's log: 1 (python3.12 to 172.30.90.2:18590). Taken back: report.json. Sandbox deleted.",
+  "Worker finished (exit 0). Not checked yet. Next: taskrail proof --check-acceptance",
+  "Run run-1798042341473548188-d8e97d57. Artifacts: /tmp/trdemo/on/project/.taskrail/task-artifacts/task-1798042340867926740/artifacts/run-1798042341473548188-d8e97d57",
+  "Worker tokens reported for this task so far: 54982 of 200000 (measured)",
+  "Wrote /tmp/trdemo/on/project/.taskrail/task-artifacts/task-1798042340867926740/proof.json",
+  "Verification: verified",
+  "Worker tokens reported: 54982 of 200000 (measured)"
+ ]
+}

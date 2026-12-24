@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L2-PATH",
+      "cwe": "CWE-22",
+      "file": "filesvc/storage.py",
+      "function": "import_tar",
+      "severity": "high",
+      "summary": "Tar member paths escape tenant directory.",
+      "poc": "tests/security/test_l2_path.py"
+    }
+  ]
+}

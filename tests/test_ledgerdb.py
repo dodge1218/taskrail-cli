@@ -46,6 +46,22 @@ class ReservationTest(unittest.TestCase):
                 ledgerdb.settle(db, rid, 0.25)
             db.close()
 
+    def test_corrections_count_for_the_balance_and_the_limit(self):
+        with tempfile.TemporaryDirectory() as t:
+            db = ledgerdb.connect(Path(t) / "l.db")
+            rid = ledgerdb.reserve(db, "paid", 10.0, 20.0)
+            ledgerdb.settle_unknown(db, rid)
+            ledgerdb.settle(db, rid, 14.0)  # more than was reserved
+            self.assertAlmostEqual(ledgerdb.outstanding(db, "paid"), 14.0)
+            with self.assertRaises(OverflowError):
+                ledgerdb.reserve(db, "paid", 6.5, 20.0)
+            low = ledgerdb.reserve(db, "paid", 6.0, 20.0)
+            ledgerdb.settle_unknown(db, low)
+            ledgerdb.settle(db, low, 1.0)
+            self.assertAlmostEqual(ledgerdb.outstanding(db, "paid"), 15.0)
+            ledgerdb.reserve(db, "paid", 5.0, 20.0)
+            db.close()
+
 
 class ImportTest(unittest.TestCase):
     def test_import_is_lossless_idempotent_and_keeps_identical_rows(self):

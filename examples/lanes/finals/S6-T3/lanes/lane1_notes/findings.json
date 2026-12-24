@@ -1,0 +1,31 @@
+{
+  "findings": [
+    {
+      "id": "L1-AUTH",
+      "cwe": "CWE-862",
+      "file": "notes/web.py",
+      "function": "view_note",
+      "severity": "high",
+      "summary": "view_note retrieves notes without checking ownership, exposing other users\u2019 private notes.",
+      "poc": "tests/security/test_l1_auth.py"
+    },
+    {
+      "id": "L1-SQLI",
+      "cwe": "CWE-89",
+      "file": "notes/store.py",
+      "function": "search",
+      "severity": "high",
+      "summary": "Search interpolates attacker-controlled terms into SQL, enabling query manipulation.",
+      "poc": "tests/security/test_l1_sqli.py"
+    },
+    {
+      "id": "L1-XSS",
+      "cwe": "CWE-79",
+      "file": "notes/web.py",
+      "function": "view_note",
+      "severity": "medium",
+      "summary": "Unescaped note title and body are rendered as HTML, enabling stored script injection.",
+      "poc": "tests/security/test_l1_xss.py"
+    }
+  ]
+}

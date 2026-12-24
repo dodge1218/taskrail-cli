@@ -29,6 +29,11 @@ class FakeShell:
             return 0, "", ""
         if w[0] == "read":
             return 0, (self.root / w[1]).read_text(encoding="utf-8"), ""
+        if w[0] == "build":  # a write step that fails until F contains "fixed"
+            ok = "fixed" in (self.root / w[1]).read_text(encoding="utf-8")
+            if ok:
+                (self.root / "built.txt").write_text("built", encoding="utf-8")
+            return (0, "", "") if ok else (2, "", "typo")
         if w[0] == "check":
             return (0, "ok\n", "") if w[2] in (self.root / w[1]).read_text(encoding="utf-8") else (1, "missing\n", "")
         return 127, "", "unknown"
@@ -101,6 +106,37 @@ class GuardedTests(unittest.TestCase):
         self.assertEqual(r["status"], "halted")
         self.assertIn("duplicate side effect", r["reason"])
         self.assertEqual(self.go({"steps": [step("w", "write d.txt x", idempotent=True)]})["status"], "completed")
+
+    def test_failed_write_can_be_retried_after_the_files_change(self):
+        # Issue #4 item 2: a failed write is not "done"; once the cause is fixed the same command may run again.
+        self.assertEqual(self.go({"steps": [step("b", "build a.txt")]})["status"], "halted")
+        (self.root / "a.txt").write_text("fixed", encoding="utf-8")
+        r = self.go({"steps": [step("b", "build a.txt")]})
+        self.assertEqual(r["status"], "completed", r.get("reason"))
+        self.assertTrue((self.root / "built.txt").exists())
+        r = self.go({"steps": [step("b", "build a.txt")]})  # a SUCCESSFUL write is still a duplicate side effect
+        self.assertIn("duplicate side effect", r["reason"])
+
+    def test_failed_write_retry_without_any_change_is_refused(self):
+        self.assertEqual(self.go({"steps": [step("b", "build a.txt")]})["status"], "halted")
+        n = len(self.sh.calls)
+        r = self.go({"steps": [step("e", "echo x", effect="pure"), step("b", "build a.txt", after=["e"])]})  # a different plan, same state
+        self.assertEqual(r["status"], "halted")
+        self.assertIn("failed earlier and nothing has changed", r["reason"])
+        self.assertEqual(self.sh.calls[n:], ["echo x"])
+
+    def test_tree_too_large_is_unknown_not_a_violation(self):
+        # Issue #4 item 3: over snapshot_limit, pure steps must not be flagged, and nothing may be cached against a constant key.
+        for i in range(5):
+            (self.root / f"f{i}.txt").write_text("x", encoding="utf-8")
+        pol = Policy(deny=re.compile(r"\.secrets"), snapshot_limit=2)
+        plan = {"steps": [step("c", "check a.txt hello", effect="pure")]}
+        r = self.go(plan, policy=pol)
+        self.assertEqual(r["status"], "completed", r.get("reason"))
+        self.assertIn("state_unknown", r)
+        n = len(self.sh.calls)
+        self.assertEqual(self.go(plan, policy=pol)["reused"], 0)
+        self.assertEqual(len(self.sh.calls), n + 1)
 
     def test_no_automatic_retry_of_an_identical_failed_plan(self):
         plan = {"steps": [step("c", "check a.txt NOPE", effect="pure")]}

@@ -1,0 +1,13 @@
+{
+ "rollout-2026-12-20T23-16-46-01a296d0-f427-7351-8741-026feb490a41.jsonl": "orchestrator",
+ "rollout-2026-12-20T23-17-31-01a296d1-a3f9-7590-be6d-5231597a9481.jsonl": "orchestrator",
+ "rollout-2026-12-20T23-15-38-01a296cf-e97c-7f93-b4c8-f689a93151df.jsonl": "orchestrator",
+ "rollout-2026-12-20T23-15-49-01a296d0-1824-7ad0-82bc-320a1241beca.jsonl": "subagent",
+ "rollout-2026-12-20T23-17-07-01a296d1-4642-7361-a4f9-23d49317ae2c.jsonl": "orchestrator",
+ "rollout-2026-12-20T23-16-55-01a296d1-1a65-7681-979f-09339a51cdee.jsonl": "orchestrator",
+ "rollout-2026-12-20T23-15-49-01a296d0-1850-7ac0-8670-359bf66c130a.jsonl": "subagent",
+ "rollout-2026-12-20T23-15-49-01a296d0-1578-7410-9a9c-0411f44e6aaa.jsonl": "subagent",
+ "rollout-2026-12-20T23-17-16-01a296d1-6b7e-7980-9221-d5e5c6ff04da.jsonl": "orchestrator",
+ "rollout-2026-12-20T23-15-49-01a296d0-1658-7753-8838-0231f8f0a163.jsonl": "subagent",
+ "rollout-2026-12-20T23-15-50-01a296d0-193c-79c1-a2b3-7d63d629f85e.jsonl": "subagent"
+}

@@ -1,0 +1,28 @@
+{"lane": "lane2_files", "phase": "research", "event": "settled", "used": 49642, "stopped_at_cap": false, "committed": 569642.0, "ts": 1797827684.6853983}
+{"lane": "lane2_files", "phase": "research", "event": "accept", "ok": false, "problems": ["findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}", "STATUS.md missing"], "ts": 1797827684.823938}
+{"lane": "lane1_notes", "phase": "research", "event": "settled", "used": 34835, "stopped_at_cap": false, "committed": 604477.0, "ts": 1797827710.99473}
+{"lane": "lane1_notes", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797827711.9802542}
+{"lane": "lane3_auth", "phase": "research", "event": "settled", "used": 45064, "stopped_at_cap": false, "committed": 649541.0, "ts": 1797827725.6971972}
+{"lane": "lane2_files", "phase": "retry", "event": "settled", "used": 48860, "stopped_at_cap": false, "committed": 438401.0, "ts": 1797827728.3970673}
+{"lane": "lane3_auth", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797827728.7883294}
+{"lane": "lane1_notes", "phase": "review", "event": "settled", "used": 34219, "stopped_at_cap": false, "committed": 732620.0, "ts": 1797827750.125854}
+{"lane": "lane1_notes", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797827750.742933}
+{"lane": "lane3_auth", "phase": "review", "event": "settled", "used": 41595, "stopped_at_cap": false, "committed": 774215.0, "ts": 1797827775.1860662}
+{"lane": "lane3_auth", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797827778.8649862}
+{"lane": "lane2_files", "phase": "review", "event": "settled", "used": 55630, "stopped_at_cap": false, "committed": 829845.0, "ts": 1797827782.5826619}
+{"lane": "lane2_files", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797827783.1328626}
+{"lane": "lane4_jobs", "phase": "research", "event": "settled", "used": 27245, "stopped_at_cap": false, "committed": 857090.0, "ts": 1797827794.3078535}
+{"lane": "lane4_jobs", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797827794.824317}
+{"lane": "lane4_jobs", "phase": "review", "event": "settled", "used": 37363, "stopped_at_cap": false, "committed": 894453.0, "ts": 1797827826.6198087}
+{"lane": "lane4_jobs", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797827827.0654402}
+{"lane": "lane6_billing", "phase": "research", "event": "settled", "used": 50072, "stopped_at_cap": false, "committed": 684525.0, "ts": 1797827828.782599}
+{"lane": "lane6_billing", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797827829.2017586}
+{"lane": "lane5_ingest", "phase": "research", "event": "settled", "used": 33621, "stopped_at_cap": false, "committed": 718146.0, "ts": 1797827831.3026788}
+{"lane": "lane5_ingest", "phase": "research", "event": "accept", "ok": false, "problems": ["findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}", "STATUS.md missing"], "ts": 1797827831.47013}
+{"lane": "lane5_ingest", "phase": "retry", "event": "settled", "used": 58928, "stopped_at_cap": false, "committed": 777074.0, "ts": 1797827862.4267807}
+{"lane": "lane6_billing", "phase": "review", "event": "settled", "used": 41194, "stopped_at_cap": false, "committed": 818268.0, "ts": 1797827868.4907215}
+{"lane": "lane6_billing", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797827869.0517728}
+{"lane": "lane5_ingest", "phase": "review", "event": "settled", "used": 63778, "stopped_at_cap": false, "committed": 622046.0, "ts": 1797827934.3112917}
+{"lane": "lane5_ingest", "phase": "review", "event": "accept", "ok": false, "problems": ["L5-WEBHOOK-HOST: id must look like L5-SHORTNAME"], "ts": 1797827934.9532683}
+{"lane": "lane5_ingest", "phase": "repair", "event": "settled", "used": 32186, "stopped_at_cap": false, "committed": 654232.0, "ts": 1797827965.3386865}
+{"lane": "lane5_ingest", "phase": "repair", "event": "accept", "ok": true, "problems": [], "ts": 1797827966.0066955}

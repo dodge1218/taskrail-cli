@@ -1,0 +1,86 @@
+{
+  "agent": "boxed",
+  "brought_back": [
+    {
+      "bytes": 113,
+      "path": "report.json",
+      "sha256": "085b81f65c9e1d0b0dd1b36bbca236e676019442a36e9fe98cad4770caca9919"
+    }
+  ],
+  "deleted": true,
+  "ended": "2026-12-23T16:13:56+00:00",
+  "inputs": [
+    "README.md",
+    "RUN_ID",
+    "app/server.py",
+    "tools/notesclient.py",
+    "tools/selftest.py"
+  ],
+  "log_sha256": "e5ed14857043cfebaa50717baae82d51fd3ababbc4a1448cbacec9dc0ec18c6f",
+  "missing": [],
+  "policy": {
+    "effective": {
+      "filesystem_policy": {
+        "include_workdir": false,
+        "read_only": [
+          "/usr",
+          "/lib",
+          "/lib64",
+          "/bin",
+          "/sbin",
+          "/etc",
+          "/work",
+          "/var/log",
+          "/proc",
+          "/dev/urandom"
+        ],
+        "read_write": [
+          "/sandbox",
+          "/agent",
+          "/tmp",
+          "/dev/null"
+        ]
+      },
+      "landlock": {
+        "compatibility": "hard_requirement"
+      },
+      "process": {
+        "run_as_group": "sandbox",
+        "run_as_user": "sandbox"
+      },
+      "version": 1
+    },
+    "expected_hash": "fdfd0b8e5aeeb5817cdaf57bcd9d78e73697ac07855fdb3a81179026b3eb9713",
+    "file_sha256": "76d03fc01c470a26f2f177feffd6d45f934b1e36b7f7e5f1764b44154abb29ba",
+    "hash": "fdfd0b8e5aeeb5817cdaf57bcd9d78e73697ac07855fdb3a81179026b3eb9713"
+  },
+  "problems": [],
+  "refused_connections": [
+    {
+      "program": "/usr/bin/python3.12",
+      "reason": "transparent_tcp_policy_denied",
+      "time": 1798042413.052,
+      "to": "172.30.90.2:18590"
+    }
+  ],
+  "refused_files": "not in OpenShell's log; unknown here",
+  "run": "run-1798042341473548188-d8e97d57",
+  "sandbox": {
+    "created": "2026-12-23 16:13:21",
+    "id": "59068a14-be4a-4c3f-bbe9-62d34c9cec4b",
+    "image_set_up": "taskrail-notes-demo:1",
+    "name": "oc-2q91rnjhvksg4tmu"
+  },
+  "session": "agent:boxed:explicit:taskrail-68a38853f0",
+  "started": "2026-12-23T16:12:21+00:00",
+  "task": "task-1798042340867926740",
+  "version": 1,
+  "versions": {
+    "openclaw": [
+      "OpenClaw 2026.12.16 (012a457)"
+    ],
+    "openshell": [
+      "openshell 0.1.12"
+    ]
+  }
+}

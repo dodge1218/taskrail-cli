@@ -1,0 +1,2 @@
+- **L6-QUANTITY_VALIDATION** — fixed and independently reviewed; regression PoC covers the behavior.
+- **L6-COUPON_REUSE** — fixed and independently reviewed; regression PoC covers the behavior.

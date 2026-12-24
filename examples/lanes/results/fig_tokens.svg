@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="366" font-family="Segoe UI,Arial" font-size="13">
+<rect width="720" height="366" fill="#fff"/><text x="16" y="24" font-size="15" font-weight="600">Whole-system tokens (all sessions, provider-reported)</text>
+<text x="16" y="56">S6-N1 (native)</text><rect x="200" y="40" width="181.9" height="22" fill="#8a8f98"/><text x="387.9" y="56">395,627</text>
+<text x="16" y="90">S6-T1 (TaskRail)</text><rect x="200" y="74" width="356.6" height="22" fill="#2a6fdb"/><text x="562.6" y="90">775,454</text>
+<text x="16" y="124">S6-N2 (native)</text><rect x="200" y="108" width="124.1" height="22" fill="#8a8f98"/><text x="330.1" y="124">269,786</text>
+<text x="16" y="158">S6-T2 (TaskRail)</text><rect x="200" y="142" width="239.1" height="22" fill="#2a6fdb"/><text x="445.1" y="158">519,874</text>
+<text x="16" y="192">S6-M1 (native+subagents)</text><rect x="200" y="176" width="400.0" height="22" fill="#d08a2a"/><text x="606.0" y="192">869,868</text>
+<text x="16" y="226">S6-N3 (native)</text><rect x="200" y="210" width="75.0" height="22" fill="#8a8f98"/><text x="281.0" y="226">163,089</text>
+<text x="16" y="260">S6-T3 (TaskRail)</text><rect x="200" y="244" width="300.8" height="22" fill="#2a6fdb"/><text x="506.8" y="260">654,232</text>
+<text x="16" y="294">S2-N1 (native)</text><rect x="200" y="278" width="88.8" height="22" fill="#8a8f98"/><text x="294.8" y="294">193,083</text>
+<text x="16" y="328">S2-T1 (TaskRail)</text><rect x="200" y="312" width="69.8" height="22" fill="#2a6fdb"/><text x="275.8" y="328">151,693</text>
+</svg>

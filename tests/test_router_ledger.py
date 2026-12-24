@@ -46,7 +46,7 @@ class OaiLedgerTest(unittest.TestCase):
                 "paid": {
                     "env_file": "budget/openai.env",
                     "limit": "usd",
-                    "credit_usd": 3.2,
+                    "credit_usd": 3.7,
                     "reserve_usd": 0.0,
                     "expires": today.isoformat(),
                     "pace_multiplier": 1.0,
@@ -112,7 +112,7 @@ class OaiLedgerTest(unittest.TestCase):
         self.assertEqual(rows[0]["id"], rows[1]["id"])
         self.assertEqual(rows[0]["in"], 2000)
         self.assertEqual(rows[0]["out"], 1000)
-        self.assertEqual(rows[0]["usd"], 3.0)
+        self.assertEqual(rows[0]["usd"], 3.5)  # the whole prompt could be written to a cache at 1.25x
         self.assertEqual(rows[1]["in"], 100)
         self.assertEqual(rows[1]["cached"], 10)
         self.assertEqual(rows[1]["out"], 50)
@@ -303,7 +303,7 @@ class AnthropicAdapterTest(unittest.TestCase):
         cfg = {
             "tiers": {"cheap": "gpt-x"},
             "accounts": {"ant": {"provider": "anthropic", "env_file": "ant.env", "limit": "usd",
-                                 "credit_usd": 5.0, "tiers": {"cheap": "claude-test"}}},
+                                 "credit_usd": 3.7, "tiers": {"cheap": "claude-test"}}},
             "usd_per_1m": {"gpt-x": {"in": 1, "cached": 0.1, "out": 1},
                            "claude-test": {"in": 2.0, "cached": 0.1, "out": 10.0}},
             "spend_log": "spend.jsonl", "max_output_tokens_per_call": 1000,

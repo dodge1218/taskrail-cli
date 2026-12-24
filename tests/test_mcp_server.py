@@ -100,7 +100,7 @@ class TaskRailMcpServerTest(unittest.TestCase):
         self.assertEqual(initialize["result"]["protocolVersion"], "2025-06-18")
         self.assertEqual(initialize["result"]["capabilities"], {"tools": {}})
         self.assertEqual(initialize["result"]["serverInfo"]["name"], "taskrail")
-        self.assertEqual(initialize["result"]["serverInfo"]["version"], "0.2.0")
+        self.assertEqual(initialize["result"]["serverInfo"]["version"], "0.2.1")
 
         self.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
@@ -109,6 +109,7 @@ class TaskRailMcpServerTest(unittest.TestCase):
         self.assertEqual(
             names,
             {
+                "taskrail_do",
                 "taskrail_init",
                 "taskrail_status",
                 "taskrail_tasks",
@@ -116,9 +117,11 @@ class TaskRailMcpServerTest(unittest.TestCase):
                 "taskrail_use",
                 "taskrail_context",
                 "taskrail_run",
+                "taskrail_permission",
                 "taskrail_proof",
                 "taskrail_review",
                 "taskrail_gate",
+                "taskrail_stats",
             },
         )
         self.assertNotIn("taskrail_approve", names)

@@ -1,0 +1,17 @@
+{
+ "h10_A_two_ledger_r1": true,
+ "h10_A_two_ledger_r2": true,
+ "h10_B_two_ledger_r1": true,
+ "h10_B_two_ledger_r2": true,
+ "h10_C_two_ledger_r1": true,
+ "h10_C_two_ledger_r2": true,
+ "h10_D_two_ledger_r1": true,
+ "h10_D_two_ledger_r2": false,
+ "h10_E_two_ledger_r1": true,
+ "h10_E_two_ledger_r2": true,
+ "y2_A_two_ledger_r3": true,
+ "y2_B_two_ledger_r3": false,
+ "y2_C_two_ledger_r3": true,
+ "y2_D_two_ledger_r3": true,
+ "y2_E_two_ledger_r3": false
+}

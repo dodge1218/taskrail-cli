@@ -1,0 +1,457 @@
+{
+ "Ana Ruiz": {
+  "2026-W01": {
+   "minutes": 2780,
+   "overtime_minutes": 380,
+   "shifts": 7
+  },
+  "2026-W02": {
+   "minutes": 4725,
+   "overtime_minutes": 2325,
+   "shifts": 12
+  },
+  "2026-W03": {
+   "minutes": 3265,
+   "overtime_minutes": 865,
+   "shifts": 10
+  },
+  "2026-W04": {
+   "minutes": 3610,
+   "overtime_minutes": 1210,
+   "shifts": 10
+  },
+  "2026-W05": {
+   "minutes": 3300,
+   "overtime_minutes": 900,
+   "shifts": 8
+  },
+  "2026-W06": {
+   "minutes": 3155,
+   "overtime_minutes": 755,
+   "shifts": 12
+  },
+  "2026-W07": {
+   "minutes": 2565,
+   "overtime_minutes": 165,
+   "shifts": 8
+  },
+  "2026-W08": {
+   "minutes": 1940,
+   "overtime_minutes": 0,
+   "shifts": 6
+  },
+  "2026-W09": {
+   "minutes": 3700,
+   "overtime_minutes": 1300,
+   "shifts": 11
+  },
+  "2026-W10": {
+   "minutes": 1670,
+   "overtime_minutes": 0,
+   "shifts": 5
+  },
+  "2026-W11": {
+   "minutes": 1545,
+   "overtime_minutes": 0,
+   "shifts": 4
+  },
+  "2026-W12": {
+   "minutes": 1885,
+   "overtime_minutes": 0,
+   "shifts": 4
+  },
+  "2026-W13": {
+   "minutes": 2165,
+   "overtime_minutes": 0,
+   "shifts": 7
+  },
+  "2026-W49": {
+   "minutes": 2480,
+   "overtime_minutes": 80,
+   "shifts": 7
+  },
+  "2026-W50": {
+   "minutes": 1375,
+   "overtime_minutes": 0,
+   "shifts": 5
+  },
+  "2026-W51": {
+   "minutes": 2940,
+   "overtime_minutes": 540,
+   "shifts": 9
+  },
+  "2026-W52": {
+   "minutes": 2755,
+   "overtime_minutes": 355,
+   "shifts": 10
+  },
+  "2026-W53": {
+   "minutes": 415,
+   "overtime_minutes": 0,
+   "shifts": 1
+  }
+ },
+ "Bo Lind": {
+  "2026-W02": {
+   "minutes": 180,
+   "overtime_minutes": 0,
+   "shifts": 1
+  },
+  "2026-W03": {
+   "minutes": 3385,
+   "overtime_minutes": 985,
+   "shifts": 12
+  },
+  "2026-W04": {
+   "minutes": 2670,
+   "overtime_minutes": 270,
+   "shifts": 10
+  },
+  "2026-W05": {
+   "minutes": 2660,
+   "overtime_minutes": 260,
+   "shifts": 6
+  },
+  "2026-W06": {
+   "minutes": 1060,
+   "overtime_minutes": 0,
+   "shifts": 4
+  },
+  "2026-W07": {
+   "minutes": 3520,
+   "overtime_minutes": 1120,
+   "shifts": 8
+  },
+  "2026-W08": {
+   "minutes": 3035,
+   "overtime_minutes": 635,
+   "shifts": 8
+  },
+  "2026-W09": {
+   "minutes": 3550,
+   "overtime_minutes": 1150,
+   "shifts": 10
+  },
+  "2026-W10": {
+   "minutes": 1905,
+   "overtime_minutes": 0,
+   "shifts": 7
+  },
+  "2026-W11": {
+   "minutes": 2790,
+   "overtime_minutes": 390,
+   "shifts": 7
+  },
+  "2026-W12": {
+   "minutes": 2685,
+   "overtime_minutes": 285,
+   "shifts": 7
+  },
+  "2026-W13": {
+   "minutes": 1705,
+   "overtime_minutes": 0,
+   "shifts": 4
+  },
+  "2026-W49": {
+   "minutes": 790,
+   "overtime_minutes": 0,
+   "shifts": 2
+  },
+  "2026-W50": {
+   "minutes": 2275,
+   "overtime_minutes": 0,
+   "shifts": 8
+  },
+  "2026-W51": {
+   "minutes": 1860,
+   "overtime_minutes": 0,
+   "shifts": 7
+  },
+  "2026-W52": {
+   "minutes": 1700,
+   "overtime_minutes": 0,
+   "shifts": 5
+  },
+  "2026-W53": {
+   "minutes": 530,
+   "overtime_minutes": 0,
+   "shifts": 2
+  }
+ },
+ "Cy Dunn": {
+  "2026-W01": {
+   "minutes": 1460,
+   "overtime_minutes": 0,
+   "shifts": 4
+  },
+  "2026-W02": {
+   "minutes": 2215,
+   "overtime_minutes": 0,
+   "shifts": 9
+  },
+  "2026-W03": {
+   "minutes": 3210,
+   "overtime_minutes": 810,
+   "shifts": 8
+  },
+  "2026-W04": {
+   "minutes": 4250,
+   "overtime_minutes": 1850,
+   "shifts": 12
+  },
+  "2026-W05": {
+   "minutes": 3500,
+   "overtime_minutes": 1100,
+   "shifts": 8
+  },
+  "2026-W06": {
+   "minutes": 1960,
+   "overtime_minutes": 0,
+   "shifts": 5
+  },
+  "2026-W07": {
+   "minutes": 2025,
+   "overtime_minutes": 0,
+   "shifts": 7
+  },
+  "2026-W08": {
+   "minutes": 2710,
+   "overtime_minutes": 310,
+   "shifts": 8
+  },
+  "2026-W09": {
+   "minutes": 2540,
+   "overtime_minutes": 140,
+   "shifts": 7
+  },
+  "2026-W10": {
+   "minutes": 2815,
+   "overtime_minutes": 415,
+   "shifts": 7
+  },
+  "2026-W11": {
+   "minutes": 2280,
+   "overtime_minutes": 0,
+   "shifts": 8
+  },
+  "2026-W12": {
+   "minutes": 2735,
+   "overtime_minutes": 335,
+   "shifts": 7
+  },
+  "2026-W13": {
+   "minutes": 2245,
+   "overtime_minutes": 0,
+   "shifts": 6
+  },
+  "2026-W49": {
+   "minutes": 4895,
+   "overtime_minutes": 2495,
+   "shifts": 14
+  },
+  "2026-W50": {
+   "minutes": 1770,
+   "overtime_minutes": 0,
+   "shifts": 7
+  },
+  "2026-W51": {
+   "minutes": 1640,
+   "overtime_minutes": 0,
+   "shifts": 6
+  },
+  "2026-W52": {
+   "minutes": 3655,
+   "overtime_minutes": 1255,
+   "shifts": 9
+  },
+  "2026-W53": {
+   "minutes": 520,
+   "overtime_minutes": 0,
+   "shifts": 2
+  }
+ },
+ "Di Marsh": {
+  "2026-W01": {
+   "minutes": 360,
+   "overtime_minutes": 0,
+   "shifts": 1
+  },
+  "2026-W02": {
+   "minutes": 1970,
+   "overtime_minutes": 0,
+   "shifts": 6
+  },
+  "2026-W03": {
+   "minutes": 2950,
+   "overtime_minutes": 550,
+   "shifts": 7
+  },
+  "2026-W04": {
+   "minutes": 2030,
+   "overtime_minutes": 0,
+   "shifts": 6
+  },
+  "2026-W05": {
+   "minutes": 1690,
+   "overtime_minutes": 0,
+   "shifts": 4
+  },
+  "2026-W06": {
+   "minutes": 810,
+   "overtime_minutes": 0,
+   "shifts": 4
+  },
+  "2026-W07": {
+   "minutes": 3955,
+   "overtime_minutes": 1555,
+   "shifts": 12
+  },
+  "2026-W08": {
+   "minutes": 3960,
+   "overtime_minutes": 1560,
+   "shifts": 9
+  },
+  "2026-W09": {
+   "minutes": 1765,
+   "overtime_minutes": 0,
+   "shifts": 5
+  },
+  "2026-W10": {
+   "minutes": 1175,
+   "overtime_minutes": 0,
+   "shifts": 3
+  },
+  "2026-W11": {
+   "minutes": 4220,
+   "overtime_minutes": 1820,
+   "shifts": 10
+  },
+  "2026-W12": {
+   "minutes": 4995,
+   "overtime_minutes": 2595,
+   "shifts": 15
+  },
+  "2026-W13": {
+   "minutes": 2480,
+   "overtime_minutes": 80,
+   "shifts": 7
+  },
+  "2026-W49": {
+   "minutes": 2885,
+   "overtime_minutes": 485,
+   "shifts": 9
+  },
+  "2026-W50": {
+   "minutes": 2635,
+   "overtime_minutes": 235,
+   "shifts": 7
+  },
+  "2026-W51": {
+   "minutes": 4065,
+   "overtime_minutes": 1665,
+   "shifts": 10
+  },
+  "2026-W52": {
+   "minutes": 3530,
+   "overtime_minutes": 1130,
+   "shifts": 10
+  },
+  "2026-W53": {
+   "minutes": 120,
+   "overtime_minutes": 0,
+   "shifts": 1
+  }
+ },
+ "Eli Wood": {
+  "2026-W01": {
+   "minutes": 2190,
+   "overtime_minutes": 0,
+   "shifts": 5
+  },
+  "2026-W02": {
+   "minutes": 5235,
+   "overtime_minutes": 2835,
+   "shifts": 12
+  },
+  "2026-W03": {
+   "minutes": 4070,
+   "overtime_minutes": 1670,
+   "shifts": 12
+  },
+  "2026-W04": {
+   "minutes": 3050,
+   "overtime_minutes": 650,
+   "shifts": 9
+  },
+  "2026-W05": {
+   "minutes": 1885,
+   "overtime_minutes": 0,
+   "shifts": 6
+  },
+  "2026-W06": {
+   "minutes": 2725,
+   "overtime_minutes": 325,
+   "shifts": 8
+  },
+  "2026-W07": {
+   "minutes": 3440,
+   "overtime_minutes": 1040,
+   "shifts": 10
+  },
+  "2026-W08": {
+   "minutes": 2985,
+   "overtime_minutes": 585,
+   "shifts": 9
+  },
+  "2026-W09": {
+   "minutes": 1605,
+   "overtime_minutes": 0,
+   "shifts": 6
+  },
+  "2026-W10": {
+   "minutes": 1355,
+   "overtime_minutes": 0,
+   "shifts": 4
+  },
+  "2026-W11": {
+   "minutes": 3335,
+   "overtime_minutes": 935,
+   "shifts": 11
+  },
+  "2026-W12": {
+   "minutes": 1610,
+   "overtime_minutes": 0,
+   "shifts": 4
+  },
+  "2026-W13": {
+   "minutes": 4000,
+   "overtime_minutes": 1600,
+   "shifts": 8
+  },
+  "2026-W49": {
+   "minutes": 1295,
+   "overtime_minutes": 0,
+   "shifts": 5
+  },
+  "2026-W50": {
+   "minutes": 3130,
+   "overtime_minutes": 730,
+   "shifts": 8
+  },
+  "2026-W51": {
+   "minutes": 4225,
+   "overtime_minutes": 1825,
+   "shifts": 11
+  },
+  "2026-W52": {
+   "minutes": 3400,
+   "overtime_minutes": 1000,
+   "shifts": 9
+  },
+  "2026-W53": {
+   "minutes": 970,
+   "overtime_minutes": 0,
+   "shifts": 3
+  }
+ }
+}

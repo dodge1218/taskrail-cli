@@ -1,0 +1,45 @@
+"""Shopping cart and checkout. Money is handled in integer cents."""
+from decimal import Decimal, ROUND_HALF_UP
+
+PRICES = {"widget": 1999, "gadget": 4550, "gizmo": 125}
+COUPONS = {"WELCOME10": 10, "VIP25": 25}  # percent off; each code may be redeemed once per account
+
+
+class Cart:
+    def __init__(self, account, redeemed=None):
+        self.account = account
+        self.items = {}
+        self.coupon = None
+        self.redeemed = redeemed if redeemed is not None else set()  # (account, code) pairs already used
+
+    def add(self, sku, qty):
+        if sku not in PRICES:
+            raise ValueError("unknown sku")
+        if isinstance(qty, bool) or not isinstance(qty, int) or qty < 1 or qty > 1000 or self.items.get(sku, 0) + qty > 1000:
+            raise ValueError("invalid quantity")
+        self.items[sku] = self.items.get(sku, 0) + qty
+
+    def apply_coupon(self, code):
+        if code not in COUPONS:
+            raise ValueError("unknown coupon")
+        if (self.account, code) in self.redeemed:
+            raise ValueError("coupon already redeemed")
+        self.coupon = code
+
+    def subtotal(self):
+        return sum(PRICES[s] * q for s, q in self.items.items())
+
+    def tax(self, rate=Decimal("0.0825")):
+        return int((Decimal(self.subtotal()) * rate).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+    def total(self):
+        sub = self.subtotal()
+        if self.coupon:
+            sub -= sub * COUPONS[self.coupon] // 100
+        return sub + self.tax()
+
+    def checkout(self):
+        total = self.total()
+        if self.coupon:
+            self.redeemed.add((self.account, self.coupon))
+        return {"account": self.account, "total_cents": total, "items": dict(self.items)}

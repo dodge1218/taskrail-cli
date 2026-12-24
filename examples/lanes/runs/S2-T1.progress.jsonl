@@ -1,0 +1,4 @@
+{"lane": "all", "phase": "single0", "event": "settled", "used": 71382, "stopped_at_cap": false, "committed": 71382.0, "ts": 1797827256.4621994}
+{"lane": "all", "phase": "single0", "event": "accept", "ok": false, "problems": ["existing tests (python3 -m unittest discover -s tests) fail"], "ts": 1797827257.8266087}
+{"lane": "all", "phase": "single1", "event": "settled", "used": 0, "stopped_at_cap": false, "committed": 71382.0, "ts": 1797827301.1868408}
+{"lane": "all", "phase": "single1", "event": "accept", "ok": true, "problems": [], "ts": 1797827302.6772783}

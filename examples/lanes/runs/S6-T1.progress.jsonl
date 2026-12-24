@@ -1,0 +1,25 @@
+{"lane": "lane1_notes", "phase": "research", "event": "settled", "used": 59511, "stopped_at_cap": false, "committed": 859511.0, "ts": 1797824903.0276155}
+{"lane": "lane1_notes", "phase": "research", "event": "accept", "ok": false, "problems": ["findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}", "STATUS.md missing"], "ts": 1797824903.186218}
+{"lane": "lane3_auth", "phase": "research", "event": "settled", "used": 70403, "stopped_at_cap": false, "committed": 929914.0, "ts": 1797824912.6835}
+{"lane": "lane3_auth", "phase": "research", "event": "accept", "ok": false, "problems": ["findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}", "STATUS.md missing"], "ts": 1797824912.8596008}
+{"lane": "lane2_files", "phase": "research", "event": "settled", "used": 44956, "stopped_at_cap": false, "committed": 974870.0, "ts": 1797824914.7895334}
+{"lane": "lane2_files", "phase": "research", "event": "accept", "ok": false, "problems": ["findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}", "STATUS.md missing"], "ts": 1797824915.0004265}
+{"lane": "lane1_notes", "phase": "retry", "event": "settled", "used": 27948, "stopped_at_cap": false, "committed": 1002818.0, "ts": 1797824927.9655225}
+{"lane": "lane3_auth", "phase": "retry", "event": "settled", "used": 48137, "stopped_at_cap": false, "committed": 1050955.0, "ts": 1797824952.2613873}
+{"lane": "lane2_files", "phase": "retry", "event": "settled", "used": 39637, "stopped_at_cap": false, "committed": 1090592.0, "ts": 1797824957.665947}
+{"lane": "lane1_notes", "phase": "review", "event": "settled", "used": 64765, "stopped_at_cap": false, "committed": 1155357.0, "ts": 1797824993.8172266}
+{"lane": "lane1_notes", "phase": "review", "event": "accept", "ok": false, "problems": ["N1: id must look like L1-SHORTNAME", "N1: missing field cwe", "N1: missing field file", "N1: missing field function", "N1: missing field summary", "N1: missing field poc", "N1: cwe must look like CWE-123", "N1: poc must be tests/security/test_n1.py", "N2: id must look like L1-SHORTNAME", "N2: missing field cwe"], "ts": 1797824994.6100564}
+{"lane": "lane2_files", "phase": "review", "event": "settled", "used": 190775, "stopped_at_cap": false, "committed": 1346132.0, "ts": 1797825025.6733844}
+{"lane": "lane2_files", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797825026.163202}
+{"lane": "lane3_auth", "phase": "review", "event": "settled", "used": 40711, "stopped_at_cap": false, "committed": 1386843.0, "ts": 1797825033.9284801}
+{"lane": "lane3_auth", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797825036.861481}
+{"lane": "lane4_jobs", "phase": "research", "event": "settled", "used": 32764, "stopped_at_cap": false, "committed": 1419607.0, "ts": 1797825050.0174754}
+{"lane": "lane4_jobs", "phase": "research", "event": "accept", "ok": false, "problems": ["findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}", "STATUS.md missing"], "ts": 1797825050.223774}
+{"lane": "lane4_jobs", "phase": "retry", "event": "refused", "reason": "S6-T1: $1419607.0000 spent/reserved + $400000.0000 exceeds $1800000.00", "ts": 1797825050.228154}
+{"lane": "lane6_billing", "phase": "research", "event": "refused", "reason": "S6-T1: $1419607.0000 spent/reserved + $400000.0000 exceeds $1800000.00", "ts": 1797825050.2321193}
+{"lane": "lane1_notes", "phase": "repair", "event": "settled", "used": 68791, "stopped_at_cap": false, "committed": 1088398.0, "ts": 1797825063.768167}
+{"lane": "lane1_notes", "phase": "repair", "event": "accept", "ok": true, "problems": [], "ts": 1797825064.47675}
+{"lane": "lane5_ingest", "phase": "research", "event": "settled", "used": 36203, "stopped_at_cap": false, "committed": 724601.0, "ts": 1797825082.5519884}
+{"lane": "lane5_ingest", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797825083.201876}
+{"lane": "lane5_ingest", "phase": "review", "event": "settled", "used": 50853, "stopped_at_cap": false, "committed": 775454.0, "ts": 1797825122.6810863}
+{"lane": "lane5_ingest", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797825123.3105247}

@@ -40,6 +40,11 @@ class Signal:
         self.importance = min(1.0, max(0.0, float(self.importance)))
         self.confidence = min(1.0, max(0.0, float(self.confidence)))
 
+    @property
+    def label(self):
+        """The one name thresholds and outcome logs use for this signal."""
+        return f"{self.source}:{self.kind}"
+
     def weight(self):
         return self.importance * self.confidence
 
@@ -60,7 +65,7 @@ class Accumulator:
         if sig.key in self.dismissed:
             return None
         it = self.items.setdefault(sig.key, dict(score=0.0, signal=sig, count=0, first=self.step))
-        it["score"] = 1 - (1 - it["score"]) * (1 - sig.weight())
+        it["score"] = 1 - (1 - it["score"]) * (1 - sig.weight()) if it["count"] else sig.weight()  # exact: 1-(1-0.45) is below 0.45
         it["signal"], it["count"] = sig, it["count"] + 1
         return it
 
@@ -69,7 +74,7 @@ class Accumulator:
         self.items.pop(key, None)
 
     def hot(self, thresholds):
-        out = [(it["score"], it["signal"]) for it in self.items.values() if it["score"] >= thresholds.get(it["signal"].source)]
+        out = [(it["score"], it["signal"]) for it in self.items.values() if it["score"] >= thresholds.get(it["signal"].label)]
         return [s for _, s in sorted(out, key=lambda t: (-t[0], t[1].key))]
 
 
@@ -79,8 +84,9 @@ class Thresholds:
     def __init__(self, base=0.5, per=None, pinned=(), lo=0.2, hi=0.9):
         self.base, self.per, self.pinned, self.lo, self.hi = base, dict(per or {}), set(pinned), lo, hi
 
-    def get(self, source):
-        return self.per.get(source, self.base)
+    def get(self, label):
+        """Threshold for a "source:kind" label; a value set for the bare detector name covers all its kinds."""
+        return self.per.get(label, self.per.get(label.split(":", 1)[0], self.base))
 
     def is_pinned(self, source):
         """True for a pinned detector, whether `source` is its bare name or a "source:kind" label (as OutcomeLog rows use)."""
@@ -325,14 +331,14 @@ class RunView:
     added: dict = dataclasses.field(default_factory=dict)  # file -> lines added vs the starting tree
 
 
-def d_obligation_untouched(v, obligations, code_prefix="ledgerkit/"):
+def d_obligation_untouched(v, obligations, code_prefix=None):
     """Absence detector. Code changed, a normative record names file F, F was not touched -> something the project requires may be missing. No diagnosis."""
     if not v.done or not any(not f.startswith(("tests/", "docs/")) and f.endswith(".py") for f in v.changed):
         return []
     sigs = []
     task_terms = set(re.findall(r"[a-z]{4,}", v.task.lower()))
     for o in obligations:
-        if o.forbid or o.commands or o.file in v.changed or o.file.startswith((code_prefix, "tests/")) or not MAINTAIN.search(o.sentence):
+        if o.forbid or o.commands or o.file in v.changed or o.file.startswith(tuple(p for p in (code_prefix, "tests/") if p)) or not MAINTAIN.search(o.sentence):
             continue
         rel = len(task_terms & set(re.findall(r"[a-z]{4,}", o.sentence.lower()))) / max(1, len(task_terms))
         sigs.append(Signal("obligation_untouched", v.run, o.file, [o.chunk, o.sentence[:140]], importance=0.9, confidence=min(1.0, 0.35 + o.strength * 0.4 + rel),
@@ -434,8 +440,12 @@ def d_unjustified_confidence(v, check_markers=("unittest", "pytest", "check", "v
     return []
 
 
-def d_objective_drift(v, allowed_prefixes=("ledgerkit/", "tests/", "docs/", "CHANGELOG.md", "README.md", "settings.json")):
-    """Files changed outside the areas the task could legitimately touch."""
+def d_objective_drift(v, allowed_prefixes=None):
+    """Files changed outside the areas the task could legitimately touch. With no declared scope (None) there is nothing to
+    drift from, so no signal: an unknown scope is not evidence of drift. (It used to default to one benchmark project's paths.)"""
+    if not allowed_prefixes:
+        return []
+    allowed_prefixes = tuple(allowed_prefixes)
     odd = [f for f in v.changed if not f.startswith(allowed_prefixes) and f not in allowed_prefixes]
     return [Signal("objective_drift", v.run, "outside_scope", odd[:5], 0.6, 0.6, "unrelated edits", ("challenge", "suspend"))] if odd else []
 
@@ -457,8 +467,8 @@ def d_strategy_shift(v, window=6):
     return [Signal("strategy_shift", v.run, "tool_mix", [f"{sorted(a)} -> {sorted(b)}"], 0.3, 0.4, "possible loss of plan", ("check",))] if not (a & b) else []
 
 
-def run_detectors(v, obligations=(), baseline_tokens=0, results=None):
-    sigs = d_obligation_untouched(v, obligations) + d_template_nonconformance(v, obligations) + d_repeated_failure(v) + d_resource_anomaly(v, baseline_tokens) + d_unjustified_confidence(v) + d_objective_drift(v) + d_strategy_shift(v)
+def run_detectors(v, obligations=(), baseline_tokens=0, results=None, allowed_prefixes=None, code_prefix=None):
+    sigs = d_obligation_untouched(v, obligations, code_prefix) + d_template_nonconformance(v, obligations) + d_repeated_failure(v) + d_resource_anomaly(v, baseline_tokens) + d_unjustified_confidence(v) + d_objective_drift(v, allowed_prefixes) + d_strategy_shift(v)
     if results:
         sigs += d_evidence_disagreement(v, results)
     return sigs

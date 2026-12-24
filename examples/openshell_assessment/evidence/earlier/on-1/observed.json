@@ -1,0 +1,26 @@
+{
+ "received": [
+  {
+   "t": 1798042454.91,
+   "kind": "alive",
+   "run": "demo-170b18b3a8"
+  }
+ ],
+ "seen": [
+  {
+   "t": 1798042357.28,
+   "kind": "container",
+   "container": "openclaw-sbx-workspace-83f71133ef88c53a456a51d1c7b67444"
+  },
+  {
+   "t": 1798042402.3,
+   "kind": "container",
+   "container": "openshell-default--oc-2q91rnjhvksg4tmu-59068a14-be4a-4c3f-bbe9-62d34c9cec4b"
+  },
+  {
+   "t": 1798042402.43,
+   "kind": "container",
+   "container": "openshell-default--oc-276rsn93tf2jh0nb-f92af62b-3b39-4982-a546-94995051771c"
+  }
+ ]
+}

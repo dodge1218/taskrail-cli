@@ -1,0 +1,14 @@
+// Merge into your OpenClaw config (openclaw.json) or use the equivalent `openclaw mcp add` command in README.md.
+// Replace the two paths. `cwd` is the project TaskRail manages: tasks, proofs and ledgers live in <cwd>/.taskrail.
+{
+  mcp: {
+    servers: {
+      taskrail: {
+        command: "/ABSOLUTE/PATH/TO/venv/bin/taskrail-mcp",
+        cwd: "/ABSOLUTE/PATH/TO/your-project",
+        enabled: true,
+        requestTimeoutMs: 120000,
+      },
+    },
+  },
+}

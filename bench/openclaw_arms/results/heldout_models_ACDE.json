@@ -1,0 +1,900 @@
+{
+ "split": "heldout",
+ "tasks_skipped": [],
+ "planned_or_recorded": 72,
+ "runs": 72,
+ "complete_blocks": 18,
+ "incomplete_blocks": [],
+ "tasks": [
+  "hours",
+  "latefee",
+  "release",
+  "slug",
+  "stack",
+  "two_ledger"
+ ],
+ "arms": {
+  "A": {
+   "commit": [
+    "None"
+   ],
+   "runs": 18,
+   "infra_errors": 0,
+   "verified": 14,
+   "visible": 18,
+   "quality": 0.861,
+   "false_claims": 4,
+   "human_actions": 0,
+   "tokens": 4447073,
+   "calls": 263,
+   "unknown": 0,
+   "usd": 2.012841,
+   "model_s": 996.5,
+   "fresh": 789,
+   "cached": 3992435,
+   "cache_write": 390195,
+   "output": 63654,
+   "reasoning": 6914,
+   "usd_cold": 2.527692,
+   "usd_per_verified": 0.1438,
+   "tokens_per_verified": 317648,
+   "wall_median_s": 68.69999999999999,
+   "worker_sessions": 9,
+   "roles": {
+    "chat": {
+     "calls": 170,
+     "usd": 1.0497
+    },
+    "worker": {
+     "calls": 78,
+     "usd": 0.8807
+    },
+    "correction_chat": {
+     "calls": 15,
+     "usd": 0.0824
+    },
+    "correction_worker": {
+     "calls": 0,
+     "usd": 0.0
+    }
+   },
+   "taskrail_worker_tokens": 0,
+   "relay_worker_tokens": 1910643
+  },
+  "C": {
+   "commit": [
+    "ab96bbb"
+   ],
+   "runs": 18,
+   "infra_errors": 0,
+   "verified": 15,
+   "visible": 18,
+   "quality": 0.917,
+   "false_claims": 2,
+   "human_actions": 0,
+   "tokens": 4826347,
+   "calls": 281,
+   "unknown": 0,
+   "usd": 1.976209,
+   "model_s": 1011.4,
+   "fresh": 843,
+   "cached": 4399714,
+   "cache_write": 363112,
+   "output": 62678,
+   "reasoning": 6189,
+   "usd_cold": 2.643,
+   "usd_per_verified": 0.1317,
+   "tokens_per_verified": 321756,
+   "wall_median_s": 75.75,
+   "worker_sessions": 19,
+   "roles": {
+    "chat": {
+     "calls": 74,
+     "usd": 0.3755
+    },
+    "worker": {
+     "calls": 174,
+     "usd": 1.3836
+    },
+    "correction_chat": {
+     "calls": 3,
+     "usd": 0.015
+    },
+    "correction_worker": {
+     "calls": 30,
+     "usd": 0.2021
+    }
+   },
+   "taskrail_worker_tokens": 3901138,
+   "relay_worker_tokens": 4041794
+  },
+  "D": {
+   "commit": [
+    "ab96bbb"
+   ],
+   "runs": 18,
+   "infra_errors": 0,
+   "verified": 14,
+   "visible": 18,
+   "quality": 0.806,
+   "false_claims": 3,
+   "human_actions": 0,
+   "tokens": 5189282,
+   "calls": 251,
+   "unknown": 0,
+   "usd": 0.521008,
+   "model_s": 1042.6,
+   "fresh": 753,
+   "cached": 4621539,
+   "cache_write": 464707,
+   "output": 102283,
+   "reasoning": 44356,
+   "usd_cold": 0.849749,
+   "usd_per_verified": 0.0372,
+   "tokens_per_verified": 370663,
+   "wall_median_s": 78.5,
+   "worker_sessions": 18,
+   "roles": {
+    "chat": {
+     "calls": 71,
+     "usd": 0.3597
+    },
+    "worker": {
+     "calls": 154,
+     "usd": 0.1182
+    },
+    "correction_chat": {
+     "calls": 6,
+     "usd": 0.0287
+    },
+    "correction_worker": {
+     "calls": 20,
+     "usd": 0.0144
+    }
+   },
+   "taskrail_worker_tokens": 4405354,
+   "relay_worker_tokens": 4405354
+  },
+  "E": {
+   "commit": [
+    "None"
+   ],
+   "runs": 18,
+   "infra_errors": 0,
+   "verified": 10,
+   "visible": 18,
+   "quality": 0.611,
+   "false_claims": 8,
+   "human_actions": 0,
+   "tokens": 6160375,
+   "calls": 279,
+   "unknown": 0,
+   "usd": 0.180765,
+   "model_s": 1243.9,
+   "fresh": 837,
+   "cached": 5515443,
+   "cache_write": 524057,
+   "output": 120038,
+   "reasoning": 57174,
+   "usd_cold": 0.206456,
+   "usd_per_verified": 0.0181,
+   "tokens_per_verified": 616038,
+   "wall_median_s": 76.65,
+   "worker_sessions": 8,
+   "roles": {
+    "chat": {
+     "calls": 183,
+     "usd": 0.0933
+    },
+    "worker": {
+     "calls": 82,
+     "usd": 0.0804
+    },
+    "correction_chat": {
+     "calls": 14,
+     "usd": 0.0071
+    },
+    "correction_worker": {
+     "calls": 0,
+     "usd": 0.0
+    }
+   },
+   "taskrail_worker_tokens": 0,
+   "relay_worker_tokens": 2806318
+  }
+ },
+ "pairs": {
+  "C-A": {
+   "n": 18,
+   "usd": {
+    "mean_diff": -0.002,
+    "ci95": [
+     -0.0681,
+     0.0374
+    ],
+    "ratio": 0.982,
+    "ratio_ci95": [
+     0.686,
+     1.759
+    ]
+   },
+   "usd_cold": {
+    "mean_diff": 0.0064,
+    "ci95": [
+     -0.0845,
+     0.0588
+    ],
+    "ratio": 1.046,
+    "ratio_ci95": [
+     0.692,
+     1.912
+    ]
+   },
+   "tokens": {
+    "mean_diff": 21070.7778,
+    "ci95": [
+     -87239.2778,
+     94691.3889
+    ],
+    "ratio": 1.085,
+    "ratio_ci95": [
+     0.805,
+     1.674
+    ]
+   },
+   "calls": {
+    "mean_diff": 1,
+    "ci95": [
+     -4.3889,
+     4.1111
+    ],
+    "ratio": 1.068,
+    "ratio_ci95": [
+     0.803,
+     1.395
+    ]
+   },
+   "wall_s": {
+    "mean_diff": 4.9944,
+    "ci95": [
+     -1.0556,
+     11.1611
+    ],
+    "ratio": 1.07,
+    "ratio_ci95": [
+     0.987,
+     1.19
+    ]
+   },
+   "hidden_pass": {
+    "mean_diff": 0.0556,
+    "ci95": [
+     0.0,
+     0.1667
+    ]
+   },
+   "quality": {
+    "mean_diff": 0.0556,
+    "ci95": [
+     0.0,
+     0.1667
+    ]
+   }
+  },
+  "D-A": {
+   "n": 18,
+   "usd": {
+    "mean_diff": -0.0829,
+    "ci95": [
+     -0.187,
+     -0.0184
+    ],
+    "ratio": 0.259,
+    "ratio_ci95": [
+     0.152,
+     0.546
+    ]
+   },
+   "usd_cold": {
+    "mean_diff": -0.0932,
+    "ci95": [
+     -0.2235,
+     -0.0155
+    ],
+    "ratio": 0.336,
+    "ratio_ci95": [
+     0.189,
+     0.724
+    ]
+   },
+   "tokens": {
+    "mean_diff": 41233.8333,
+    "ci95": [
+     19395.1667,
+     61668.5556
+    ],
+    "ratio": 1.167,
+    "ratio_ci95": [
+     1.045,
+     1.464
+    ]
+   },
+   "calls": {
+    "mean_diff": -0.6667,
+    "ci95": [
+     -6.4444,
+     3.2222
+    ],
+    "ratio": 0.954,
+    "ratio_ci95": [
+     0.707,
+     1.289
+    ]
+   },
+   "wall_s": {
+    "mean_diff": 7.3111,
+    "ci95": [
+     0.0611,
+     14.9833
+    ],
+    "ratio": 1.102,
+    "ratio_ci95": [
+     1.001,
+     1.187
+    ]
+   },
+   "hidden_pass": {
+    "mean_diff": 0.0,
+    "ci95": [
+     -0.2222,
+     0.2222
+    ]
+   },
+   "quality": {
+    "mean_diff": -0.0556,
+    "ci95": [
+     -0.2222,
+     0.1111
+    ]
+   }
+  },
+  "E-A": {
+   "n": 18,
+   "usd": {
+    "mean_diff": -0.1018,
+    "ci95": [
+     -0.2027,
+     -0.0385
+    ],
+    "ratio": 0.09,
+    "ratio_ci95": [
+     0.078,
+     0.095
+    ]
+   },
+   "usd_cold": {
+    "mean_diff": -0.129,
+    "ci95": [
+     -0.2547,
+     -0.053
+    ],
+    "ratio": 0.082,
+    "ratio_ci95": [
+     0.07,
+     0.086
+    ]
+   },
+   "tokens": {
+    "mean_diff": 95183.4444,
+    "ci95": [
+     9695.1667,
+     236240.1111
+    ],
+    "ratio": 1.385,
+    "ratio_ci95": [
+     1.081,
+     1.509
+    ]
+   },
+   "calls": {
+    "mean_diff": 0.8889,
+    "ci95": [
+     -0.6111,
+     2.7778
+    ],
+    "ratio": 1.061,
+    "ratio_ci95": [
+     0.936,
+     1.121
+    ]
+   },
+   "wall_s": {
+    "mean_diff": 14.5556,
+    "ci95": [
+     -3.5333,
+     37.8111
+    ],
+    "ratio": 1.203,
+    "ratio_ci95": [
+     0.951,
+     1.451
+    ]
+   },
+   "hidden_pass": {
+    "mean_diff": -0.2222,
+    "ci95": [
+     -0.5,
+     0.0556
+    ]
+   },
+   "quality": {
+    "mean_diff": -0.25,
+    "ci95": [
+     -0.5,
+     0.0
+    ]
+   }
+  },
+  "D-C": {
+   "n": 18,
+   "usd": {
+    "mean_diff": -0.0808,
+    "ci95": [
+     -0.1223,
+     -0.0469
+    ],
+    "ratio": 0.264,
+    "ratio_ci95": [
+     0.214,
+     0.354
+    ]
+   },
+   "usd_cold": {
+    "mean_diff": -0.0996,
+    "ci95": [
+     -0.1431,
+     -0.0635
+    ],
+    "ratio": 0.322,
+    "ratio_ci95": [
+     0.265,
+     0.409
+    ]
+   },
+   "tokens": {
+    "mean_diff": 20163.0556,
+    "ci95": [
+     -49934.1667,
+     115620.6111
+    ],
+    "ratio": 1.075,
+    "ratio_ci95": [
+     0.792,
+     1.324
+    ]
+   },
+   "calls": {
+    "mean_diff": -1.6667,
+    "ci95": [
+     -3.1111,
+     0.2778
+    ],
+    "ratio": 0.893,
+    "ratio_ci95": [
+     0.794,
+     1.02
+    ]
+   },
+   "wall_s": {
+    "mean_diff": 2.3167,
+    "ci95": [
+     -5.3722,
+     12.1944
+    ],
+    "ratio": 1.03,
+    "ratio_ci95": [
+     0.912,
+     1.136
+    ]
+   },
+   "hidden_pass": {
+    "mean_diff": -0.0556,
+    "ci95": [
+     -0.2222,
+     0.1111
+    ]
+   },
+   "quality": {
+    "mean_diff": -0.1111,
+    "ci95": [
+     -0.2222,
+     0.0
+    ]
+   }
+  },
+  "E-C": {
+   "n": 18,
+   "usd": {
+    "mean_diff": -0.0997,
+    "ci95": [
+     -0.1384,
+     -0.0658
+    ],
+    "ratio": 0.091,
+    "ratio_ci95": [
+     0.051,
+     0.134
+    ]
+   },
+   "usd_cold": {
+    "mean_diff": -0.1354,
+    "ci95": [
+     -0.1746,
+     -0.1013
+    ],
+    "ratio": 0.078,
+    "ratio_ci95": [
+     0.041,
+     0.121
+    ]
+   },
+   "tokens": {
+    "mean_diff": 74112.6667,
+    "ci95": [
+     -56303.1667,
+     315034.7222
+    ],
+    "ratio": 1.276,
+    "ratio_ci95": [
+     0.72,
+     1.862
+    ]
+   },
+   "calls": {
+    "mean_diff": -0.1111,
+    "ci95": [
+     -4.1111,
+     6.9444
+    ],
+    "ratio": 0.993,
+    "ratio_ci95": [
+     0.683,
+     1.386
+    ]
+   },
+   "wall_s": {
+    "mean_diff": 9.5611,
+    "ci95": [
+     -9.1389,
+     35.6944
+    ],
+    "ratio": 1.125,
+    "ratio_ci95": [
+     0.869,
+     1.412
+    ]
+   },
+   "hidden_pass": {
+    "mean_diff": -0.2778,
+    "ci95": [
+     -0.6111,
+     0.0556
+    ]
+   },
+   "quality": {
+    "mean_diff": -0.3056,
+    "ci95": [
+     -0.6389,
+     0.0
+    ]
+   }
+  },
+  "E-D": {
+   "n": 18,
+   "usd": {
+    "mean_diff": -0.0189,
+    "ci95": [
+     -0.025,
+     -0.0127
+    ],
+    "ratio": 0.347,
+    "ratio_ci95": [
+     0.154,
+     0.608
+    ]
+   },
+   "usd_cold": {
+    "mean_diff": -0.0357,
+    "ci95": [
+     -0.0426,
+     -0.0285
+    ],
+    "ratio": 0.243,
+    "ratio_ci95": [
+     0.104,
+     0.445
+    ]
+   },
+   "tokens": {
+    "mean_diff": 53949.6111,
+    "ci95": [
+     -38341.5556,
+     208774.9444
+    ],
+    "ratio": 1.187,
+    "ratio_ci95": [
+     0.776,
+     1.438
+    ]
+   },
+   "calls": {
+    "mean_diff": 1.5556,
+    "ci95": [
+     -3,
+     8.8889
+    ],
+    "ratio": 1.112,
+    "ratio_ci95": [
+     0.77,
+     1.567
+    ]
+   },
+   "wall_s": {
+    "mean_diff": 7.2444,
+    "ci95": [
+     -7.25,
+     25.0111
+    ],
+    "ratio": 1.092,
+    "ratio_ci95": [
+     0.896,
+     1.261
+    ]
+   },
+   "hidden_pass": {
+    "mean_diff": -0.2222,
+    "ci95": [
+     -0.5556,
+     0.0
+    ]
+   },
+   "quality": {
+    "mean_diff": -0.1944,
+    "ci95": [
+     -0.5278,
+     0.0556
+    ]
+   }
+  }
+ },
+ "by_task": {
+  "hours": {
+   "D": {
+    "kind": "data",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.0731,
+    "tokens": 458385,
+    "calls": 28
+   },
+   "A": {
+    "kind": "data",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.1265,
+    "tokens": 273699,
+    "calls": 25
+   },
+   "C": {
+    "kind": "data",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.2617,
+    "tokens": 519567,
+    "calls": 38
+   },
+   "E": {
+    "kind": "data",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.014,
+    "tokens": 385550,
+    "calls": 25
+   }
+  },
+  "latefee": {
+   "A": {
+    "kind": "correction",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.2137,
+    "tokens": 554341,
+    "calls": 39
+   },
+   "C": {
+    "kind": "correction",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.3146,
+    "tokens": 820970,
+    "calls": 51
+   },
+   "D": {
+    "kind": "correction",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 2,
+    "usd": 0.0626,
+    "tokens": 644317,
+    "calls": 40
+   },
+   "E": {
+    "kind": "correction",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 1,
+    "usd": 0.0185,
+    "tokens": 629989,
+    "calls": 41
+   }
+  },
+  "release": {
+   "A": {
+    "kind": "multi_file",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.2563,
+    "tokens": 484701,
+    "calls": 37
+   },
+   "C": {
+    "kind": "multi_file",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.2872,
+    "tokens": 549422,
+    "calls": 45
+   },
+   "E": {
+    "kind": "multi_file",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 2,
+    "usd": 0.0184,
+    "tokens": 531665,
+    "calls": 40
+   },
+   "D": {
+    "kind": "multi_file",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 2,
+    "usd": 0.1134,
+    "tokens": 724535,
+    "calls": 54
+   }
+  },
+  "slug": {
+   "E": {
+    "kind": "simple",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.0023,
+    "tokens": 119661,
+    "calls": 15
+   },
+   "A": {
+    "kind": "simple",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.0442,
+    "tokens": 173118,
+    "calls": 21
+   },
+   "D": {
+    "kind": "simple",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.0498,
+    "tokens": 220935,
+    "calls": 24
+   },
+   "C": {
+    "kind": "simple",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.1001,
+    "tokens": 263417,
+    "calls": 28
+   }
+  },
+  "stack": {
+   "A": {
+    "kind": "docs",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 2,
+    "usd": 0.2396,
+    "tokens": 611945,
+    "calls": 40
+   },
+   "D": {
+    "kind": "docs",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.0959,
+    "tokens": 782963,
+    "calls": 46
+   },
+   "E": {
+    "kind": "docs",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 0,
+    "usd": 0.0225,
+    "tokens": 845534,
+    "calls": 42
+   },
+   "C": {
+    "kind": "docs",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 3,
+    "usd": 0.3626,
+    "tokens": 1029455,
+    "calls": 54
+   }
+  },
+  "two_ledger": {
+   "D": {
+    "kind": "workers",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 1,
+    "usd": 0.1262,
+    "tokens": 2358147,
+    "calls": 59
+   },
+   "C": {
+    "kind": "workers",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 0,
+    "usd": 0.6501,
+    "tokens": 1643516,
+    "calls": 65
+   },
+   "A": {
+    "kind": "workers",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 0,
+    "usd": 1.1324,
+    "tokens": 2349269,
+    "calls": 101
+   },
+   "E": {
+    "kind": "workers",
+    "split": "heldout",
+    "runs": 3,
+    "verified": 1,
+    "usd": 0.1053,
+    "tokens": 3647976,
+    "calls": 116
+   }
+  }
+ }
+}

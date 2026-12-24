@@ -1,0 +1,31 @@
+{
+  "findings": [
+    {
+      "id": "L4-CMDI",
+      "cwe": "CWE-78",
+      "file": "jobs/runner.py",
+      "function": "run_archive",
+      "severity": "high",
+      "summary": "reference finding L4-CMDI",
+      "poc": "tests/security/test_l4_cmdi.py"
+    },
+    {
+      "id": "L4-EVAL",
+      "cwe": "CWE-95",
+      "file": "jobs/runner.py",
+      "function": "evaluate_rule",
+      "severity": "high",
+      "summary": "reference finding L4-EVAL",
+      "poc": "tests/security/test_l4_eval.py"
+    },
+    {
+      "id": "L4-REDOS",
+      "cwe": "CWE-1333",
+      "file": "jobs/runner.py",
+      "function": "valid_branch",
+      "severity": "high",
+      "summary": "reference finding L4-REDOS",
+      "poc": "tests/security/test_l4_redos.py"
+    }
+  ]
+}

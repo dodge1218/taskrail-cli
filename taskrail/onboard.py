@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import argparse, datetime, json, os, pathlib, re, shlex, shutil, subprocess, sys
 
-from . import pools, routing
+from . import boundary, pools, router, routerconfig, routing
 from .ledgerio import read_ledger, status as ledger_status
 
 OK, WARN, NO, UNV = "[ OK ]", "[ !! ]", "[ -- ]", "[UNVERIFIED]"
@@ -21,7 +21,7 @@ OK, WARN, NO, UNV = "[ OK ]", "[ !! ]", "[ -- ]", "[UNVERIFIED]"
 
 def _run(cmd, env=None, timeout=45):
     try:
-        p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="replace")
+        p = subprocess.run(boundary.launchable(list(cmd)), env=env, capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="replace")
         return p.returncode, (p.stdout or "") + (p.stderr or "")
     except (OSError, subprocess.TimeoutExpired) as ex:
         return 255, str(ex)
@@ -50,7 +50,16 @@ def lane_status(cfg, name, home, run=_run):
     """Return {lane, kind, state(ok|warn|no|unverified), account, limit, next}. `run` is injectable for tests.
     A recorded auth failure always wins; a lane whose login could only be inferred (a credentials file, a command
     on PATH) is UNVERIFIED until a real run has succeeded."""
+    acct = cfg["accounts"][name]
+    if acct.get("kind") == "cli" and (not acct.get("cmd") or (acct.get("home") and not acct.get("home_env"))):
+        return {"lane": name, "kind": "subscription CLI", "state": "no", "account": "not usable", "limit": "",
+                "next": "this lane needs " + ("cmd" if not acct.get("cmd") else "home_env, the variable that names its login folder") + ", so every run is refused"}
     out = _lane_status(cfg, name, home, run)
+    refused = refusals(cfg, name, home, live=run is _run) if out["state"] in ("ok", "unverified") else \
+        routerconfig.model_problems(cfg, acct) if acct.get("kind") != "cli" and out["state"] == "no" else []
+    if refused:
+        out["state"] = "warn" if out["state"] != "no" else "no"
+        out["next"] = "; ".join(filter(None, [out["next"], *refused]))
     st = pools.load(home)
     if cfg["accounts"][name].get("kind") == "cli":
         if pools.auth_failed(st, name):
@@ -61,6 +70,41 @@ def lane_status(cfg, name, home, run=_run):
         elif out["state"] == "unverified" and not out["next"]:
             out["next"] = "no run or probe has succeeded yet; run a minimal task on this lane to verify"
     return out
+
+
+def refusals(cfg, name, home, live=True):
+    """Why the router would refuse a run on this lane now, found with the router's own checks. No request is made."""
+    a, log = cfg["accounts"][name], _ledger(cfg, cfg["accounts"][name], home)
+    if a.get("kind") == "cli":
+        try:
+            if live:
+                routing.check_cli(a, name, log, home)
+            else:
+                routing.cap_check(a, name, log)
+        except (OverflowError, SystemExit) as ex:
+            return [str(ex)]
+        except (KeyError, TypeError, ValueError) as ex:
+            return [f"its limits cannot be read ({type(ex).__name__}: {ex}), so every run is refused"]
+        return []
+    if a.get("provider", "openai") not in routerconfig.DEFAULT_URL:
+        return [f"unknown provider {a['provider']!r} (openai or anthropic), so every run is refused"]
+    out = routerconfig.model_problems(cfg, a)
+    if out:
+        return out
+    ag = object.__new__(router.Agent)  # only what the budget check needs; no key is read
+    ag.models, ag.account, ag.acct, ag.log, ag.free = cfg, name, a, log, bool(a.get("free"))
+    ag.provider, ag.max_out = a.get("provider", "openai"), cfg.get("max_output_tokens_per_call", 8000)
+    for tier, model in (a.get("tiers") or cfg["tiers"]).items():
+        if routerconfig._is_note(tier):
+            continue
+        ag.model, ag.price = model, cfg["usd_per_1m"][model]
+        try:
+            ag.check(ag.max_out + 1000)
+        except OverflowError as ex:
+            out.append(f"tier {tier} is refused now: {ex}")
+        except (KeyError, TypeError, ValueError) as ex:
+            out.append(f"its limits cannot be read ({type(ex).__name__}: {ex}), so its runs are refused")
+    return list(dict.fromkeys(out))
 
 
 def _lane_status(cfg, name, home, run=_run):
@@ -79,6 +123,7 @@ def _lane_status(cfg, name, home, run=_run):
         out["kind"] = f"{prov} API, pay-per-token" + (" (free tier)" if a.get("free") else "")
         out["state"] = "ok" if has else "no"
         out["account"] = "key present" if has else "no key"
+        out["address"] = routerconfig.address(a)
         if a.get("limit") == "usd" or a.get("credit_usd"):
             out["limit"] = f"${_spent(rows, name):.2f} of ${a.get('credit_usd', 0):.2f} used (ledger, list-price derived)"
             if a.get("expires"):
@@ -103,7 +148,7 @@ def _lane_status(cfg, name, home, run=_run):
         out["kind"] = f"subscription, $0 per call, runs on host {host!r}"
         run = lambda cmd, env=None, timeout=45: routing.remote_probe(host, shlex.join([a["cmd"][0]] + list(cmd[1:])), timeout)
     else:
-        exe = shutil.which(a["cmd"][0])
+        exe = boundary.which(a["cmd"][0])
     paid = bool(a.get("paid"))
     out["kind"] = ("PAID CLI lane (estimated per request)" if paid else "subscription, $0 per call")
     reqs = sum(1 for r in rows if r.get("account") == name and r.get("date") == today and r.get("kind") == "reservation")
@@ -143,7 +188,8 @@ def _lane_status(cfg, name, home, run=_run):
         probe = a.get("auth_probe")  # {"cmd": [...gcloud...], "env_from_wrapper": true}; exit code only, output discarded
         state, note = "warn", "credential validity not checked (set auth_probe)"
         if probe:
-            penv = dict(os.environ)
+            # a configured probe command (gcloud and the like) needs the owner's cloud credentials but never the approval-signing material
+            penv = boundary.child_env("worker", scrub_secrets=False)
             if probe.get("env_from_wrapper") and pathlib.Path(exe).exists():
                 for k, v in re.findall(r"(?im)^\s*set\s+\"?([A-Z_]+)=([^\"\r\n]*)", pathlib.Path(exe).read_text(encoding="utf-8", errors="replace")):
                     if v:
@@ -166,6 +212,8 @@ def render(rows):
         mark = {"ok": OK, "warn": WARN, "no": NO, "unverified": UNV}[r["state"]]
         lines.append(f"{mark} {r['lane']:<{w['lane']}} {r['kind']}")
         lines.append(f"        account : {r['account']}")
+        if r.get("address"):
+            lines.append(f"        address : {r['address']} (receives the key)")
         if r["limit"]:
             lines.append(f"        limit   : {r['limit']}")
         if r["next"]:
@@ -199,8 +247,8 @@ def login(cfg, name, home):
                   f"or directly:  ssh -t {host} agy login --no-browser"); return 2
         print(f"Signing in the Google account that will live on host {host!r}. A private browser window opens; approve there,\n"
               f"then paste the code or callback URL it shows into THIS terminal. Nothing is sent to TaskRail or any chat.")
-        br = browser()
-        pr = subprocess.Popen([shutil.which("ssh"), "-t", host, "agy", "login", "--no-browser"], stdout=subprocess.PIPE,
+        br, launch_env = browser(), boundary.child_env("tool")  # neither ssh nor the browser needs a key TaskRail holds
+        pr = subprocess.Popen([boundary.which("ssh"), "-t", host, "agy", "login", "--no-browser"], stdout=subprocess.PIPE, env=launch_env,
                               text=True, encoding="utf-8", errors="replace")
         opened = False
         for line in pr.stdout:
@@ -208,19 +256,19 @@ def login(cfg, name, home):
             print("  " + re.sub(r"(code_challenge|state)=[^&\s]*", r"\1=...", line))
             m = re.search(r"https://accounts\.google\.com\S+", line)
             if m and br and not opened:
-                subprocess.Popen(br + [m.group(0)]); opened = True
+                subprocess.Popen(br + [m.group(0)], env=launch_env); opened = True
         pr.wait()
         return pr.returncode
     env = _lane_env(a, home)
     if a.get("home"):
         pathlib.Path(env[a["home_env"] if isinstance(a["home_env"], str) else a["home_env"][0]]).mkdir(parents=True, exist_ok=True)
     if cmd0 == "codex":
-        argv = [shutil.which("codex"), "login", "--device-auth"]; url_re = r"https://\S+"
+        argv = [boundary.which("codex"), "login", "--device-auth"]; url_re = r"https://\S+"
     elif cmd0 == "agy":
         print("NOTE: agy keeps ONE sign-in per Windows user. This replaces the account it is signed in to now.")
-        argv = [shutil.which("agy"), "login"]; url_re = r"https://accounts\.google\.com\S+"
+        argv = [boundary.which("agy"), "login"]; url_re = r"https://accounts\.google\.com\S+"
     elif cmd0 == "node" and any("zcode" in x.lower() for x in a["cmd"]):
-        argv = [shutil.which("node"), next(x for x in a["cmd"] if "zcode" in x.lower()), "login", "zai"]; url_re = r"https://chat\.z\.ai\S+"
+        argv = [boundary.which("node"), next(x for x in a["cmd"] if "zcode" in x.lower()), "login", "zai"]; url_re = r"https://chat\.z\.ai\S+"
     else:
         print(f"{name}: no guided login for this lane type"); return 2
     br = browser()
@@ -231,7 +279,7 @@ def login(cfg, name, home):
         print("  " + line)
         m = re.search(url_re, line)
         if m and not opened and br:
-            subprocess.Popen(br + [m.group(0)]); opened = True
+            subprocess.Popen(br + [m.group(0)], env=boundary.child_env("tool")); opened = True
             print("  -> opened a PRIVATE browser window. Sign in there and approve; this window waits.")
     p.wait()
     return p.returncode
@@ -250,7 +298,13 @@ def main(argv=None):
             shutil.copy(ex, cp); print(f"created {cp} from the example config; edit it, then re-run")
         else:
             print(f"no config at {cp}"); return 1
-    cfg = json.loads(cp.read_text(encoding="utf-8")); home = cp.parent
+    try:
+        cfg = json.loads(cp.read_text(encoding="utf-8"))
+    except ValueError as ex:
+        print(f"{cp} is not valid JSON ({ex}); the router refuses every run until it is corrected"); return 1
+    home, bad = cp.parent, routerconfig.problems(cfg)
+    if routerconfig.malformed(cfg):  # its lanes cannot be read
+        print(json.dumps([{"lane": "router.json", "kind": "", "state": "no", "account": "", "limit": "", "next": "; ".join(bad)}], indent=2) if a.json else f"{cp}: {'; '.join(bad)}; the router refuses every run until this is corrected"); return 1
     if a.login:
         if a.login not in cfg["accounts"]:
             print(f"unknown lane {a.login!r}; known: {', '.join(cfg['accounts'])}"); return 2
@@ -261,10 +315,22 @@ def main(argv=None):
     for r in rows:
         if pools.cooling(st, r["lane"]):
             r["state"] = "warn"; r["next"] = "cooling down after a limit: " + pools.describe(st, r["lane"])
+        if bad:  # the router refuses the whole file, whichever lane is meant
+            r["state"] = "warn" if r["state"] in ("ok", "unverified") else r["state"]
+            r["next"] = "; ".join(filter(None, ["the router refuses router.json: " + "; ".join(bad), r["next"]]))
     if a.json:
         print(json.dumps(rows, indent=2)); return 0
     print(render(rows))
-    todo = [r for r in rows if r["state"] != "ok" and r["next"]]  # lanes that are OK never appear here
+    if bad:
+        print(f"\nThe router refuses every run until {cp} is corrected:\n  - " + "\n  - ".join(bad))
+        return 0
+    if not rows:
+        print("No lane is set up or enabled, so the router has nothing to run on."); return 0
+    default = cfg.get("default_account")
+    if not cfg.get("policy") and default and default not in cfg["accounts"]:
+        print(f"\ndefault_account {default!r} is not in accounts: a run without --account is refused.")
+        return 0
+    todo = [r for r in rows if r["state"] != "ok"]  # lanes that are OK never appear here
     print("\n" + (f"{len(todo)} lane(s) need attention (all optional, nothing blocks the others):" if todo else "All lanes are ready."))
     for r in todo:
         print(f"  - {r['lane']}: {r['next']}")

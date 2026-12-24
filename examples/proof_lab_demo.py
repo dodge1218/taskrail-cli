@@ -78,7 +78,11 @@ def main():
     a = ap.parse_args()
     out = (pathlib.Path(a.out) if a.out else pathlib.Path(tempfile.mkdtemp(prefix="proof-lab-demo-"))).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    work = pathlib.Path(tempfile.mkdtemp(prefix="plwork-"))
+    with tempfile.TemporaryDirectory(prefix="plwork-", ignore_cleanup_errors=True) as d:
+        return demo(out, pathlib.Path(d))
+
+
+def demo(out, work):
     jl = out / "runs.jsonl"
     jl.write_text("", encoding="utf-8")
     recs = history()

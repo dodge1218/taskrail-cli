@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "taskrail"
-version = "0.2.0"
+version = "0.2.1"
 description = "Bounded agent work: one job, a context pack, a token and time budget, stop conditions, and a proof gate."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -44,4 +44,4 @@ taskrail-bench = "taskrail.prooflab:main"
 packages = ["taskrail"]
 
 [tool.setuptools.package-data]
-taskrail = ["data/*.json"]
+taskrail = ["data/*.json", "data/*.py", "data/openclaw_skill/*.md"]

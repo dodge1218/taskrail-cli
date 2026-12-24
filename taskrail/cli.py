@@ -2,22 +2,25 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import functools
 import hashlib
 import io
 import sys
 import json
 import os
 import platform
+import re
 import shutil
 import shlex
 import subprocess
 import tarfile
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from . import profiles, verify
+from . import authorization, boundary, checkoutput, isolation, money, profiles, redact, usagefile, verdict, verify, writers
 
 
 STATE_DIR = ".taskrail"
@@ -102,27 +105,41 @@ def active_or_legacy_artifact_path(root: Path, name: str) -> Path:
     return active_path if active_path.exists() else state_path(root, name)
 
 
+def _load_state_json(path: Path) -> dict[str, Any]:
+    """Read a state file. A file that is not valid JSON (damaged, edited by hand, or hostile: 100000 nested brackets) is a
+    refusal with the file's name, not a traceback; nothing proceeds on a state file that cannot be read."""
+    end = time.monotonic() + (0.5 if os.name == "nt" else 0)
+    try:
+        while True:
+            try:
+                return json.loads(verify._patiently(path, lambda: path.read_text(encoding="utf-8")))
+            except ValueError:  # Windows: it may be in the middle of being written in place (verify._replace); look again briefly
+                if time.monotonic() >= end:
+                    raise
+                time.sleep(0.02)
+    except (ValueError, RecursionError):
+        raise SystemExit(f"State file is not valid JSON and was not used: {path} (damaged, or nested too deeply to read). Restore it from a copy, or remove it if it can be regenerated.")
+
+
 def read_json(path: Path) -> dict[str, Any]:
     if not path.exists():
         hint = {"context.json": " (run `taskrail context --repo .` first)", "proof.json": " (run `taskrail proof` first)", "task.json": " (run `taskrail new` first)"}.get(path.name, "")
         raise SystemExit(f"Missing required file: {path}{hint}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return _load_state_json(path)
 
 
 def read_json_optional(path: Path, default: dict[str, Any] | None = None) -> dict[str, Any]:
     if not path.exists():
         return default or {}
-    return json.loads(path.read_text(encoding="utf-8"))
+    return _load_state_json(path)
 
 
 def write_json(path: Path, data: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    verify._atomic_write(path, data, in_place=True)
 
 
 def mirror_file(source: Path, destination: Path) -> None:
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(source, destination)
+    verify._replace(destination, lambda p: shutil.copy2(source, p), in_place=True)
 
 
 def mirror_dir(source: Path, destination: Path) -> None:
@@ -233,7 +250,12 @@ def file_sha256(path: Path) -> str:
 
 
 def current_root() -> Path:
-    return Path.cwd().resolve()
+    root = Path.cwd().resolve()
+    copy = os.environ.get("TASKRAIL_PROJECT_COPY")
+    if copy and root.is_relative_to(Path(copy).resolve()):
+        raise SystemExit("This worker works on a private copy of the project, because another task is running there. TaskRail's records are only in the project "
+                         "itself: finish the declared files; TaskRail delivers them and is used again after this run.")
+    return root
 
 
 def active_task_id(root: Path) -> str:
@@ -263,7 +285,51 @@ def task_file_path(root: Path, task_id: str | None = None) -> Path:
 
 
 def set_active_task(root: Path, task_id: str) -> None:
-    state_path(root, ACTIVE_TASK_FILE).write_text(task_id + "\n", encoding="utf-8")
+    with writers.active_lock(state_path(root)):
+        verify._replace(state_path(root, ACTIVE_TASK_FILE), lambda p: p.write_text(task_id + "\n", encoding="utf-8"), in_place=True)
+
+
+def select_task(root: Path, task_id: str) -> None:
+    """Make a stored task the active one. Its own file is only read: a run or proof of it may be about to store something newer."""
+    with writers.active_lock(state_path(root)):
+        write_json(state_path(root, TASK_SPEC), read_json(task_file_path(root, task_id)))
+        set_active_task(root, task_id)
+        sync_active_artifact_mirrors(root, task_id)
+
+
+def is_active(root: Path, task_id: str) -> bool:
+    """False also when no task is active any more: a finished run must still be told and stored."""
+    try:
+        return active_task_id(root) == task_id
+    except SystemExit:
+        return False
+
+
+def mirror_active(root: Path, task_id: str, name: str, source: Path | None = None, data: dict[str, Any] | None = None) -> None:
+    """Refresh one of the copies at the top of the state folder, which belong to the active task only."""
+    with writers.active_lock(state_path(root)):
+        if is_active(root, task_id):
+            if data is not None:
+                write_json(state_path(root, name), data)
+            elif source and source.is_dir():
+                mirror_dir(source, state_path(root, name))
+            elif source:
+                mirror_file(source, state_path(root, name))
+
+
+def one_at_a_time(command):
+    """For commands that read a task, work and store it again: only one of them at a time per task, or the slower one would bring back the
+    older run and its token count. `args.locked_task` is the task."""
+    @functools.wraps(command)
+    def locked(args: argparse.Namespace) -> int:
+        root = current_root()
+        ensure_initialized(root)
+        task_id = getattr(args, "task_id", None) or read_task(root)["id"]
+        task_file_path(root, task_id)  # refuses an invalid id
+        with writers.task_lock(state_path(root), task_id):
+            args.locked_task = task_id
+            return command(args)
+    return locked
 
 
 def read_task(root: Path) -> dict[str, Any]:
@@ -278,11 +344,34 @@ def read_task(root: Path) -> dict[str, Any]:
     raise SystemExit(f"Missing active task file: {path}")
 
 
+def save_task(root: Path, task: dict[str, Any]) -> None:
+    """Store a task without making it the active one: while its worker runs, another command may have selected another task."""
+    pointer = state_path(root, ACTIVE_TASK_FILE)
+    write_json(task_file_path(root, task["id"]), task)
+    with writers.active_lock(state_path(root)):
+        active = pointer.read_text(encoding="utf-8").strip() if pointer.exists() else ""
+        if not active:
+            write_task(root, task)
+        elif active == task["id"]:  # the copy at the top of the state folder; never the pointer itself
+            write_json(state_path(root, TASK_SPEC), task)
+
+
+def task_manifest_path(root: Path, task: dict[str, Any]) -> Path:
+    """This task's own context manifest. The copy at the top of the state folder belongs to the active task only."""
+    own, top = task_artifact_path(root, CONTEXT_MANIFEST, task["id"]), state_path(root, CONTEXT_MANIFEST)
+    with writers.active_lock(state_path(root)):
+        if not own.exists() and active_task_id(root) == task["id"] and top.exists():  # made by an older version: give the task its own, before another task's takes that place
+            own.parent.mkdir(parents=True, exist_ok=True)
+            mirror_file(top, own)
+    return own  # also when it is missing: the copy at the top may be another task's by the time it is read
+
+
 def write_task(root: Path, task: dict[str, Any]) -> None:
     task_id = task["id"]
     write_json(task_file_path(root, task_id), task)
-    write_json(state_path(root, TASK_SPEC), task)
-    set_active_task(root, task_id)
+    with writers.active_lock(state_path(root)):
+        write_json(state_path(root, TASK_SPEC), task)
+        set_active_task(root, task_id)
 
 
 def list_tasks(root: Path) -> list[dict[str, Any]]:
@@ -506,7 +595,7 @@ def queue_plan_adapter_readiness(
     return build_adapter_readiness(root, str(name), adapters, adapters_path)
 
 
-def build_queue_dispatch_preflight(plan: dict[str, Any], plan_path: Path) -> dict[str, Any]:
+def build_queue_dispatch_preflight(root: Path, plan: dict[str, Any], plan_path: Path) -> dict[str, Any]:
     if not plan["items"]:
         return {
             "created_at": plan["created_at"],
@@ -529,6 +618,7 @@ def build_queue_dispatch_preflight(plan: dict[str, Any], plan_path: Path) -> dic
     blocking_reasons = list(readiness.get("blocking_reasons", []))
     if not selected["context"]["available"]:
         blocking_reasons.append("context manifest is missing")
+    blocking_reasons += [r for r in dispatch_refusals(root, selected) if r not in blocking_reasons]
 
     return {
         "created_at": plan["created_at"],
@@ -742,7 +832,7 @@ def queue_dispatch_export_files(root: Path, integrity: dict[str, Any]) -> list[P
     return files
 
 
-def export_queue_dispatch_receipt(root: Path, receipt_path: Path, receipt: dict[str, Any]) -> dict[str, Any]:
+def export_queue_dispatch_receipt(root: Path, receipt_path: Path, receipt: dict[str, Any], raw: bool = False) -> dict[str, Any]:
     integrity = verify_queue_dispatch_receipt_paths(receipt_path, receipt)
     if integrity["status"] != "pass":
         raise SystemExit(f"Cannot export dispatch receipt. Missing: {', '.join(integrity['missing_path_keys'])}")
@@ -750,36 +840,25 @@ def export_queue_dispatch_receipt(root: Path, receipt_path: Path, receipt: dict[
     export_dir = state_path(root, EXPORTS_DIR)
     export_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out = export_dir / f"queue-dispatch-{receipt_path.parent.name}-{stamp}.tar.gz"
-    included_files = [str(path) for path in files]
+    out = export_dir / f"queue-dispatch-{receipt_path.parent.name}-{stamp}{'-raw' if raw else ''}.tar.gz"
     manifest_path = f"{STATE_DIR}/{EXPORTS_DIR}/queue-dispatch-{receipt_path.parent.name}-manifest.json"
     manifest = {
         "created_at": utc_now(),
         "dispatch_id": receipt_path.parent.name,
-        "included_files": included_files,
-        "included_count": len(included_files),
         "integrity_status": integrity["status"],
         "missing_path_keys": integrity["missing_path_keys"],
     }
-    with tarfile.open(out, "w:gz") as tar:
-        for path in files:
-            try:
-                arcname = path.relative_to(root)
-            except ValueError:
-                arcname = Path(path.name)
-            tar.add(path, arcname=arcname.as_posix())
-        manifest_bytes = json.dumps(manifest, indent=2, sort_keys=True).encode("utf-8")
-        manifest_info = tarfile.TarInfo(manifest_path)
-        manifest_info.size = len(manifest_bytes)
-        manifest_info.mtime = int(time.time())
-        tar.addfile(manifest_info, io.BytesIO(manifest_bytes))
+    entries = [(path, path.relative_to(root).as_posix() if path.is_relative_to(root) else path.name) for path in files]
+    manifest = redact.write_bundle(out, entries, root, manifest_path, manifest, raw)
     return {
         "dispatch_id": receipt_path.parent.name,
         "export_path": str(out),
         "export_sha256": file_sha256(out),
         "manifest_path": manifest_path,
-        "included_count": len(files),
-        "included_files": included_files,
+        "included_count": manifest["included_count"],
+        "included_files": manifest["included_files"],
+        "omitted_files": manifest["omitted_files"],
+        "redacted": manifest["redacted"],
         "integrity": integrity,
     }
 
@@ -789,13 +868,23 @@ def print_queue_dispatch_export(payload: dict[str, Any]) -> None:
     print(f"export: {payload['export_path']}")
     print(f"sha256: {payload['export_sha256']}")
     print(f"included_files: {payload['included_count']}")
+    print_export_notice(payload)
+
+
+def print_export_notice(notice: dict[str, Any]) -> None:
+    if not notice["redacted"]:
+        print(redact.RAW_WARNING, file=sys.stderr)
+        return
+    print("Redacted copy: secrets of known shapes, home paths, user and host names and e-mails are replaced. Read it before sharing; it cannot catch everything.")
+    for row in notice["omitted_files"]:
+        print(f"left out: {row['file']} ({row['reason']})")
 
 
 def queue_dispatch_export_dispatch_id(path: Path) -> str | None:
     name = path.name
     if not name.startswith("queue-dispatch-") or not name.endswith(".tar.gz"):
         return None
-    raw = name.removeprefix("queue-dispatch-").removesuffix(".tar.gz")
+    raw = name.removeprefix("queue-dispatch-").removesuffix(".tar.gz").removesuffix("-raw")
     if "-" not in raw:
         return None
     return raw.rsplit("-", 1)[0]
@@ -1075,14 +1164,12 @@ def dispatch_queue_dry_run(root: Path, plan: dict[str, Any], quiet: bool = False
     selected = plan["items"][0]
     task_id = selected["task_id"]
     task = read_json(task_file_path(root, task_id))
-    write_task(root, task)
-    sync_active_artifact_mirrors(root, task_id)
 
     started_at = utc_now()
     return_code: int
     error: str | None = None
     try:
-        context = read_json(active_or_legacy_artifact_path(root, CONTEXT_MANIFEST))
+        task, context = prepare_dispatch(root, task, activate=True)
         if quiet:
             with contextlib.redirect_stdout(io.StringIO()):
                 return_code = run_dry(root, task, context)
@@ -1091,6 +1178,7 @@ def dispatch_queue_dry_run(root: Path, plan: dict[str, Any], quiet: bool = False
     except SystemExit as exc:
         return_code = int(exc.code) if isinstance(exc.code, int) else 2
         error = str(exc)
+        print(error, file=sys.stderr)
 
     receipt = {
         "created_at": utc_now(),
@@ -1147,20 +1235,34 @@ def proof_failure_count(proof: dict[str, Any]) -> int:
     return len(failed)
 
 
+class RunReplaced(SystemExit):
+    """The task was run again between the run a proof is wanted for and that proof."""
+
+
 def run_dispatch_proof(root: Path, receipt: dict[str, Any], receipt_path: Path, quiet: bool) -> int:
-    proof_return_code = 0
+    proof_return_code, why = 0, ""
     try:
-        proof_args = argparse.Namespace(check_acceptance=True, strict=True, summary=None)
+        proof_args = argparse.Namespace(check_acceptance=True, strict=True, summary=None, task_id=receipt["selected_task_id"],
+                                        run_id=Path(receipt["run_meta_path"]).parent.name if receipt.get("run_meta_path") else None)
         if quiet:
             with contextlib.redirect_stdout(io.StringIO()):
                 command_proof(proof_args)
         else:
             command_proof(proof_args)
+    except RunReplaced as exc:  # the packet on disk, if any, is about another run
+        print(exc, file=sys.stderr)
+        receipt.update(proof_ran=False, proof_return_code=2, error=str(exc))
+        write_json(receipt_path, receipt)
+        return 2
     except SystemExit as exc:
-        proof_return_code = int(exc.code) if isinstance(exc.code, int) else 2
+        proof_return_code, why = int(exc.code) if isinstance(exc.code, int) else 2, str(exc)
 
-    proof_path = active_or_legacy_artifact_path(root, PROOF_PACKET)
-    proof = read_json(proof_path)
+    proof_path = task_artifact_path(root, PROOF_PACKET, receipt["selected_task_id"])
+    proof = getattr(proof_args, "packet", None)  # what this proof wrote, never a packet that was there before
+    if proof is None:
+        receipt.update(proof_ran=False, proof_return_code=proof_return_code or 2, error=f"no proof was made: {why}")
+        write_json(receipt_path, receipt)
+        return proof_return_code or 2
     receipt.update(
         {
             "proof_ran": True,
@@ -1179,10 +1281,13 @@ def dispatch_queue_adapter(root: Path, plan: dict[str, Any], quiet: bool = False
     if not plan["items"]:
         raise SystemExit("No planned runnable tasks to dispatch.")
     selected = plan["items"][0]
+    with writers.task_lock(state_path(root), selected["task_id"]):  # one step from the start to the proof: the receipt is about this run
+        return _dispatch_queue_adapter(root, selected, quiet, run_proof)
+
+
+def _dispatch_queue_adapter(root: Path, selected: dict[str, Any], quiet: bool, run_proof: bool) -> dict[str, Any]:
     task_id = selected["task_id"]
     task = read_json(task_file_path(root, task_id))
-    write_task(root, task)
-    sync_active_artifact_mirrors(root, task_id)
 
     adapter = selected.get("expected_adapter", {})
     adapter_name = adapter.get("name")
@@ -1195,10 +1300,10 @@ def dispatch_queue_adapter(root: Path, plan: dict[str, Any], quiet: bool = False
     if not command or command == "dry-run":
         raise SystemExit("Queue dispatch selected adapter has no executable command.")
 
+    refuse_shared_files(root, task, adapter)  # before the task becomes the active one; decided for good when the worker starts
+    task, context = prepare_dispatch(root, task, activate=True)
+    authorization.require_command(root, task, command)
     require_model_bundle_if_needed(root, adapter_name)
-    context = read_json(active_or_legacy_artifact_path(root, CONTEXT_MANIFEST))
-    enforce_dependency_gate(root, task)
-    validate_runnable_task(task, context)
 
     started_at = utc_now()
     receipt = {
@@ -1237,6 +1342,7 @@ def dispatch_queue_adapter(root: Path, plan: dict[str, Any], quiet: bool = False
     append_event(root, "queue_dispatch_started", {"task_id": task_id, "adapter": adapter_name, "receipt_path": str(receipt_path)})
     append_notification(root, "queue_dispatch_started", task_id, queue_dispatch_notification_data(receipt))
 
+    earlier = (task.get("execution", {}).get("last_run") or {}).get("id")
     return_code: int
     error: str | None = None
     try:
@@ -1251,6 +1357,8 @@ def dispatch_queue_adapter(root: Path, plan: dict[str, Any], quiet: bool = False
 
     updated_task = read_json(task_file_path(root, task_id))
     last_run = updated_task.get("execution", {}).get("last_run") or {}
+    if last_run.get("id") == earlier:  # refused or deferred: no worker ran, and the earlier run is not this dispatch's
+        last_run = {}
     meta_path = last_run.get("meta_path")
     artifact_path = str(Path(meta_path).parent) if meta_path else None
     receipt.update(
@@ -1261,6 +1369,8 @@ def dispatch_queue_adapter(root: Path, plan: dict[str, Any], quiet: bool = False
             "error": error,
             "artifact_path": artifact_path,
             "run_meta_path": meta_path,
+            "tokens": last_run.get("tokens"),
+            "usage_status": last_run.get("usage_status"),
             "stdout_path": last_run.get("stdout_path"),
             "stderr_path": last_run.get("stderr_path"),
             "approval_status": updated_task.get("approval", {}).get("status"),
@@ -1369,11 +1479,21 @@ def command_new(args: argparse.Namespace) -> int:
             raise SystemExit("verification plan: " + "; ".join(bad))
         task["verification_plan"] = plan  # the orchestrator's own answers from its planning turn; no extra model call
     task["verification_config"] = {"level": args.level, "consequential": bool(args.consequential), "human_required_for": []}
+    if getattr(args, "max_usd", None) is not None:
+        task["execution"]["budget"]["max_usd"] = positive_usd(args.max_usd)
+    if getattr(args, "isolation", None) or (isolation.load(root) or {}).get("always"):
+        task["acceptance_checks"].insert(0, isolation.spec(root))  # before the checks that run files, which may leave some behind
+        if not task["deliverables"]:
+            raise SystemExit("A task that needs isolation must name its files with --deliverable: nothing else leaves the sandbox. Nothing was created.")
+    if boundary.context():  # created by a launched process (an MCP client, a worker): the success definition was not written by its owner
+        task["checks_authored_in"] = boundary.context()
     write_task(root, task)
     verify.freeze_contract(state_path(root), task, reason="created")  # the success definition is frozen before any dispatch
     sync_active_artifact_mirrors(root, task["id"])
     append_event(root, "task_created", {"task_id": task["id"], "goal": args.goal})
     print(f"Wrote {task_file_path(root, task['id'])}")
+    if any(c.get("type") == "isolation" for c in task["acceptance_checks"]):
+        print("Isolation: the worker runs only in the OpenShell sandbox. The check commands run on this machine: a check that executes files of the worker gives them your rights.")
     print(f"Active task: {task['id']}")
     return 0
 
@@ -1438,6 +1558,79 @@ def build_task_spec(
     }
 
 
+def positive_usd(value: float) -> float:
+    try:
+        return money.amount(value)
+    except ValueError:
+        raise SystemExit("--max-usd must be a number of dollars greater than 0") from None
+
+
+def command_budget(args: argparse.Namespace) -> int:
+    """Show a task's limits, or change them: a person's decision, recorded as a new version of the contract."""
+    root = current_root()
+    ensure_initialized(root)
+    task_id = args.task_id or active_task_id(root)
+    if args.max_tokens is not None or args.max_usd is not None:
+        boundary.require_authority("taskrail budget")
+        recover_interrupted(root, read_json(task_file_path(root, task_id)))
+        with writers.task_lock(state_path(root), task_id):
+            task = read_json(task_file_path(root, task_id))
+            if task.get("execution", {}).get("state") == "running":
+                raise SystemExit(f"task {task_id} is running; its limits cannot be changed now")
+            require_intact_contract(root, task)  # an edited task is not accepted along with the new limit
+            budget = task["execution"]["budget"]
+            if args.max_tokens is not None:
+                if args.max_tokens <= 0:
+                    raise SystemExit("--max-tokens must be greater than 0")
+                budget["max_tokens"] = args.max_tokens
+            if args.max_usd is not None:
+                budget["max_usd"] = positive_usd(args.max_usd)
+            if task["execution"].get("last_checkpoint"):
+                task["execution"]["last_checkpoint"]["limits_changed"] = True  # what it says about the old limit is history (verdict.of)
+            task["updated_at"] = utc_now()
+            save_task(root, task)
+            contract = verify.freeze_contract(state_path(root), task, reason=args.reason or "limits changed by the user", reseal=True)
+            append_event(root, "budget_changed", {"task_id": task_id, "budget": budget, "contract_version": contract["version"]})
+    task = read_json(task_file_path(root, task_id))
+    count_late_usage(root, task)
+    print(f"task: {task_id}")
+    print_use(task)
+    return 0
+
+
+def print_overrun(task: dict[str, Any]) -> None:
+    """Next to every verdict: passing the checks does not hide that a limit was passed, and passing a limit does not make correct work wrong."""
+    text = money.overrun_text(task.get("execution", {}))
+    if text:
+        print(f"{text}. This says nothing about the result: the verification above judges only the checks.")
+
+
+def print_use(task: dict[str, Any], prefix: str = "") -> None:
+    ex = task["execution"]
+    print(f"{prefix}tokens: {usagefile.line(ex, (ex.get('budget') or {}).get('max_tokens'))}")
+    if money.cap(ex) is not None or money.summary(ex)["usd"] is not None:
+        print(f"{prefix}cost: {money.line(ex)}")
+
+
+def over_budget(ex: dict[str, Any], return_code: int | None, output: str) -> tuple[str | None, str | None]:
+    """(what ended the run: "budget", "no_price", "over" (it had finished its turn, over the limit) or None; which limit is used up or was in the way, in words, or None). Only the worker's own
+    message with exit code 3 says that a limit stopped it: a used-up limit can go together with any other end."""
+    said = [x for x in output.splitlines() if re.match(r"STOPPED: (task (dollar|token) budget|.*cannot price this worker)", x)][-1:] if return_code == 3 else []
+    if said and "cannot price this worker" in said[0]:
+        return "no_price", said[0][len("STOPPED: "):]
+    ended = None if not said else "over" if "already ended" in said[0] else "budget"
+    tokens = (ex.get("budget") or {}).get("max_tokens")
+    refused = next((x[len("STOPPED: "):] for x in said if "next call" in x or "nothing was started" in x), None)
+    why = f". Refused before it started: {refused}" if refused else ""
+    if refused and "nothing was started" in refused and re.search(r"and \$?[^ ]*[1-9][^ ]* reserved", refused):
+        return ended, f"shared limit: another worker of the same run had reserved what was left{why}"
+    if any("dollar budget" in x for x in said) or not said and money.left(ex) == 0:
+        return ended, f"dollar limit: {money.line(ex)}{why}" + (" (noticed after the worker's turn had ended)" if any("already ended" in x for x in said) else "")
+    if said or tokens is not None and int(ex.get("tokens_used", 0) or 0) >= int(tokens):
+        return ended, f"token limit: {usagefile.line(ex, tokens)}{why}"
+    return None, None
+
+
 def command_tasks(args: argparse.Namespace) -> int:
     root = current_root()
     ensure_initialized(root)
@@ -1449,11 +1642,13 @@ def command_tasks(args: argparse.Namespace) -> int:
             active = active_task_id(root)
         except SystemExit:
             active = None
+        seen: dict[str, Any] = {}
         rows = [
             {
                 "id": task.get("id"),
                 "goal": task.get("goal"),
                 "state": task.get("execution", {}).get("state"),
+                **dict(zip(("verdict", "next_step"), verdict.of(state_path(root), root, task, policy, task.get("id") == active, seen))),
                 "worker_role": task.get("worker_role"),
                 "dependencies": task.get("dependencies", []),
                 "blocked_by": task_dependency_blockers(root, task, policy),
@@ -1469,7 +1664,8 @@ def command_tasks(args: argparse.Namespace) -> int:
                 marker = "*" if row["active"] else " "
                 blocked = f" blocked_by={len(row['blocked_by'])}" if row["blocked_by"] else ""
                 role = row["worker_role"] or "-"
-                print(f"{marker} {row['id']} [{row['state']}] ({role}){blocked} {row['goal']}")
+                print(f"{marker} {row['id']} [{row['verdict']}] ({role}){blocked} {row['goal']}")
+                print(f"    next: {row['next_step']}")
         return 0
 
     if args.tasks_command == "show":
@@ -1536,9 +1732,7 @@ def command_tasks(args: argparse.Namespace) -> int:
         path = task_file_path(root, args.task_id)
         if not path.exists():
             raise SystemExit(f"Unknown task id: {args.task_id}")
-        task = read_json(path)
-        write_task(root, task)
-        sync_active_artifact_mirrors(root, args.task_id)
+        select_task(root, args.task_id)
         append_event(root, "active_task_changed", {"task_id": args.task_id})
         print(f"Active task: {args.task_id}")
         return 0
@@ -1605,9 +1799,13 @@ def command_github(args: argparse.Namespace) -> int:
         context = read_json_optional(task_artifact_path(root, CONTEXT_MANIFEST, task_id))
         review = build_review_payload(root, proof, task)
         markdown = build_github_issue_export_markdown(task, context, proof, review)
+        if args.raw:
+            print(redact.RAW_WARNING, file=sys.stderr)
+        else:
+            markdown = redact.redact_text(markdown, root) + "\n<sub>" + redact.NOTICE.replace("<", "&lt;") + "</sub>\n"
         export_dir = state_path(root, EXPORTS_DIR)
         export_dir.mkdir(parents=True, exist_ok=True)
-        out = export_dir / f"github-issue-comment-{task_id}.md"
+        out = export_dir / f"github-issue-comment-{task_id}{'-raw' if args.raw else ''}.md"
         out.write_text(markdown, encoding="utf-8")
         append_event(root, "github_issue_exported", {"task_id": task_id, "path": str(out)})
         result = {"task_id": task_id, "path": str(out), "bytes": len(markdown.encode("utf-8"))}
@@ -1748,9 +1946,7 @@ def command_queue(args: argparse.Namespace) -> int:
             raise SystemExit("No runnable tasks.")
         selected = runnable[0]
         task_id = selected["id"]
-        task = read_json(task_file_path(root, task_id))
-        write_task(root, task)
-        sync_active_artifact_mirrors(root, task_id)
+        select_task(root, task_id)
         append_event(root, "queue_next_selected", {"task_id": task_id})
         if args.json:
             print(json.dumps({"selected": selected}, indent=2, sort_keys=True))
@@ -1784,7 +1980,7 @@ def command_queue(args: argparse.Namespace) -> int:
         snapshot = build_queue_snapshot(root)
         plan = build_queue_plan(root, snapshot, limit=1)
         if args.preflight:
-            preflight = build_queue_dispatch_preflight(plan, state_path(root, QUEUE_PLAN_FILE))
+            preflight = build_queue_dispatch_preflight(root, plan, state_path(root, QUEUE_PLAN_FILE))
             if args.json:
                 print(json.dumps(preflight, indent=2, sort_keys=True))
             else:
@@ -1898,7 +2094,7 @@ def command_queue(args: argparse.Namespace) -> int:
         if args.dispatches_command == "export":
             receipt_path = resolve_queue_dispatch_receipt_path(root, args.receipt)
             receipt = read_json(receipt_path)
-            payload = export_queue_dispatch_receipt(root, receipt_path, receipt)
+            payload = export_queue_dispatch_receipt(root, receipt_path, receipt, args.raw)
             if args.json:
                 print(json.dumps(payload, indent=2, sort_keys=True))
             else:
@@ -1999,7 +2195,12 @@ def should_exclude(path: Path, repo_root: Path) -> tuple[bool, str | None]:
 def command_context(args: argparse.Namespace) -> int:
     root = current_root()
     ensure_initialized(root)
-    repo = Path(args.repo).resolve()
+    context_path, manifest = write_context(root, getattr(args, "task_id", None), Path(args.repo).resolve(), args.max_file_bytes, args.max_excluded)
+    print(f"Wrote {context_path} with {manifest['included_count']} included files")
+    return 0
+
+
+def write_context(root: Path, task_id: str | None, repo: Path, max_file_bytes: int = 250_000, max_excluded: int = 200) -> tuple[Path, dict[str, Any]]:
     if not repo.exists() or not repo.is_dir():
         raise SystemExit(f"Repo path is not a directory: {repo}")
 
@@ -2016,8 +2217,8 @@ def command_context(args: argparse.Namespace) -> int:
             excluded.append({"path": rel, "reason": reason or "excluded"})
             continue
         size = path.stat().st_size
-        if size > args.max_file_bytes:
-            excluded.append({"path": rel, "reason": f"larger than {args.max_file_bytes} bytes"})
+        if size > max_file_bytes:
+            excluded.append({"path": rel, "reason": f"larger than {max_file_bytes} bytes"})
             continue
         included.append(
             {
@@ -2034,15 +2235,15 @@ def command_context(args: argparse.Namespace) -> int:
         "included_count": len(included),
         "excluded_count": len(excluded),
         "included_bytes": total_bytes,
-        "max_file_bytes": args.max_file_bytes,
+        "max_file_bytes": max_file_bytes,
         "included": included,
-        "excluded": excluded[: args.max_excluded],
-        "excluded_truncated": max(0, len(excluded) - args.max_excluded),
+        "excluded": excluded[:max_excluded],
+        "excluded_truncated": max(0, len(excluded) - max_excluded),
     }
-    task = read_task(root)
+    task = chosen_task(root, task_id)
     context_path = task_artifact_path(root, CONTEXT_MANIFEST, task["id"])
     write_json(context_path, manifest)
-    mirror_file(context_path, state_path(root, CONTEXT_MANIFEST))
+    mirror_active(root, task["id"], CONTEXT_MANIFEST, context_path)
     append_event(
         root,
         "context_manifest_created",
@@ -2052,8 +2253,7 @@ def command_context(args: argparse.Namespace) -> int:
             "excluded_count": len(excluded),
         },
     )
-    print(f"Wrote {context_path} with {len(included)} included files")
-    return 0
+    return context_path, manifest
 
 
 def pid_alive(pid) -> bool:
@@ -2091,18 +2291,47 @@ def pid_alive(pid) -> bool:
     return True
 
 
+def runner_is_gone(ex: dict[str, Any]) -> bool:
+    """False when the runner is alive, or was started on another machine (cannot tell)."""
+    host = ex.get("runner_host")
+    return not (ex.get("runner_pid") is None or (host and host != platform.node()) or pid_alive(ex.get("runner_pid")))
+
+
+def count_late_usage(root: Path, task: dict[str, Any]) -> None:
+    """The worker of an interrupted run may live on and report more. Changes only this copy of the task: the next run saves it."""
+    if (task.get("execution") or {}).get("interrupted_usage"):
+        usagefile.late(task["execution"], task_artifact_dir(root, task["id"]) / ARTIFACTS_DIR)
+        usagefile.late(task["execution"].get("money") or {}, task_artifact_dir(root, task["id"]) / ARTIFACTS_DIR, money.FILE)
+
+
 def recover_interrupted(root: Path, task: dict[str, Any]) -> dict[str, Any]:
     """A run marks the task 'running' and records the runner's pid. If the runner died (kill -9, reboot, power loss) the task would stay
     'running' forever and look busy. Detect that, record it as an event and a checkpoint, and leave the task re-runnable.
     Never touches a run whose runner is still alive."""
     ex = task.get("execution", {})
     if ex.get("state") != "running":
+        count_late_usage(root, task)
         return task
-    host = ex.get("runner_host")
-    if ex.get("runner_pid") is None or (host and host != platform.node()) or pid_alive(ex.get("runner_pid")):
-        return task  # alive, or started on another machine (cannot tell): leave it alone
+    if not runner_is_gone(ex):
+        return task
+    try:
+        with writers.task_lock(state_path(root), task["id"], wait=0):
+            stored = read_json(task_file_path(root, task["id"]))  # another command may have recovered it, or started it again, meanwhile
+            return _record_interrupted(root, stored) if stored.get("execution", {}).get("state") == "running" and runner_is_gone(stored["execution"]) else stored
+    except writers.TaskBusy:
+        return task
+
+
+def _record_interrupted(root: Path, task: dict[str, Any]) -> dict[str, Any]:
+    ex = task["execution"]
+    writers.clean(root, state_path(root))
     now = utc_now()
     ex["state"] = "interrupted"
+    run_id = ex.get("current_run_id")
+    if run_id:  # what the worker had reported by then was spent; the rest is unknown. Counted once, by run id
+        usage = usagefile.read(task_artifact_dir(root, task["id"]) / ARTIFACTS_DIR / run_id / "usage.json", stopped=True)
+        usagefile.interrupted(ex, run_id, usage)
+        money.book(ex, run_id, task_artifact_dir(root, task["id"]) / ARTIFACTS_DIR / run_id, usage, interrupted=True)
     ex["last_checkpoint"] = {
         "timestamp": now,
         "latest_action": "run interrupted: the runner process is gone",
@@ -2113,40 +2342,108 @@ def recover_interrupted(root: Path, task: dict[str, Any]) -> dict[str, Any]:
         "idle_or_looping_signal": False,
     }
     task["updated_at"] = now
-    write_task(root, task)
+    save_task(root, task)
     append_event(root, "run_interrupted", {"task_id": task["id"], "run_id": ex.get("current_run_id"), "runner_pid": ex.get("runner_pid"), "worker_pid": ex.get("worker_pid")})
     append_notification(root, "task_interrupted", task["id"], {"state": "interrupted", "run_id": ex.get("current_run_id")})
     return task
 
 
-def require_intact_contract(root: Path, task: dict[str, Any]) -> None:
+def require_intact_contract(root: Path, task: dict[str, Any], freeze: bool = True) -> None:
     """Freeze legacy tasks on first use; refuse to dispatch when the success definition was edited after freezing."""
     state = state_path(root)
     if not verify.latest_contract(state, task["id"]):
-        verify.freeze_contract(state, task, reason="frozen at first dispatch (task predates contracts)")
+        if freeze:
+            verify.freeze_contract(state, task, reason="frozen at first dispatch (task predates contracts)")
         return
     probs = [p for p in verify.contract_problems(state, task) if "task definition changed" in p or "own hash" in p or "seal" in p]
     if probs:
         raise SystemExit("Refusing to dispatch: " + "; ".join(probs))
 
 
-def command_run(args: argparse.Namespace) -> int:
-    root = current_root()
-    ensure_initialized(root)
-    task = recover_interrupted(root, read_task(root))
+def prepare_dispatch(root: Path, task: dict[str, Any], activate: bool = False, make_context: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Every check that must hold before a task is started, for `run` and `queue dispatch` alike. Returns (task, context).
+    activate=True makes the task the active one, but only after it is known not to be running: its files belong to that run."""
+    task = recover_interrupted(root, task)
     if task.get("execution", {}).get("state") == "running":
         raise SystemExit(f"task {task['id']} is already running (runner pid {task['execution'].get('runner_pid')}); wait for it or stop it first")
-    context = read_json(active_or_legacy_artifact_path(root, CONTEXT_MANIFEST))
-
+    if activate:
+        select_task(root, task["id"])
+    manifest = task_manifest_path(root, task)
+    if make_context and not manifest.exists():  # only a missing list is made; an existing one is never replaced here
+        enforce_dependency_gate(root, task)
+        require_intact_contract(root, task)
+        made = write_context(root, task["id"], root)[1]
+        print(f"No context list yet: created one ({made['included_count']} files).")
+    context = read_json(manifest)
     enforce_dependency_gate(root, task)
     validate_runnable_task(task, context)
     require_intact_contract(root, task)
+    return task, context
+
+
+def refuse_shared_files(root: Path, task: dict[str, Any], adapter: dict[str, Any]) -> None:
+    why = writers.refusal(root, state_path(root), task["id"], adapter.get("name"), adapter.get("command"))
+    if why:
+        raise SystemExit(why)
+
+
+def dispatch_refusals(root: Path, selected: dict[str, Any]) -> list[str]:
+    """What `queue dispatch` would refuse for this planned task, found without writing anything. Uses the same checks as prepare_dispatch."""
+    out: list[str] = []
+    task = read_json(task_file_path(root, selected["task_id"]))
+    ex = task.get("execution", {})
+    if ex.get("state") == "running" and not runner_is_gone(ex):
+        out.append(f"task {task['id']} is already running (runner pid {ex.get('runner_pid')})")
+    adapter = selected.get("expected_adapter") or {}
+    if adapter.get("name") in {None, "", "dry-run", "shell"} or adapter.get("command") == "dry-run":
+        out.append("queue dispatch needs a named adapter with a command; shell and dry-run are not dispatched")
+    own = task_artifact_path(root, CONTEXT_MANIFEST, task["id"])
+    with writers.active_lock(state_path(root)):
+        manifest = own if own.exists() or active_task_id(root) != task["id"] else state_path(root, CONTEXT_MANIFEST)
+        context = read_json(manifest) if manifest.exists() else None
+    budget = ex.get("budget") or {}
+
+    count_late_usage(root, task)
+
+    def tokens_left() -> None:
+        if budget.get("max_tokens") is not None and int(ex.get("tokens_used", 0)) >= int(budget["max_tokens"]):
+            raise SystemExit(f"token budget exhausted ({ex.get('tokens_used')} of {budget['max_tokens']} tokens used)")
+        if money.left(ex) == 0:
+            raise SystemExit(f"dollar budget exhausted ({money.line(ex)})")
+
+    for check in (lambda: enforce_dependency_gate(root, task), lambda: validate_runnable_task(task, context) if context else None,
+                  lambda: require_intact_contract(root, task, freeze=False), tokens_left, lambda: refuse_shared_files(root, task, adapter),
+                  lambda: authorization.require_command(root, task, adapter.get("command"))):
+        try:
+            check()
+        except SystemExit as exc:
+            out.append(str(exc))
+    return out
+
+
+def chosen_task(root: Path, task_id: str | None) -> dict[str, Any]:
+    """The task named with --task, else the active one."""
+    return read_json(task_file_path(root, task_id)) if task_id else read_task(root)
+
+
+@one_at_a_time
+def command_run(args: argparse.Namespace) -> int:
+    root = current_root()
+    task, context = prepare_dispatch(root, chosen_task(root, args.locked_task), activate=bool(getattr(args, "task_id", None)), make_context=True)
 
     if args.dry:
         return run_dry(root, task, context)
 
     if not args.adapter:
         raise SystemExit("Use --dry or provide --adapter <name> for a controlled live command run.")
+
+    if args.instructions is not None:  # the worker agent the user approved; the text never reaches a shell
+        if args.command or args.adapter not in ("shell", "openclaw"):
+            raise SystemExit("--instructions goes with the approved worker: use it without --command and with --adapter shell.")
+        note = task_artifact_dir(root, task["id"]) / f"instructions-{time.time_ns()}.txt"
+        note.parent.mkdir(parents=True, exist_ok=True)
+        note.write_text(args.instructions, encoding="utf-8")
+        return run_adapter(root, task, context, adapter="openclaw", command=authorization.worker_command(root, task, note), authorized=True)
 
     require_model_bundle_if_needed(root, args.adapter)
 
@@ -2286,15 +2583,42 @@ def run_dry(root: Path, task: dict[str, Any], context: dict[str, Any]) -> int:
 
 def _record_worker_pid(root: Path, task: dict[str, Any], pid: int) -> None:
     task["execution"]["worker_pid"] = pid
-    write_task(root, task)
+    save_task(root, task)
 
 
-def run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adapter: str, command: str) -> int:
+def run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adapter: str, command: str, authorized: bool = False) -> int:
+    boxed = isolation.required(root, task)
+    if boxed and not authorized:
+        raise SystemExit("Isolation required: this task may run only in an OpenShell sandbox, and this command would run on this machine. Nothing was started. "
+                         "Start the approved worker agent instead: --instructions, without --command.")
+    if not authorized:
+        authorization.require_command(root, task, command)  # every live worker start, `run` and queue alike, passes here
+    run_id = f"run-{time.time_ns()}-{uuid.uuid4().hex[:8]}"  # unique also between projects and machines whose receipts are read together
+    seen = (task.get("execution", {}).get("last_run") or {}).get("id")
+    with isolation.turn(root, task), writers.task_lock(state_path(root), task["id"]), writers.claim(root, state_path(root), task["id"], run_id, max(0.1, float(task["execution"]["budget"]["max_minutes"]) * 60), adapter, command,
+                       task_artifact_path(root, BUNDLE_DIR, task["id"])) as held:
+        if held.cwd != root and not authorized and authorization.from_agent():
+            authorization.require_same_files(root, held.cwd, command, task["id"])
+        stored = read_json_optional(task_file_path(root, task["id"]))
+        if stored and (stored.get("execution", {}).get("last_run") or {}).get("id") != seen:
+            raise SystemExit(f"task {task['id']} was run by another command a moment ago. Nothing was started; look at the result, then run it again if needed.")
+        code = _run_adapter(root, task, context, adapter, command, authorized, run_id, held)
+    if not is_active(root, task["id"]):
+        print(f"note: this task is not the active one now. For this one use: taskrail proof --task {task['id']} --check-acceptance --strict")
+    return code
+
+
+def _run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adapter: str, command: str, authorized: bool, run_id: str, held: writers.Claim) -> int:
     budget = task["execution"]["budget"]
     timeout_seconds = max(0.1, float(budget["max_minutes"]) * 60)
     max_tokens = budget.get("max_tokens")
     tokens_used = int(task["execution"].get("tokens_used", 0))
-    if max_tokens is not None and tokens_used >= int(max_tokens):
+    spent = f"token budget exhausted ({tokens_used} of {max_tokens} tokens used)" if max_tokens is not None and tokens_used >= int(max_tokens) else \
+        f"dollar budget exhausted ({money.line(task['execution'])})" if money.left(task["execution"]) == 0 else None
+    if spent:
+        unpriced = (task["execution"].get("last_run") or {}).get("cost_note")
+        if unpriced:
+            print(unpriced)
         # refuse to start: the task already spent its token budget in earlier runs
         task["execution"]["state"] = "blocked"
         task["execution"]["last_checkpoint"] = {
@@ -2302,18 +2626,19 @@ def run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adapt
             "latest_action": "run refused before start",
             "new_durable_state_produced": False,
             "artifacts_touched": [],
-            "observed_blocker": f"token budget exhausted ({tokens_used} of {max_tokens} tokens used)",
-            "next_intended_action": "human review or raise --max-tokens",
+            "observed_blocker": spent,
+            "next_intended_action": "human review, then `taskrail budget` with a higher limit",
             "idle_or_looping_signal": False,
         }
         task["updated_at"] = utc_now()
-        write_task(root, task)
-        append_notification(root, "task_blocked", task["id"], {"state": "blocked", "observed_blocker": "token budget exhausted"})
-        append_event(root, "worker_refused", {"task_id": task["id"], "reason": "token budget exhausted", "tokens_used": tokens_used})
-        print(f"Run refused: token budget exhausted ({tokens_used} of {max_tokens} tokens used).")
+        save_task(root, task)
+        append_notification(root, "task_blocked", task["id"], {"state": "blocked", "observed_blocker": spent.partition(" (")[0]})
+        append_event(root, "worker_refused", {"task_id": task["id"], "reason": spent.partition(" (")[0], "tokens_used": tokens_used})
+        if money.overrun_text(task["execution"]):
+            print(money.overrun_text(task["execution"]))
+        print(f"Run refused: {spent}. Nothing was started.\n" + how_to_continue(task, spent))
         return 2
     started_at = utc_now()
-    run_id = f"run-{time.time_ns()}"
     artifact_dir = task_artifact_dir(root, task["id"]) / ARTIFACTS_DIR / run_id
     artifact_dir.mkdir(parents=True, exist_ok=True)
     stdout_path = artifact_dir / "stdout.txt"
@@ -2323,12 +2648,78 @@ def run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adapt
     # Workers that can count tokens (e.g. taskrail-router) read the remaining budget from
     # TASKRAIL_MAX_TOKENS, stop before a call that would exceed it, and write {"tokens": N} to
     # TASKRAIL_USAGE_FILE. TaskRail adds N to task.execution.tokens_used and refuses later runs at the cap.
-    worker_env = dict(os.environ)
-    worker_env["TASKRAIL_USAGE_FILE"] = str(usage_path)
+    # The worker is on the other side of the trust boundary: it never inherits the signing key or seal directory,
+    # and it is marked so that `approve` and other human decisions refuse to run inside it (taskrail/boundary.py).
+    worker_env = boundary.child_env("worker", extra={"TASKRAIL_USAGE_FILE": str(usage_path), **held.env})
     worker_env.setdefault("PYTHONIOENCODING", "utf-8")
+    worker_env["TASKRAIL_RUN_SECONDS"] = str(max(1, round(timeout_seconds)))  # for the approved OpenClaw agent, see authorization.worker_argv
+    worker_env.pop("TASKRAIL_AGENT_SESSION", None)
+    session = authorization.agent_session(task["id"], f"taskrail-{uuid.uuid4().hex[:10]}") if adapter == "openclaw" else None  # known here, so that it can be ended when the run is over
+    if session:
+        worker_env["TASKRAIL_AGENT_SESSION"] = session["id"]
+    # `taskrail-usage-wrap` stands next to this Python. A server started by its full path has not got that folder on PATH.
+    # Last, so that it never replaces a program the user already has.
+    worker_env["PATH"] = os.pathsep.join(p for p in (worker_env.get("PATH"), os.path.dirname(sys.executable)) if p)
     if max_tokens is not None:
-        worker_env["TASKRAIL_MAX_TOKENS"] = str(int(max_tokens) - tokens_used)
+        worker_env["TASKRAIL_MAX_TOKENS"] = str(max(0, int(max_tokens) - tokens_used))
+    worker_env.pop(money.LIMIT, None)
+    if money.left(task["execution"]) is not None:
+        worker_env[money.LIMIT] = f"{money.left(task['execution']) / 1e6:.6f}"
+        warning = dollar_warning(command, adapter)
+        if warning:
+            print(warning, file=sys.stderr, flush=True)
 
+    # Optional Zen hardware diagnostics (advisory unless TASKRAIL_ZEN=enforce). Absent or incompatible Zen: no change.
+    from . import zen as zenmod
+    zen_mode, zen_rec, zen_t0 = zenmod.mode(), None, time.perf_counter()
+    if zen_mode != "off":
+        zen_rec = zenmod.check(workers=1, workspace=root)
+        zen_rec["run_id"] = run_id
+        zen_rec["economic"] = zenmod.economic_allowance(task)
+        defer = None
+        if zen_mode == "enforce":
+            if not zen_rec.get("available"):
+                defer = f"hardware limit unavailable ({zen_rec.get('reason')})"
+            elif zen_rec["economic"]["remaining"] is None:
+                defer = "economic authorization unavailable (" + zen_rec["economic"]["unknown"][0] + ")"
+            elif zen_rec["economic"]["remaining"] <= 0:
+                defer = "economic authorization exhausted"
+        zen_rec["integration_ms"] = round((time.perf_counter() - zen_t0) * 1000, 1)
+        if defer:
+            zen_rec.update(used="deferred before start", deferred=defer)
+            write_json(meta_path, {"run_id": run_id, "adapter": adapter, "command": command, "state": "deferred", "zen": zen_rec})
+            append_event(root, "worker_deferred", {"task_id": task["id"], "run_id": run_id, "reason": defer})
+            print(f"Run deferred (TASKRAIL_ZEN=enforce): {defer}. Nothing was started. Set TASKRAIL_ZEN=auto for advisory mode.", file=sys.stderr)
+            return zenmod.EXIT_DEFER
+        if zen_mode == "enforce":
+            zen_rec["used"] = "enforced: the worker runs under `zen queue` (waits for headroom, reserves it)"
+        elif zen_rec.get("available"):
+            zen_rec["used"] = "advisory: recorded only, nothing waited or reserved"
+            if zen_rec["decision"] == "wait":
+                print(f"zen (advisory): {zen_rec['workers_fit']} of 1 worker fits now ({', '.join(zen_rec.get('reasons') or []) or 'low headroom'}); "
+                      "running anyway. TASKRAIL_ZEN=enforce waits for headroom instead.", file=sys.stderr)
+        else:
+            zen_rec["used"] = "not used: " + str(zen_rec.get("reason"))
+
+    if not authorized:
+        authorization.require_command(root, task, command)  # again: the hardware probe above can take seconds
+    unclosed = close_sessions(root, task)
+    if unclosed:
+        held.never_ran()
+        print(f"Run refused: {unclosed}", file=sys.stderr)
+        return 2
+    box = None
+    if isolation.required(root, task):
+        try:
+            box = isolation.prepare(root, task, context, session, worker_env)
+        except (isolation.Problem, OSError) as exc:
+            held.never_ran()
+            append_event(root, "worker_refused", {"task_id": task["id"], "reason": f"isolation required: {exc}"})
+            print(f"Isolation required, but not available: {exc}. Nothing was started, and nothing runs outside the sandbox instead. See: taskrail isolate --check", file=sys.stderr)
+            return 2
+        session["isolated"] = True
+    source = authorization.begin(root, task, None if authorized else command, held.cwd)
+    before = json.loads(json.dumps(task["execution"]))
     task["execution"]["state"] = "running"
     task["execution"]["adapter"] = adapter
     task["execution"]["agent_command"] = command
@@ -2336,37 +2727,104 @@ def run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adapt
     task["execution"]["runner_pid"] = os.getpid()
     task["execution"]["runner_host"] = platform.node()
     task["execution"].pop("worker_pid", None)
+    if session:  # before the start: if TaskRail is killed, the next run or check still ends this session
+        task["execution"]["open_sessions"] = [session]
     task["updated_at"] = started_at
-    write_task(root, task)
+    save_task(root, task)
     append_event(root, "worker_started", {"task_id": task["id"], "adapter": adapter, "run_id": run_id})
 
     killed = False
+    run_t0 = time.perf_counter()
     try:
-        from .shell import run_tree  # on timeout the whole worker tree is killed, never just the shell
-        completed = run_tree(command, shell=True, cwd=root, env=worker_env, timeout=timeout_seconds,
-                             on_start=lambda pid: _record_worker_pid(root, task, pid))
+        from .shell import run_tree, shell_argv  # on timeout the whole worker tree is killed, never just the shell
+        worker_argv, worker_shell, _label = shell_argv(command)  # same executor as acceptance checks (issue #5)
+        if zen_mode == "enforce" and zen_rec and zen_rec.get("available"):
+            if worker_shell:  # Zen runs an argv, never a shell string: name the platform shell explicitly
+                worker_argv = ["cmd", "/c", command] if os.name == "nt" else ["/bin/sh", "-c", command]
+            # the queue may wait: at its turn the gate checks that this run still exists and, for an agent, the permission again
+            worker_argv = authorization.launch_argv(task, command, project=root, agent=authorization.from_agent() and not authorized, source=source)
+            worker_argv, worker_shell = zenmod.queue_argv(zen_rec["zen_path"], run_id, worker_argv, zen_rec["mib"], zen_rec["cores"], zenmod.wait_s()), False
+        # launched with the worker's own environment (signing credentials removed); nothing it starts outlives it
+        completed = run_tree(worker_argv, shell=worker_shell, cwd=held.cwd, env=worker_env, timeout=timeout_seconds,
+                             on_start=lambda pid: (held.worker(pid), _record_worker_pid(root, task, pid)))
         return_code = completed.returncode
         stdout = completed.stdout
         stderr = completed.stderr
+        lifecycle = completed
     except subprocess.TimeoutExpired as exc:
         killed = True
         return_code = None
         stdout = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode(errors="replace")
         stderr = exc.stderr if isinstance(exc.stderr, str) else (exc.stderr or b"").decode(errors="replace")
+        lifecycle = exc
+    leftover = list(getattr(lifecycle, "leftover", None) or [])
+    containment = getattr(lifecycle, "containment", None)
+    if leftover and not killed:
+        print(f"note: the worker exited but left {len(leftover)} process(es) running "
+              f"({', '.join(sorted({x.get('name') or '?' for x in leftover})[:5])}); "
+              + ("they were stopped (set TASKRAIL_KEEP_BACKGROUND=1 to allow background processes)." if getattr(lifecycle, "leftover_stopped", False)
+                 else "not all of them could be found and stopped here; look for them yourself." if any(x.get("pid") is None for x in leftover)
+                 else "they were left running (TASKRAIL_KEEP_BACKGROUND is set)."), file=sys.stderr)
 
     stdout_path.write_text(stdout or "", encoding="utf-8")
     stderr_path.write_text(stderr or "", encoding="utf-8")
+    run_elapsed = round(time.perf_counter() - run_t0, 3)
+    zen_receipt = None
+    if zen_mode == "enforce" and zen_rec and zen_rec.get("available"):
+        zen_receipt = zenmod.receipt_for(zen_rec["zen_path"], run_id)
+        if zen_receipt and zen_receipt.get("status") == "timeout":  # Zen never launched it: deferred, not a worker failure
+            held.never_ran()
+            zen_rec.update(used="deferred by zen queue (no headroom within the wait)", deferred="no hardware headroom", receipt=zen_receipt)
+            task["execution"]["state"] = "draft" if task["execution"].get("state") == "running" else task["execution"]["state"]
+            task["execution"].pop("current_run_id", None)
+            save_task(root, task)
+            write_json(meta_path, {"run_id": run_id, "adapter": adapter, "command": command, "state": "deferred", "zen": zen_rec})
+            append_event(root, "worker_deferred", {"task_id": task["id"], "run_id": run_id, "reason": "zen queue: no headroom"})
+            print(f"Run deferred: Zen found no hardware headroom within {zenmod.wait_s():.0f} s. Nothing ran.", file=sys.stderr)
+            return zenmod.EXIT_DEFER
 
-    run_tokens = None
-    if usage_path.exists():
-        try:
-            run_tokens = int(json.loads(usage_path.read_text(encoding="utf-8")).get("tokens", 0))
-        except (ValueError, TypeError, AttributeError):
-            run_tokens = None
-    if run_tokens is not None:
-        tokens_used += run_tokens
-        task["execution"]["tokens_used"] = tokens_used
+    refused = authorization.refusal_file(usage_path)
+    if refused.exists():  # the permission ended between the request and the start
+        reason = refused.read_text(encoding="utf-8")
+        held.never_ran()
+        task["execution"] = {**before, "state": "draft" if before.get("state") == "running" else before.get("state", "draft")}
+        task["execution"].pop("current_run_id", None)
+        save_task(root, task)
+        write_json(meta_path, {"run_id": run_id, "adapter": adapter, "command": command, "state": "refused", "reason": reason, "zen": zen_rec})
+        append_event(root, "worker_refused", {"task_id": task["id"], "run_id": run_id, "reason": reason})
+        print(f"Run refused before the worker started. {reason}", file=sys.stderr)
+        return 2
 
+    if session:
+        authorization.saw_session(session, stdout)
+        task["execution"]["open_sessions"] = [session]
+        unclosed = close_sessions(root, task, box and (lambda key: isolation.collect(root, held.cwd, task, box, key, run_id, artifact_dir, (started_at, utc_now()), worker_env)))
+        if unclosed:
+            print("note: " + unclosed, file=sys.stderr)
+
+    # The token count comes from the worker itself, so it is checked before it is believed. A report that cannot be
+    # true (negative, not a number) never lowers the total: on a capped task it uses up the rest of the budget, so the
+    # next run is refused until a human looks. A worker that reports nothing is not counted at all, which is why the cap
+    # binds only reporting workers; that is recorded per run instead of being silently treated as zero.
+    usage = usagefile.read(usage_path, stopped=killed)
+    run_tokens, usage_problem = usage["tokens"], usage["problem"]
+    usagefile.tidy(usage_path)
+    usagefile.book(task["execution"], run_id, usage, max_tokens)
+    cost = money.book(task["execution"], run_id, artifact_dir, usage, stopped=killed)
+    count_late_usage(root, task)
+    tokens_used = int(task["execution"].get("tokens_used", 0) or 0)
+    if usage_problem:
+        print(f"warning: the worker's token report was rejected ({usage_problem})."
+              + (" The task's remaining token budget is treated as used; after a review, `taskrail budget --max-tokens N` allows more." if max_tokens is not None else ""), file=sys.stderr)
+    elif usage["status"] == "unreported":
+        print("note: this worker reported no token usage, so its use is unknown" + (" and nothing was counted against --max-tokens. The token cap binds only "
+              "workers that report (taskrail-router, taskrail-usage-wrap); the time limit still applied." if max_tokens is not None else ".")
+              + ' A script that calls no model can say so: write {"tokens": 0} to the file named by TASKRAIL_USAGE_FILE (docs/WORKER_USAGE.md).', file=sys.stderr)
+
+    held.deliver("the worker was stopped at its time limit" if killed else f"the worker ended with exit code {return_code}" if return_code else None)
+    if held.discarded:
+        print(f"note: the worker also changed {len(held.discarded)} path(s) that the task did not declare; they were discarded with its private copy: "
+              + ", ".join(held.discarded[:5]), file=sys.stderr)
     state, checkpoint = classify_run_result(
         task=task,
         command=command,
@@ -2377,6 +2835,25 @@ def run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adapt
         stdout_path=stdout_path,
         stderr_path=stderr_path,
     )
+    if held.conflict:
+        state = "blocked"
+        checkpoint.update(observed_blocker=f"conflict: {held.conflict}", new_durable_state_produced=False, next_intended_action="run the task again")
+        print(f"Conflict: {held.conflict}.", file=sys.stderr)
+    elif held.undelivered:
+        if state not in {"killed", "blocked"}:
+            state = "blocked"
+            checkpoint.update(observed_blocker=held.undelivered, new_durable_state_produced=False, next_intended_action="run the task again")
+        print(f"Private copy: {held.undelivered}.", file=sys.stderr)
+    error = verdict.error_line(stdout, stderr) if return_code else ""
+    cost_note = next((x for x in (stderr or "").splitlines() if x.startswith("note: the cost of this run is unknown: ")), None)
+    if cost_note and cost and cost["charged"]:
+        cost_note = f"{cost_note[:400]} Counted against the dollar limit for it: {money.usd(cost['charged'])}."
+    cause, over = (None, over_budget(task["execution"], None, "")[1]) if killed else over_budget(task["execution"], return_code, (stdout or "") + "\n" + (stderr or ""))
+    if cause == "no_price":
+        checkpoint.update(observed_blocker=over, next_intended_action="give the worker a model with a known price")
+    elif cause:
+        checkpoint.update(observed_blocker=f"over budget: {over}", next_intended_action="review what was done, then `taskrail budget` with a higher limit")
+    copied = {} if held.cwd == root else {"private_copy": True, "discarded_changes": held.discarded[:50], "discarded_count": len(held.discarded), "conflict": held.conflict, "not_delivered": held.undelivered}
     task["execution"]["state"] = state
     task["execution"]["last_checkpoint"] = checkpoint
     task["execution"]["last_run"] = {
@@ -2386,14 +2863,26 @@ def run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adapt
         "started_at": started_at,
         "finished_at": checkpoint["timestamp"],
         "return_code": return_code,
+        "ended": "time_limit" if killed else cause if cause else "crashed" if return_code else "finished",
+        **({"error": error} if error else {}),
+        **({"limit": over} if over and cause != "no_price" else {}),
         "stdout_path": str(stdout_path),
         "stderr_path": str(stderr_path),
         "meta_path": str(meta_path),
         "tokens": run_tokens,
         "tokens_reported": run_tokens is not None,
+        "usage_status": usage["status"],
+        "usd": cost["tokens"] / 1e6 if cost and cost["tokens"] is not None else None,
+        "usd_status": cost["status"] if cost else None,
+        "billing": cost["billing"] if cost else None,
+        **({"cost_note": cost_note[:500]} if cost_note else {}),
+        **({"limit_reached": over} if over and cause != "no_price" else {}),
+        **({"usage_problem": usage_problem} if usage_problem else {}),
+        **({"leftover_processes": leftover[:20]} if leftover else {}),
+        **copied,
     }
     task["updated_at"] = checkpoint["timestamp"]
-    write_task(root, task)
+    save_task(root, task)
 
     meta = {
         "run_id": run_id,
@@ -2408,11 +2897,33 @@ def run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adapt
         "stderr_path": str(stderr_path),
         "context_included_files": context["included_count"],
         "tokens": run_tokens,
+        "usage_status": usage["status"],
         "tokens_used_total": tokens_used,
         "max_tokens": max_tokens,
+        "cost": money.summary(task["execution"]),
+        **({"limit_reached": over} if over and cause != "no_price" else {}),
+        "over_budget": money.overrun(task["execution"]),
+        "usage_problem": usage_problem,
+        "process_containment": containment,
+        "leftover_processes": leftover[:20],
+        **copied,
     }
+    if zen_rec is not None:
+        meta["zen"] = zen_rec
+        meta["resources"] = {  # only what was actually measured; None = not measured
+            "tokens": run_tokens,
+            "usd": _usage_usd(usage_path),
+            "elapsed_s": run_elapsed,
+            "scheduling_delay_s": zen_receipt.get("wait_s") if zen_receipt else None,
+            "tree_peak_bytes": zen_receipt.get("peak_bytes") if zen_receipt else None,
+            "cpu_s": zen_receipt.get("cpu_s") if zen_receipt else None,
+            "interrupted": (zen_receipt.get("status") in ("interrupted", "signal", "cancelled")) if zen_receipt else None,
+            "source": "zen queue receipt" if zen_receipt else "taskrail only (advisory mode does not measure the process tree)",
+        }
+        if zen_receipt:
+            zen_rec["receipt"] = zen_receipt
     write_json(meta_path, meta)
-    mirror_dir(artifact_dir, state_path(root, ARTIFACTS_DIR, run_id))
+    mirror_active(root, task["id"], f"{ARTIFACTS_DIR}/{run_id}", artifact_dir)
     if state in {"blocked", "looping", "killed"}:
         append_notification(
             root,
@@ -2429,8 +2940,91 @@ def run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adapt
         "worker_finished",
         {"task_id": task["id"], "run_id": run_id, "state": state, "return_code": return_code},
     )
-    print(f"Worker run {run_id} finished as {state}. Artifacts: {artifact_dir}")
+    named = "" if is_active(root, task["id"]) else f" --task {task['id']}"
+    print(verdict.ending(state, return_code, killed, timeout_seconds, error, stderr_path, named, checkpoint.get("observed_blocker"), cause))
+    print(f"Run {run_id}. Artifacts: {artifact_dir}")
+    print(f"Worker tokens reported for this task so far: {usagefile.line(task['execution'], max_tokens)}")
+    if money.cap(task["execution"]) is not None or money.summary(task["execution"])["usd"] is not None:
+        print(f"Worker cost of this task so far: {money.line(task['execution'])}")
+    if cost_note:
+        print(cost_note)
+    if over and cause != "no_price":
+        unfinished = (killed or bool(return_code)) and "turn had ended" not in over
+        passed = money.overrun_text(task["execution"])
+        if passed:
+            print(passed)
+        how = "STOPPED at the time limit. Also used up: the" if killed else "STOPPED at the" if cause and cause != "over" else \
+            f"The worker ended with exit code {return_code}. Also used up: the" if return_code and cause != "over" else "The worker had ended by itself. " + ("Went over the" if cause else "Used up: the")
+        print(f"{how} {over}")
+        print(("The worker did not finish. " if unfinished else "") + ("What it had changed was not taken into the project. " if held.undelivered or held.conflict
+              else "What it had changed is in the project. ") + f"Nothing of it is verified yet; see what works: taskrail proof --task {task['id']} --check-acceptance --strict")
+        print(how_to_continue(task, over))
     return 2 if state in {"blocked", "looping", "killed"} else 0
+
+
+def dollar_warning(command: str, adapter: str = "shell") -> str | None:
+    """Said before the start: what the task's dollar limit cannot do for this worker, as far as its command line shows."""
+    how = "turn" if adapter == "openclaw" else money.kind(command)  # the approved agent is started through TaskRail's own wrapper
+    if how == "turn":
+        return "note: this worker tells its cost only when its turn has ended. The dollar limit cannot stop it before; it refuses the next run."
+    if how:
+        return None
+    return ("note: the dollar limit cannot stop this worker: its command names neither taskrail-router nor taskrail-usage-wrap. Without a cost report the rest of the "
+            'limit counts as used after the run. A script that uses no model writes {"tokens": 0} to the file named by TASKRAIL_USAGE_FILE.')
+
+
+def close_sessions(root: Path, task: dict[str, Any], finish=None) -> str | None:
+    """End what earlier OpenClaw workers of this task may still have running. Text when that is not confirmed: then nothing may be checked or started."""
+    rest, first = [], None
+    for entry in task.get("execution", {}).get("open_sessions") or []:
+        why = authorization.close_agent(root, task["id"], entry, boundary.child_env("worker"))
+        if entry.get("isolated") and not why:  # its sandbox lives on after the session: take the files out and delete it, or only delete it when that run is lost
+            why = finish(entry["key"]) if finish else isolation.discard(root, entry, boundary.child_env("worker"))
+        if why:
+            rest.append(entry)
+            first = first or why
+    if task.get("execution", {}).get("open_sessions"):
+        task["execution"]["open_sessions"] = rest
+        save_task(root, task)
+    if rest and rest[0].get("isolated"):
+        return (f"the isolated worker is not confirmed to be over ({first}). To end it yourself: openclaw sessions archive {rest[0].get('key')} ; openshell sandbox list, then delete its sandbox; "
+                f"then, in your terminal: taskrail authorize --session-closed {task['id']}")
+    return None if not rest else (f"OpenClaw did not confirm that the worker's session is closed ({first}). A command it left running could still change files. Is OpenClaw's gateway running? "
+                     f"To end it yourself: openclaw sessions archive {rest[0].get('key')} ; then, in your terminal: taskrail authorize --session-closed {task['id']}")
+
+
+def forget_sessions(root: Path, task_id: str) -> int:
+    """A person says that the session is over. Never reached by an agent on MCP or a worker (boundary.require_authority)."""
+    task_file_path(root, task_id)  # refuses an invalid id
+    with writers.task_lock(state_path(root), task_id):
+        task = read_json(task_file_path(root, task_id))
+        gone = [str(e.get("key")) for e in task["execution"].get("open_sessions") or []]
+        task["execution"]["open_sessions"] = []
+        save_task(root, task)
+        append_event(root, "sessions_declared_closed", {"task_id": task_id, "sessions": gone})
+    print(f"Recorded: you say these sessions are over: {', '.join(gone)}. Checks may run again." if gone else "This task has no open session.")
+    return 0
+
+
+def how_to_continue(task: dict[str, Any], limit: str) -> str:
+    if limit.startswith("shared"):
+        return "To continue, give each worker of the run its share (taskrail-usage-wrap --max-tokens N, and --max-usd N if the task has a dollar limit), or start them one after another."
+    flag = "--max-usd" if limit.startswith("dollar") else "--max-tokens"
+    return f"To continue, allow more in total: taskrail budget --task {task['id']} {flag} N, then run the task again (it starts a new worker in the same files)."
+
+
+def _usage_usd(usage_path: Path) -> float | None:
+    """Metered USD the worker itself recorded in its usage file (taskrail-router does), else None. Never estimated here."""
+    try:
+        v = usagefile.load(usage_path).get("usd")
+        return round(float(v), 6) if v is not None and 0 <= float(v) < float("inf") else None
+    except (OSError, ValueError, TypeError, AttributeError, RecursionError, OverflowError):
+        return None
+
+
+def read_usage_report(path: Path) -> tuple[int | None, str | None]:
+    """(tokens, None) for a believable worker usage report, (None, why) for one that must not be counted as written."""
+    return usagefile.tokens_in(path)
 
 
 def classify_run_result(
@@ -2480,17 +3074,29 @@ def classify_run_result(
     return state, checkpoint
 
 
+@one_at_a_time
 def command_proof(args: argparse.Namespace) -> int:
     root = current_root()
-    ensure_initialized(root)
     if getattr(args, "proof_command", None) == "attach":
         return command_proof_attach(args)
-    task = read_task(root)
-    context_path = active_or_legacy_artifact_path(root, CONTEXT_MANIFEST)
+    with writers.checking(root, state_path(root), args.locked_task):  # before the task is read: the run, its files and the proof belong together
+        return _make_proof(args, root)
+
+
+def _make_proof(args: argparse.Namespace, root: Path) -> int:
+    task = chosen_task(root, args.locked_task)
+    context_path = task_manifest_path(root, task)
     context = read_json(context_path)
     event_log = state_path(root, EVENT_LOG)
     events = read_events(root)
     last_run = task.get("execution", {}).get("last_run")
+    wanted = getattr(args, "run_id", None)
+    if wanted and (last_run or {}).get("id") != wanted:
+        raise RunReplaced(f"task {task['id']} was run again by another command, so there is no proof for {wanted}")
+    unclosed = close_sessions(root, task)
+    if unclosed:
+        raise SystemExit(f"No check was run: {unclosed}")
+    mark = writers.before_checks(root, state_path(root), task["id"])
     acceptance_results = evaluate_acceptance_checks(root, task) if args.check_acceptance else []
     base_checks = build_proof_checks(root, task, context, event_log, last_run)
     policy = read_proof_policy(root)
@@ -2502,10 +3108,13 @@ def command_proof(args: argparse.Namespace) -> int:
         "goal": task["goal"],
         "state": "proof_ready",
         "summary": args.summary
-        or "v0 dry run proved the local object loop: task spec, context manifest, checkpoint event, and proof packet.",
+        or f"{sum(r.get('status') == 'pass' for r in acceptance_results)} of {len(acceptance_results)} acceptance checks passed; last worker run: {'exit code ' + str(last_run.get('return_code')) if last_run else 'none'}.",
         "checks": base_checks,
         "acceptance_checks": acceptance_results,
         "proof_summary": proof_summary,
+        "usage": usagefile.summary(task.get("execution", {})),
+        "cost": money.summary(task.get("execution", {})),
+        "over_budget": money.overrun(task.get("execution", {})),
         "policy": policy_result,
         "artifacts": {
             "task_spec": str(task_file_path(root, task["id"])),
@@ -2529,42 +3138,66 @@ def command_proof(args: argparse.Namespace) -> int:
         },
         "event_count": len(events),
     }
-    vrec = record_verification(root, task, acceptance_results, policy)
+    vrec = record_verification(root, task, acceptance_results, policy, mark)
     proof["verification"] = {k: vrec[k] for k in ("status", "reasons", "contract_sha", "artifacts_digest", "record_sha", "level_required", "trust")}
     proof_path = task_artifact_path(root, PROOF_PACKET, task["id"])
     write_json(proof_path, proof)
-    mirror_file(proof_path, state_path(root, PROOF_PACKET))
+    args.packet = proof
+    mirror_active(root, task["id"], PROOF_PACKET, proof_path)
     task["updated_at"] = proof["created_at"]
     task["execution"]["state"] = "proof_ready"  # evidence generated; this is NOT verification (see task["verification"])
     task["verification"] = {"status": vrec["status"], "record_sha": vrec["record_sha"], "checked_at": vrec["created_at"]}
-    write_task(root, task)
+    save_task(root, task)
     append_event(root, "proof_packet_created", {"task_id": task["id"], "state": "proof_ready"})
     append_notification(root, "task_proof_ready", task["id"], {"proof_path": str(proof_path)})
     append_notification(root, "task_approval_waiting", task["id"], {"proof_path": str(proof_path)})
     print(f"Wrote {proof_path}")
-    print(f"Verification: {vrec['status']}" + (" - " + "; ".join(vrec["reasons"][:3]) if vrec["reasons"] else ""))
+    optional = verdict.optional_note(acceptance_results)
+    print(f"Verification: {vrec['status']}" + (f", with {optional}" if optional and vrec["status"] == "verified" else "")
+          + (" - " + "; ".join(vrec["reasons"]) if vrec["reasons"] else ""))
+    print_overrun(task)
+    print(f"Worker tokens reported: {usagefile.line(task['execution'], (task['execution'].get('budget') or {}).get('max_tokens'))}")
+    if vrec["status"] == "failed":
+        for reason in earlier_check_failures(root, acceptance_results):
+            print(f"Failed earlier on this task, must stay fixed: {reason}")
     if args.strict and (proof_has_failures(proof) or vrec["status"] != "verified"):
-        raise SystemExit("Proof created, but strict verification did not pass.")
+        why = "; ".join(strict_problems(last_run, policy_result)) if vrec["status"] == "verified" else ""
+        raise SystemExit("Proof created, but strict verification did not pass" + (f": the checks pass, but {why}." if why else "."))
     return 0
 
 
-def record_verification(root: Path, task: dict[str, Any], acceptance_results: list[dict[str, Any]], policy: dict[str, Any]) -> dict[str, Any]:
+def strict_problems(last_run: dict[str, Any] | None, policy_result: dict[str, Any]) -> list[str]:
+    """What `proof --strict` and `approve` ask for beyond the acceptance checks, and is missing."""
+    out = []
+    if last_run and last_run.get("return_code") != 0:
+        code = last_run.get("return_code")
+        out.append("the last worker " + (f"ended with exit code {code}" if code is not None else "was stopped at its time limit"))
+    return out + [f for f in policy_result.get("failures", []) if not (out and f.startswith("1 base "))]
+
+
+def record_verification(root: Path, task: dict[str, Any], acceptance_results: list[dict[str, Any]], policy: dict[str, Any], mark: str | None = None) -> dict[str, Any]:
     """Judge the results against the FROZEN contract (not against whatever the task file says now) and store the record."""
     state = state_path(root)
     if not verify.latest_contract(state, task["id"]):
         verify.freeze_contract(state, task, reason="frozen at first proof (task predates contracts)")
     contract = verify.latest_contract(state, task["id"])
     problems = verify.contract_problems(state, task)
-    art = verify.deliverable_digests(root, contract.get("deliverables", []))
+    art, scope, unbound = verify.bound_artifacts(root, contract)  # after the checks ran: what they wrote is part of the bound state
     claim = verify.load_stop_claim(state, task["id"])
     stop = None
     if claim:
         decl = {c["id"]: c for c in contract.get("stop_conditions", [])}
         chk = (decl.get(claim.get("condition")) or {}).get("check")
-        res = evaluate_acceptance_checks(root, {"acceptance_checks": [chk]}) if chk else []
+        res = evaluate_acceptance_checks(root, {"id": task["id"], "acceptance_checks": [chk]}) if chk else []
         stop = {"claim": claim, "check_status": (res[0].get("status") if res else None)}
-    rec = verify.evaluate(contract, acceptance_results, art, verify.attestations(state, task["id"]), problems, policy, stop)
-    return verify.save_verification(state, rec)
+    foreign = writers.foreign_changes(root, state, task["id"], mark)
+    rec = verify.evaluate(contract, acceptance_results, art, verify.attestations(state, task["id"]), problems, policy, stop, (scope, "; ".join(filter(None, (unbound, foreign))) or None))
+    if foreign:
+        rec["foreign_changes"] = foreign  # kept in the record: a later look at it must not count as verified either
+    rec = verify.save_verification(state, rec)
+    if rec["status"] == "verified":
+        writers.credited(state, task["id"], art)
+    return rec
 
 
 def build_proof_summary(
@@ -2588,6 +3221,7 @@ def summarize_changed_files(root: Path) -> dict[str, Any]:
         completed = subprocess.run(
             ["git", "status", "--short"],
             cwd=root,
+            env=boundary.child_env("check", scrub_secrets=True),  # the worker can write this repository's git configuration
             text=True,
             encoding="utf-8",
             errors="replace",
@@ -2667,6 +3301,7 @@ def run_git_summary(root: Path, command: list[str]) -> dict[str, Any]:
         completed = subprocess.run(
             command,
             cwd=root,
+            env=boundary.child_env("check", scrub_secrets=True),
             text=True,
             encoding="utf-8",
             errors="replace",
@@ -2760,7 +3395,7 @@ def summarize_media_evidence(items: list[dict[str, Any]]) -> dict[str, Any]:
 def command_proof_attach(args: argparse.Namespace) -> int:
     root = current_root()
     ensure_initialized(root)
-    task = read_task(root)
+    task = chosen_task(root, args.locked_task)
     proof_path = task_artifact_path(root, PROOF_PACKET, task["id"])
     if not proof_path.exists():
         raise SystemExit(f"Cannot attach evidence. Missing proof packet: {proof_path}")
@@ -2791,8 +3426,7 @@ def command_proof_attach(args: argparse.Namespace) -> int:
     proof.setdefault("proof_summary", {})["media"] = summarize_media_evidence(evidence)
     proof["updated_at"] = item["attached_at"]
     write_json(proof_path, proof)
-    if task["id"] == active_task_id(root):
-        mirror_file(proof_path, state_path(root, PROOF_PACKET))
+    mirror_active(root, task["id"], PROOF_PACKET, proof_path)
     append_event(root, "proof_media_attached", {"task_id": task["id"], "path": str(screenshot_path), "type": "screenshot"})
     append_notification(root, "proof_media_attached", task["id"], {"path": str(screenshot_path), "type": "screenshot"})
     payload = {"task_id": task["id"], "proof_path": str(proof_path), "media": item, "media_count": len(evidence)}
@@ -2826,17 +3460,11 @@ def evaluate_proof_policy(
         for check in acceptance_checks
         if check.get("type") == "manual" and check.get("status") == "pending"
     ]
-    failed_acceptance = [check for check in acceptance_checks if check.get("status") == "fail"]
-
-    required_passes = int(policy.get("required_acceptance_passes", 0))
-    if len(passed_acceptance) < required_passes:
-        failures.append(
-            f"required_acceptance_passes={required_passes}, observed={len(passed_acceptance)}"
-        )
+    # an optional check informs; it blocks nothing (docs/VERIFICATION.md). A check without the mark counts as required
+    failed_acceptance = [check for check in acceptance_checks if check.get("status") == "fail" and check.get("mandatory", True)]
+    failures += verdict.policy_shortfall(acceptance_checks, policy)
     if failed_acceptance:
         failures.append(f"{len(failed_acceptance)} acceptance check(s) failed")
-    if pending_manual and not bool(policy.get("allow_pending_manual_checks", True)):
-        failures.append(f"{len(pending_manual)} pending manual check(s) are not allowed")
 
     return {
         "status": "pass" if not failures else "fail",
@@ -2844,7 +3472,8 @@ def evaluate_proof_policy(
         "observed": {
             "base_failures": len(failed_base),
             "acceptance_passes": len(passed_acceptance),
-            "acceptance_failures": len(failed_acceptance),
+            "acceptance_failures": sum(check.get("status") == "fail" for check in acceptance_checks),  # all of them, as always
+            "required_acceptance_failures": len(failed_acceptance),
             "pending_manual_checks": len(pending_manual),
         },
         "failures": failures,
@@ -2867,7 +3496,7 @@ def build_proof_checks(
         {
             "name": "context_manifest_exists",
             "status": "pass",
-            "path": str(active_or_legacy_artifact_path(root, CONTEXT_MANIFEST)),
+            "path": str(task_manifest_path(root, task)),
             "included_files": context.get("included_count"),
         },
         {
@@ -2895,14 +3524,24 @@ def build_proof_checks(
 
 
 def evaluate_acceptance_checks(root: Path, task: dict[str, Any]) -> list[dict[str, Any]]:
-    results: list[dict[str, Any]] = []
     checks = task.get("acceptance_checks") or []
+    results = _run_acceptance_checks(root, task, checks)
+    for check, result in zip(checks, results):  # one result per check, in order
+        result["mandatory"] = check.get("mandatory", True) is not False if isinstance(check, dict) else True
+    return results
+
+
+def _run_acceptance_checks(root: Path, task: dict[str, Any], checks: list[Any]) -> list[dict[str, Any]]:
+    results: list[dict[str, Any]] = []
     for index, check in enumerate(checks, start=1):
         if isinstance(check, str):
             check = parse_acceptance_check(check)
         check_type = check.get("type", "manual")
         if check_type == "profile":
             results.append(profiles.run(root, check))
+            continue
+        if check_type == "isolation":
+            results.append(isolation.judge(root, task, check))
             continue
         if check_type != "command":
             results.append(
@@ -2914,12 +3553,26 @@ def evaluate_acceptance_checks(root: Path, task: dict[str, Any]) -> list[dict[st
                 }
             )
             continue
-        results.append(run_acceptance_command(root, check, index))
+        results.append(run_acceptance_command(root, check, index, task.get("id")))
     append_event(root, "acceptance_checks_evaluated", {"count": len(results)})
     return results
 
 
-def run_acceptance_command(root: Path, check: dict[str, Any], index: int) -> dict[str, Any]:
+def earlier_check_failures(root: Path, results: list[dict[str, Any]], limit: int = 5) -> list[str]:
+    """Distinct reasons for which earlier attempts at this task failed. For the next worker's instructions only: no verdict uses them."""
+    current = {str(r.get("reason")) for r in results}
+    seen: list[str] = []
+    for path in sorted((task_artifact_dir(root) / ARTIFACTS_DIR).glob("check-*/check.json"), key=lambda p: p.parent.name.rsplit("-", 1)[-1]):
+        try:
+            reason = json.loads(path.read_text(encoding="utf-8")).get("reason")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(reason, str) and reason not in current and reason not in seen:
+            seen.append(reason)
+    return [" ".join(r.split())[-300:] for r in seen[-limit:]]
+
+
+def run_acceptance_command(root: Path, check: dict[str, Any], index: int, task_id: str | None = None) -> dict[str, Any]:
     command = check.get("command")
     if not command:
         return {
@@ -2928,26 +3581,23 @@ def run_acceptance_command(root: Path, check: dict[str, Any], index: int) -> dic
             "status": "fail",
             "reason": "missing command",
         }
+    try:
+        authorization.require_check(root, command, task_id or active_task_id(root))
+    except authorization.Refused as exc:  # the other checks still run; without this one the result is never "verified"
+        return {"name": check.get("name") or f"acceptance_{index}", "type": "command", "command": command, "status": "not_run", "reason": str(exc)}
     run_id = f"check-{index}-{time.time_ns()}"
-    artifact_dir = task_artifact_dir(root) / ARTIFACTS_DIR / run_id
+    task_id = task_id or active_task_id(root)
+    artifact_dir = task_artifact_dir(root, task_id) / ARTIFACTS_DIR / run_id
     artifact_dir.mkdir(parents=True, exist_ok=True)
     stdout_path = artifact_dir / "stdout.txt"
     stderr_path = artifact_dir / "stderr.txt"
     started_at = utc_now()
     # real test suites take minutes; a check may set its own timeout_seconds
     check_timeout = float(check.get("timeout_seconds") or DEFAULT_CHECK_TIMEOUT_SECONDS)
+    from .shell import check_shell, run_check
+    shell_used = check_shell()[1]
     try:
-        completed = subprocess.run(
-            command,
-            cwd=root,
-            shell=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            capture_output=True,
-            timeout=check_timeout,
-            check=False,
-        )
+        completed, shell_used = run_check(command, cwd=root, timeout=check_timeout)
         return_code = completed.returncode
         stdout = completed.stdout or ""
         stderr = completed.stderr or ""
@@ -2969,34 +3619,39 @@ def run_acceptance_command(root: Path, check: dict[str, Any], index: int) -> dic
         # a verifier that cannot run is missing evidence, not a verdict on the work: never a pass, reported as inconclusive
         "status": "error" if unavailable else ("pass" if return_code == 0 and not timed_out else "fail"),
         **({"reason": "verifier unavailable: the check command could not be started"} if unavailable else {}),
+        **({"reason": checkoutput.reason(command, return_code, stdout, stderr, root)} if (not unavailable and (timed_out or return_code != 0)) else {}),
         "return_code": return_code,
         "timed_out": timed_out,
+        "shell": shell_used,
         "started_at": started_at,
         "finished_at": utc_now(),
         "stdout_path": str(stdout_path),
         "stderr_path": str(stderr_path),
     }
     write_json(artifact_dir / "check.json", result)
-    mirror_dir(artifact_dir, state_path(root, ARTIFACTS_DIR, run_id))
+    mirror_active(root, task_id, f"{ARTIFACTS_DIR}/{run_id}", artifact_dir)
     return result
 
 
 def proof_has_failures(proof: dict[str, Any]) -> bool:
     base_failed = any(check.get("status") != "pass" for check in proof.get("checks", []))
-    acceptance_failed = any(check.get("status") == "fail" for check in proof.get("acceptance_checks", []))
+    acceptance_failed = any(check.get("status") == "fail" and check.get("mandatory", True) for check in proof.get("acceptance_checks", []))
     policy_failed = proof.get("policy", {}).get("status", "pass") == "fail"
     return base_failed or acceptance_failed or policy_failed
 
 
+@one_at_a_time
 def command_approve(args: argparse.Namespace) -> int:
+    boundary.require_authority("taskrail approve")
     root = current_root()
     ensure_initialized(root)
-    task_id = args.task_id or active_task_id(root)
+    task_id = args.locked_task
     task_path = task_file_path(root, task_id)
     if not task_path.exists():
         raise SystemExit(f"Unknown task id: {task_id}")
     task = read_json(task_path)
-    vstate = verify.current_state(state_path(root), root, task, read_proof_policy(root))
+    policy = read_proof_policy(root)
+    vstate = verify.current_state(state_path(root), root, task, policy)
     if vstate["status"] == "stopped":
         raise SystemExit(f"Cannot approve task {task_id}: the worker stopped correctly and the objective is not met. "
                          "Resolve the stop (amend the contract with the missing authorization or decision, re-run) or close the task; an approval would imply completion.")
@@ -3004,10 +3659,15 @@ def command_approve(args: argparse.Namespace) -> int:
     if not proof_path.exists():
         raise SystemExit(f"Cannot approve task {task_id}. Missing proof packet: {proof_path}")
     proof = read_json(proof_path)
+    if proof.get("task_id") != task_id:
+        raise SystemExit(f"Cannot approve task {task_id}: its proof packet names a different task ({proof.get('task_id')!r}). Run `taskrail proof` again.")
     review = build_review_payload(root, proof, task)
-    if review["checks"]["failed"]:
-        raise SystemExit(f"Cannot approve task {task_id}. Proof has {review['checks']['failed']} failing check(s).")
-    policy = read_proof_policy(root)
+    if review["checks"]["blocking"]:
+        raise SystemExit(f"Cannot approve task {task_id}. Proof has {review['checks']['blocking']} failing check(s): "
+                         + "; ".join(f"{f['name']} ({' '.join(str(f.get('reason') or f['status']).split())[:200]})" for f in [f for f in review["failures"] if f["mandatory"]][:4]) + ".")
+    authored = _checks_authored_note(task)
+    if authored:
+        print(authored, file=sys.stderr)
     if vstate["status"] == "failed":
         raise SystemExit(f"Cannot approve task {task_id}. Verification failed: {'; '.join(vstate['reasons'][:3])}")
     unverified = vstate["status"] != "verified" or not vstate["fresh"]
@@ -3018,19 +3678,14 @@ def command_approve(args: argparse.Namespace) -> int:
                              f"with --accept-unverified --note \"why\".")
         if not (args.note or "").strip():
             raise SystemExit("--accept-unverified needs --note explaining why the work is accepted without verified evidence.")
-    now = utc_now()
-    proof["approval"] = {
-        "required_before_shared_state": True,
-        "status": "approved",
-        "approved_at": now,
-        "approved_by": args.by,
-        "note": args.note,
-        "verification_status": vstate["status"],
-        "accepted_unverified": unverified,
-        "binding": verify.binding(state_path(root), root, task, policy),
-    }
-    task["approval"]["binding"] = proof["approval"]["binding"]
+    # The approval is an authority record of its own (hashed, signed and sealed like a verification record); the copies
+    # in the proof packet and the task file are for display. `taskrail gate` decides from the record alone.
+    record = verify.record_approval(state_path(root), root, task, policy, args.by, args.note, unverified)
+    now = record["approved_at"]
+    proof["approval"] = record
+    task["approval"]["binding"] = record["binding"]
     task["approval"]["accepted_unverified"] = unverified
+    task["approval"]["approval_sha"] = record["approval_sha"]
     task["approval"]["status"] = "approved"
     task["approval"]["approved_at"] = now
     task["approval"]["approved_by"] = args.by
@@ -3038,12 +3693,13 @@ def command_approve(args: argparse.Namespace) -> int:
     task["updated_at"] = now
     write_json(proof_path, proof)
     write_json(task_path, task)
-    if task_id == active_task_id(root):
-        mirror_file(proof_path, state_path(root, PROOF_PACKET))
-        write_json(state_path(root, TASK_SPEC), task)
+    mirror_active(root, task_id, PROOF_PACKET, proof_path)
+    mirror_active(root, task_id, TASK_SPEC, data=task)
     append_event(root, "approved", {"task_id": task["id"], "approved_by": args.by})
     append_notification(root, "task_approved", task["id"], {"approved_by": args.by})
+    uncovered = verify.uncovered_dirs(root) if (record.get("binding") or {}).get("binding_scope") == "workspace" else []
     payload = {
+        "not_covered": uncovered,
         "task_id": task["id"],
         "approval": proof["approval"],
         "proof_path": str(proof_path),
@@ -3052,14 +3708,23 @@ def command_approve(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(payload, indent=2, sort_keys=True))
     else:
-        print(f"Approved task {task['id']}.")
+        print(f"Approved task {task['id']}. Trust: {record['trust']}"
+              + (" (unsigned: anyone who can write .taskrail/ can forge or alter this approval; see docs/TRUST_BOUNDARY.md)." if record["trust"] == "local-unsealed" else "."))
+        if not record.get("hmac"):
+            print("Unsigned approval: fine for local work, but it gives no authority to publish. `taskrail gate publish` and `gate submit` "
+                  "need an approval made with a signing key (TASKRAIL_SEAL_KEY_FILE).")
+        if uncovered:
+            print("Not covered by this approval (later changes there are not noticed): " + ", ".join(uncovered)
+                  + ". Declare what matters with --deliverable; see docs/TRUST_BOUNDARY.md.")
     return 0
 
 
+@one_at_a_time
 def command_reject(args: argparse.Namespace) -> int:
+    boundary.require_authority("taskrail reject")  # withdrawing an approval is the human's decision, like making one
     root = current_root()
     ensure_initialized(root)
-    task_id = args.task_id or active_task_id(root)
+    task_id = args.locked_task
     task_path = task_file_path(root, task_id)
     if not task_path.exists():
         raise SystemExit(f"Unknown task id: {task_id}")
@@ -3069,6 +3734,7 @@ def command_reject(args: argparse.Namespace) -> int:
         raise SystemExit(f"Cannot reject task {task_id}. Missing proof packet: {proof_path}")
     proof = read_json(proof_path)
     now = utc_now()
+    verify.withdraw_approval(state_path(root), task_id, "rejected", args.by, args.note)
     proof["approval"] = {
         "required_before_shared_state": True,
         "status": "rejected",
@@ -3084,9 +3750,8 @@ def command_reject(args: argparse.Namespace) -> int:
     task["updated_at"] = now
     write_json(proof_path, proof)
     write_json(task_path, task)
-    if task_id == active_task_id(root):
-        mirror_file(proof_path, state_path(root, PROOF_PACKET))
-        write_json(state_path(root, TASK_SPEC), task)
+    mirror_active(root, task_id, PROOF_PACKET, proof_path)
+    mirror_active(root, task_id, TASK_SPEC, data=task)
     append_event(root, "rejected", {"task_id": task["id"], "rejected_by": args.by})
     append_notification(root, "task_rejected", task["id"], {"rejected_by": args.by, "note": args.note})
     payload = {
@@ -3102,10 +3767,11 @@ def command_reject(args: argparse.Namespace) -> int:
     return 0
 
 
+@one_at_a_time
 def command_revise(args: argparse.Namespace) -> int:
     root = current_root()
     ensure_initialized(root)
-    task_id = args.task_id or active_task_id(root)
+    task_id = args.locked_task
     task_path = task_file_path(root, task_id)
     if not task_path.exists():
         raise SystemExit(f"Unknown task id: {task_id}")
@@ -3115,6 +3781,7 @@ def command_revise(args: argparse.Namespace) -> int:
         raise SystemExit(f"Cannot request revision for task {task_id}. Missing proof packet: {proof_path}")
     proof = read_json(proof_path)
     now = utc_now()
+    verify.withdraw_approval(state_path(root), task_id, "revision_requested", args.by, args.note)
     proof["approval"] = {
         "required_before_shared_state": True,
         "status": "revision_requested",
@@ -3130,9 +3797,8 @@ def command_revise(args: argparse.Namespace) -> int:
     task["updated_at"] = now
     write_json(proof_path, proof)
     write_json(task_path, task)
-    if task_id == active_task_id(root):
-        mirror_file(proof_path, state_path(root, PROOF_PACKET))
-        write_json(state_path(root, TASK_SPEC), task)
+    mirror_active(root, task_id, PROOF_PACKET, proof_path)
+    mirror_active(root, task_id, TASK_SPEC, data=task)
     append_event(root, "revision_requested", {"task_id": task["id"], "revision_requested_by": args.by})
     append_notification(root, "task_revision_requested", task["id"], {"revision_requested_by": args.by, "note": args.note})
     payload = {
@@ -3146,6 +3812,15 @@ def command_revise(args: argparse.Namespace) -> int:
     else:
         print(f"Revision requested for task {task['id']}.")
     return 0
+
+
+def status_verification(task: dict[str, Any], proof: dict[str, Any]) -> str:
+    """The proof's verdict, or that there is none yet for the latest run (a verdict on older work must not be read as current)."""
+    if not proof:
+        return "none (no proof yet)"
+    if task.get("execution", {}).get("state") in {"running", "checkpointed", "interrupted"}:
+        return "none for the latest run (create a new proof)"
+    return str((proof.get("verification") or {}).get("status") or "unknown")
 
 
 def command_status(args: argparse.Namespace) -> int:
@@ -3166,9 +3841,21 @@ def command_status(args: argparse.Namespace) -> int:
         "approval": task.get("approval", {}).get("status") or proof.get("approval", {}).get("status"),
         "context_included_files": context.get("included_count"),
         "proof_exists": bool(proof),
+        "verification": status_verification(task, proof),
         "last_run": task.get("execution", {}).get("last_run"),
         "event_count": len(events),
+        "tokens_used": int(task.get("execution", {}).get("tokens_used", 0) or 0),
+        "max_tokens": (task.get("execution", {}).get("budget") or {}).get("max_tokens"),
+        "unreported_runs": int(task.get("execution", {}).get("unreported_runs", 0) or 0),
+        "usage": usagefile.summary(task.get("execution", {})),
+        "cost": money.summary(task.get("execution", {})),
+        "over_budget": money.overrun(task.get("execution", {})),
     }
+    status["verdict"], status["next_step"] = verdict.of(state_path(root), root, task, read_proof_policy(root)) if task.get("id") else ("no task", 'taskrail new "<goal>"')
+    if status["verification"] == "verified" and not status["verdict"].startswith("verified"):
+        now = verify.current_state(state_path(root), root, task, read_proof_policy(root))
+        if not status["verdict"].startswith(("rejected", "revision requested")) or not now["fresh"] or now["status"] != "verified":  # a person may refuse work that is verified
+            status["verification"] = "out of date (an earlier verification that does not count now; see the verdict)"
     if args.json:
         print(json.dumps(status, indent=2, sort_keys=True))
     else:
@@ -3178,7 +3865,15 @@ def command_status(args: argparse.Namespace) -> int:
         print(f"approval: {status['approval'] or '-'}")
         print(f"context files: {status['context_included_files'] if status['context_included_files'] is not None else '-'}")
         print(f"proof exists: {str(status['proof_exists']).lower()}")
+        print(f"verification: {status['verification']}")
+        print_overrun(task)
         print(f"events: {status['event_count']}")
+        if status["task_id"]:
+            print(f"worker tokens reported: {usagefile.line(task.get('execution', {}), status['max_tokens'])}")
+            if status["cost"]["limit_usd"] is not None or status["cost"]["usd"] is not None:
+                print(f"worker cost: {money.line(task.get('execution', {}))}")
+        print(f"verdict: {status['verdict']}")
+        print(f"next: {status['next_step']}")
     return 0
 
 
@@ -3187,6 +3882,7 @@ def build_review_payload(root: Path, proof: dict[str, Any], task: dict[str, Any]
     acceptance_checks = proof.get("acceptance_checks", [])
     all_checks = checks + acceptance_checks
     failed = [check for check in all_checks if check.get("status") not in {"pass"}]
+    optional = verdict.optional_failures(acceptance_checks)
     pending = [check for check in all_checks if check.get("status") == "pending"]
     policy = proof.get("policy", {"status": "unknown"})
     if policy.get("status") == "fail":
@@ -3199,10 +3895,14 @@ def build_review_payload(root: Path, proof: dict[str, Any], task: dict[str, Any]
         "checks": {
             "total": len(all_checks) + (1 if policy.get("status") in {"pass", "fail"} else 0),
             "failed": len(failed),
+            "blocking": sum(bool(check.get("mandatory", True)) for check in failed),  # what stops an approval
             "pending": len(pending),
+            "optional_failed": len(optional),
         },
+        "optional_failures": summarize_failed_checks(optional),
         "policy": policy,
         "last_run": proof.get("artifacts", {}).get("last_run"),
+        "usage": proof.get("usage"),
         "proof_summary": proof.get("proof_summary", {}),
         "failures": summarize_failed_checks(failed),
     }
@@ -3231,9 +3931,9 @@ def dashboard_next_action(task: dict[str, Any], proof: dict[str, Any], review: d
         return "Create a task with: taskrail new \"<goal>\""
     if not proof:
         if task_state == "draft":
-            return "Attach context, then run: taskrail context --repo . && taskrail run --dry"
+            return "Run the worker: taskrail run --adapter shell --command \"your worker\""
         return "Produce proof with: taskrail proof --check-acceptance --strict"
-    if review and review["checks"]["failed"]:
+    if review and review["checks"]["blocking"]:
         return "Fix failing proof checks before approval."
     if approval == "revision_requested":
         return "Run the requested revision, then produce a fresh proof packet."
@@ -3524,7 +4224,7 @@ def command_review(args: argparse.Namespace) -> int:
     proof = read_json(active_or_legacy_artifact_path(root, PROOF_PACKET))
     task = read_task(root)
     review = build_review_payload(root, proof, task)
-    failed = review["failures"]
+    failed = [f for f in review["failures"] if f["mandatory"]]
     policy = review["policy"]
     if args.json:
         print(json.dumps(review, indent=2, sort_keys=True))
@@ -3541,6 +4241,8 @@ def command_review(args: argparse.Namespace) -> int:
             f"{review['checks']['pending']} pending"
         )
         last_run = review["last_run"]
+        if review.get("usage"):
+            print(f"worker tokens reported: {review['usage']['text']}" + (f"; {review['usage']['why']}" if review["usage"]["why"] else ""))
         if last_run:
             print(f"last run: {last_run.get('adapter')} rc={last_run.get('return_code')}")
             print(f"stdout: {last_run.get('stdout_path')}")
@@ -3548,12 +4250,16 @@ def command_review(args: argparse.Namespace) -> int:
         print_proof_summary(review.get("proof_summary", {}))
         if failed:
             print("failures:")
-            for failure in review["failures"]:
+            for failure in failed:
                 print(f"- {failure['name']}: {failure['status']}")
                 if failure.get("stdout_path"):
                     print(f"  stdout: {failure['stdout_path']}")
                 if failure.get("stderr_path"):
                     print(f"  stderr: {failure['stderr_path']}")
+                if failure.get("reason"):  # a caller that cannot open files (an agent over MCP) needs it to correct the work
+                    print(f"  reason: {' '.join(str(failure['reason']).split())}")
+        for failure in review["optional_failures"]:
+            print(f"optional check failed (does not block approval): {failure['name']}" + (f" - {' '.join(str(failure['reason']).split())[-400:]}" if failure.get("reason") else ""))
     return 1 if failed and args.strict else 0
 
 
@@ -3566,11 +4272,14 @@ def print_proof_summary(summary: dict[str, Any]) -> None:
     acceptance = summary.get("acceptance", {})
     media = summary.get("media", {})
     print("proof_summary:")
-    print(
-        "- changed_files: "
-        f"{changed.get('total', 0)} total, "
-        f"{changed.get('truncated', 0)} truncated"
-    )
+    if changed.get("available") is False:
+        print("- changed_files: unknown (no Git information for this folder)")
+    else:
+        print(
+            "- changed_files: "
+            f"{changed.get('total', 0)} total, "
+            f"{changed.get('truncated', 0)} truncated"
+        )
     for row in changed.get("files", [])[:5]:
         print(f"  - {row.get('status')}: {row.get('path')}")
     print(
@@ -3615,6 +4324,7 @@ def summarize_failed_checks(checks: list[dict[str, Any]]) -> list[dict[str, Any]
                 "stdout_path": check.get("stdout_path"),
                 "stderr_path": check.get("stderr_path"),
                 "reason": check.get("reason"),
+                "mandatory": bool(check.get("mandatory", True)),
             }
         )
     return failures
@@ -3699,7 +4409,7 @@ def command_bundle(args: argparse.Namespace) -> int:
     ensure_initialized(root)
     if args.bundle_command == "create":
         task = read_task(root)
-        context = read_json(active_or_legacy_artifact_path(root, CONTEXT_MANIFEST))
+        context = read_json(task_manifest_path(root, task))
         manifest, prompt = build_adapter_bundle(root, task, context)
         manifest_path = task_artifact_path(root, BUNDLE_MANIFEST, task["id"])
         write_json(manifest_path, manifest)
@@ -4002,18 +4712,8 @@ def command_notifications(args: argparse.Namespace) -> int:
         receipt_dir = state_path(root, NOTIFICATION_DELIVERIES_DIR, f"emit-{time.time_ns()}")
         receipt_dir.mkdir(parents=True, exist_ok=True)
         for name, config in enabled_adapters.items():
-            completed = subprocess.run(
-                config["command"],
-                cwd=root,
-                shell=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                input=stdin_payload,
-                capture_output=True,
-                timeout=30,
-                check=False,
-            )
+            from .shell import run_check  # same executor as acceptance checks and workers (issue #5); the hook's own role
+            completed, _label = run_check(config["command"], cwd=root, timeout=30, input=stdin_payload, role="hook")
             deliveries.append(
                 {
                     "adapter": name,
@@ -4085,19 +4785,20 @@ def adapter_template_command(name: str, dry: bool) -> str:
         }
         return templates[name]
 
+    py = '"' + sys.executable.replace("\\", "/") + '"'  # the interpreter TaskRail runs on: plain Windows has no `python3` (issue #5)
     dry_templates = {
         "codex": (
-            "python3 -c \"from pathlib import Path; "
+            py + " -c \"from pathlib import Path; "
             "p=Path('.taskrail/bundle/prompt.md'); "
             "print('[codex dry] '+p.read_text()[:200].replace(chr(10),' '))\""
         ),
         "gemini": (
-            "python3 -c \"from pathlib import Path; "
+            py + " -c \"from pathlib import Path; "
             "p=Path('.taskrail/bundle/prompt.md'); "
             "print('[gemini dry] '+p.read_text()[:200].replace(chr(10),' '))\""
         ),
         "local-agent": (
-            "python3 -c \"import json; from pathlib import Path; "
+            py + " -c \"import json; from pathlib import Path; "
             "m=json.loads(Path('.taskrail/bundle/manifest.json').read_text()); "
             "print('[local-agent dry] '+m['task_id']+' '+m['goal'])\""
         ),
@@ -4111,7 +4812,8 @@ def command_contract(args: argparse.Namespace) -> int:
     task = read_json(task_file_path(root, args.task_id or active_task_id(root)))
     state = state_path(root)
     if args.contract_command == "freeze":
-        c = verify.freeze_contract(state, task, reason=args.reason or "re-frozen by user")
+        boundary.require_authority("taskrail contract freeze")  # changing what counts as success is not the worker's decision
+        c = verify.freeze_contract(state, task, reason=args.reason or "re-frozen by user", reseal=True)
         append_event(root, "contract_frozen", {"task_id": task["id"], "version": c["version"], "contract_sha": c["contract_sha"]})
     else:
         c = verify.latest_contract(state, task["id"])
@@ -4119,9 +4821,19 @@ def command_contract(args: argparse.Namespace) -> int:
             raise SystemExit("No frozen contract for this task. Run: taskrail contract freeze")
     problems = verify.contract_problems(state, task)
     print(json.dumps({"version": c["version"], "contract_sha": c["contract_sha"], "objective": c["objective"], "mandatory_checks": [x["name"] for x in c["acceptance"] if x["mandatory"]],
-                      "optional_checks": [x["name"] for x in c["acceptance"] if not x["mandatory"]], "deliverables": c["deliverables"], "level": c["verification"]["level"],
+                      "optional_checks": [x["name"] for x in c["acceptance"] if not x["mandatory"]], "check_commands": {x["name"]: x.get("command") for x in c["acceptance"]},
+                      "deliverables": c["deliverables"], "level": c["verification"]["level"],
                       "problems": problems, "trust": verify.trust_level()}, indent=2))
     return 1 if problems else 0
+
+
+def _checks_authored_note(task: dict[str, Any]) -> str:
+    """Who wrote the acceptance checks, when it was not the owner: a verdict is only as meaningful as the checks behind it."""
+    ctx = task.get("checks_authored_in")
+    if not ctx:
+        return ""
+    return (f"note: this task and its acceptance checks were created from inside a TaskRail {ctx} context, not by you. "
+            "A passing verdict shows the checks pass; read the checks (`taskrail verify status`, the contract) before relying on it.")
 
 
 def command_verify(args: argparse.Namespace) -> int:
@@ -4147,6 +4859,7 @@ def command_verify(args: argparse.Namespace) -> int:
         print(json.dumps(claim, indent=2, sort_keys=True) + "\nRun `taskrail verify` to have TaskRail check whether the stop was warranted.")
         return 0
     if sub == "attest":
+        boundary.require_authority("taskrail verify attest")  # an assessment made from inside the worker's process tree is not independent
         att = verify.add_attestation(state, task, args.level, args.verdict, args.by, args.note, root, "stop" if args.subject == "stop" else "work")
         append_event(root, "verification_attested", {"task_id": task["id"], "level": att["level"], "verdict": att["verdict"], "by": att["by"]})
         print(json.dumps(att, indent=2, sort_keys=True))
@@ -4156,7 +4869,7 @@ def command_verify(args: argparse.Namespace) -> int:
         c = verify.latest_contract(state, task["id"]) or {}
         res = read_json_optional(state_path(root, "verifications", f"{task['id']}.json"))
         pk = {"objective": c.get("objective"), "criteria": c.get("acceptance"), "constraints": c.get("constraints"), "deliverables": c.get("deliverables"),
-              "deliverable_digests": verify.deliverable_digests(root, c.get("deliverables", [])), "deterministic_evidence": res.get("checks"),
+              "deliverable_digests": verify.bound_artifacts(root, c)[0], "deterministic_evidence": res.get("checks"),
               "stop_claim": verify.load_stop_claim(state, task["id"]), "stop_conditions": c.get("stop_conditions"),
               "instructions": "Judge only whether the deliverables meet the objective and criteria. Do not assume the worker's summary is true."}
         print(json.dumps(pk, indent=2, sort_keys=True))
@@ -4164,16 +4877,40 @@ def command_verify(args: argparse.Namespace) -> int:
     if sub == "status":
         st = verify.current_state(state, root, task, policy)
     else:
-        results = evaluate_acceptance_checks(root, task)
-        rec = record_verification(root, task, results, policy)
-        task["verification"] = {"status": rec["status"], "record_sha": rec["record_sha"], "checked_at": rec["created_at"]}
-        write_task(root, task)
+        with writers.task_lock(state, task["id"]), writers.checking(root, state, task["id"]):
+            task = read_json(task_file_path(root, task["id"]))
+            unclosed = close_sessions(root, task)
+            if unclosed:
+                raise SystemExit(f"No check was run: {unclosed}")
+            mark = writers.before_checks(root, state, task["id"])
+            results = evaluate_acceptance_checks(root, task)
+            rec = record_verification(root, task, results, policy, mark)
+            task["verification"] = {"status": rec["status"], "record_sha": rec["record_sha"], "checked_at": rec["created_at"]}
+            save_task(root, task)
         append_event(root, "verification_recorded", {"task_id": task["id"], "status": rec["status"]})
         st = verify.current_state(state, root, task, policy)
     nxt = verify.escalation(task, st)
     uncovered = ((task.get("verification_plan") or {}).get("unverifiable")) or []
     out = {"task_id": task["id"], "status": st["status"], "fresh": st["fresh"], "reasons": st["reasons"], "next": nxt, "trust": verify.trust_level(), "not_covered": uncovered}
     text = f"{st['status']}{'' if st['fresh'] else ' (stale)'}: {'; '.join(st['reasons']) or 'all mandatory criteria have passing evidence'}\nnext: {nxt['next']} ({nxt['who']}) - {nxt['why']}"
+    rows = (st.get("record") or {}).get("checks", [])
+    optional = verdict.optional_failures(rows)
+    out["optional_failed"] = [r["name"] for r in optional]
+    if optional:
+        text += "\n" + verdict.optional_note(rows)
+    last_run = task.get("execution", {}).get("last_run")
+    beyond = strict_problems(last_run, {"failures": verdict.policy_shortfall(rows, policy)}) if st["status"] == "verified" else []
+    if beyond:
+        out["also_required_for_approval"] = beyond
+        text += f"\nnote: this answers whether the work passes its checks. `taskrail proof --strict` and `taskrail approve` also ask for a normal end of the worker and the project's proof policy: {'; '.join(beyond)}."
+    authored = _checks_authored_note(task)
+    if authored:
+        out["checks_authored_in"] = task["checks_authored_in"]
+        text += "\n" + authored
+    skipped = verify.skipped_attestation_rows(state, task["id"])
+    if skipped:
+        out["skipped_attestation_rows"] = skipped
+        text += f"\nnote: {skipped} attestation line(s) were ignored as malformed, unknown or not validly signed"
     if uncovered:
         text += "\nnot covered by any check: " + "; ".join(map(str, uncovered))
     print(json.dumps(out, indent=2) if args.json else text)
@@ -4181,24 +4918,55 @@ def command_verify(args: argparse.Namespace) -> int:
 
 
 def command_gate(args: argparse.Namespace) -> int:
+    """Fail closed: the gate passes only when a valid approval record covers the current state of an existing task.
+    publish and submit send work outside, so they also need a signature and explicitly declared files."""
+    leaves = args.action in ("publish", "submit")
+    files = list(getattr(args, "file", None) or [])
+    if files and not leaves:
+        raise SystemExit("--file applies to `gate publish` and `gate submit` only.")
     root = current_root()
     ensure_initialized(root)
-    proof = read_json(active_or_legacy_artifact_path(root, PROOF_PACKET))
-    approval = proof.get("approval", {})
-    if approval.get("status") != "approved":
-        append_event(root, "gate_blocked", {"action": args.action, "reason": "approval_missing"})
-        raise SystemExit(f"Blocked {args.action}: proof exists but approval is not recorded.")
-    task = read_json_optional(task_file_path(root, proof.get("task_id") or active_task_id(root)))
-    stale = verify.approval_problems(state_path(root), root, task, approval, read_proof_policy(root)) if task.get("id") else []
-    if stale:
-        append_event(root, "gate_blocked", {"action": args.action, "reason": "approval_stale", "detail": stale})
-        raise SystemExit(f"Blocked {args.action}: the approval no longer covers the current work ({'; '.join(stale)}). Re-verify and approve again.")
-    append_event(root, "gate_passed", {"action": args.action})
-    print(f"Gate passed for {args.action}. Approval is recorded.")
+    task_id = getattr(args, "task_id", None) or active_task_id(root)
+
+    def blocked(reason: str, message: str, detail: list[str] | None = None) -> None:
+        append_event(root, "gate_blocked", {"action": args.action, "task_id": task_id, "reason": reason, **({"detail": detail} if detail else {})})
+        raise SystemExit(f"Blocked {args.action}: {message}")
+
+    task_path = task_file_path(root, task_id)
+    if not task_path.exists():
+        blocked("task_missing", f"task {task_id} does not exist, so nothing can be approved for it.")
+    task = read_json(task_path)
+    proof_path = task_artifact_path(root, PROOF_PACKET, task_id)
+    if not proof_path.exists() and task_id == active_task_id(root):
+        proof_path = active_or_legacy_artifact_path(root, PROOF_PACKET)
+    proof = read_json(proof_path)
+    if proof.get("task_id") != task_id or task.get("id") != task_id:
+        blocked("proof_mismatch", f"the proof packet is for task {proof.get('task_id')!r}, not for task {task_id}. Run `taskrail proof` for this task.")
+    record = verify.load_approval(state_path(root), task_id)
+    if not record and (proof.get("approval") or {}).get("status") != "approved":
+        blocked("approval_missing", "proof exists but approval is not recorded.")
+    problems = verify.approval_problems(state_path(root), root, task, proof.get("approval"), read_proof_policy(root))
+    extra = verify.publication_problems(state_path(root), root, task, files) if leaves else []
+    if problems:
+        blocked("approval_invalid", f"the approval no longer covers the current work ({'; '.join(problems)}). Re-verify and approve again."
+                + (" Also: " + " ".join(extra) if extra else ""), problems + extra)
+    if extra:
+        blocked("not_publishable", " ".join(extra), extra)
+    trust = verify.trust_level()
+    append_event(root, "gate_passed", {"action": args.action, "task_id": task_id, "approval_sha": record.get("approval_sha"), "trust": trust})
+    print(f"Gate passed for {args.action}. Approval is recorded: task {task_id}, approved by {record.get('approved_by')} at {record.get('approved_at')}"
+          + (" (accepted without verified evidence)" if record.get("accepted_unverified") else "") + f". Trust: {trust}.")
+    if leaves:
+        named = files or (verify.latest_contract(state_path(root), task_id) or {}).get("deliverables") or []
+        print("Approved for publication, and nothing else: " + ", ".join(map(str, named)))
+    if trust == "local-unsealed":
+        print("Note: no signing key or seal directory is configured here, so this gate cannot tell a forged approval from a real one. "
+              "See docs/TRUST_BOUNDARY.md.", file=sys.stderr)
     return 0
 
 
 def command_export(args: argparse.Namespace) -> int:
+    """Bundle a redacted copy of a task's records and captured output (`--raw`: as they are). The records on disk are not changed."""
     root = current_root()
     ensure_initialized(root)
     task = read_task(root)
@@ -4215,21 +4983,69 @@ def command_export(args: argparse.Namespace) -> int:
     export_dir = state_path(root, EXPORTS_DIR)
     export_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out = export_dir / f"taskrail-bundle-{stamp}.tar.gz"
-    with tarfile.open(out, "w:gz") as tar:
-        for name, path in required_paths:
-            tar.add(path, arcname=f"{STATE_DIR}/{name}")
-        canonical_task_artifacts = task_artifact_dir(root, task["id"])
-        if canonical_task_artifacts.exists():
-            tar.add(
-                canonical_task_artifacts,
-                arcname=f"{STATE_DIR}/{TASK_ARTIFACTS_DIR}/{task['id']}",
-            )
-        artifacts = state_path(root, ARTIFACTS_DIR)
-        if artifacts.exists():
-            tar.add(artifacts, arcname=f"{STATE_DIR}/{ARTIFACTS_DIR}")
-    append_event(root, "bundle_exported", {"path": str(out)})
+    out = export_dir / f"taskrail-bundle-{'raw-' if args.raw else ''}{stamp}.tar.gz"
+    files = [(path, f"{STATE_DIR}/{name}") for name, path in required_paths]
+    for folder, arc in ((task_artifact_dir(root, task["id"]), f"{TASK_ARTIFACTS_DIR}/{task['id']}"), (state_path(root, ARTIFACTS_DIR), ARTIFACTS_DIR)):
+        if folder.exists():
+            files += redact.files_under(folder, f"{STATE_DIR}/{arc}")
+    notice = redact.write_bundle(out, files, root, f"{STATE_DIR}/EXPORT-NOTICE.json", {"created_at": utc_now(), "task_id": task["id"]}, args.raw)
+    append_event(root, "bundle_exported", {"path": str(out), "redacted": notice["redacted"]})
     print(f"Wrote {out}")
+    print_export_notice(notice)
+    return 0
+
+
+def _task_or_none(root: Path, task_id: str | None) -> dict[str, Any] | None:
+    try:
+        if task_id:
+            path = task_file_path(root, task_id)
+            return read_json(path) if path.exists() else None
+        return read_task(root)
+    except (SystemExit, OSError, ValueError):
+        return None
+
+
+def command_allowance(args: argparse.Namespace) -> int:
+    from . import zen as zenmod
+    root = current_root()
+    task = _task_or_none(root, args.task_id)
+    if task is None:
+        print(json.dumps({"schema_version": 1, "error": "task not found"}) if args.json else "No such task.", file=sys.stdout if args.json else sys.stderr)
+        return 1
+    a = zenmod.economic_allowance(task)
+    if args.json:
+        print(json.dumps(a, indent=2, sort_keys=True))
+    else:
+        show = lambda v: "unknown" if v is None else v  # noqa: E731
+        print(f"Task {a['task']}: authorized {show(a['authorized'])} tokens, recorded {show(a['recorded'])}, reserved {show(a['reserved'])}, "
+              f"remaining {show(a['remaining'])}. Money: unknown (not task-scoped).")
+        for u in a["unknown"]:
+            print(f"  unknown: {u}")
+    return 0
+
+
+def command_capacity(args: argparse.Namespace) -> int:
+    from . import zen as zenmod
+    if args.workers < 1:
+        raise SystemExit("--workers must be at least 1")
+    root = current_root()
+    task = _task_or_none(root, args.task_id)
+    econ = zenmod.economic_allowance(task) if task else None
+    econ_limit = None
+    if econ and econ["remaining"] is not None and args.worker_tokens:
+        econ_limit = econ["remaining"] // args.worker_tokens
+    hw = zenmod.check(workers=args.workers, mib=args.mib, cores=args.cores, pool_mib=args.pool_mib, workspace=root) if zenmod.mode() != "off" else None
+    out = zenmod.combine(econ_limit, hw, args.workers)
+    out["economic"] = econ
+    out["hardware"] = hw
+    if econ_limit is None:
+        out["economic_note"] = ("no task" if not task else "no token budget" if econ["remaining"] is None else "pass --worker-tokens") + ": economic limit unknown"
+    if args.json:
+        print(json.dumps(out, indent=2, sort_keys=True))
+    else:
+        hl = out["hardware_limit"] if out["hardware_limit"] is not None else f"unknown ({(hw or {}).get('reason', 'Zen off')})"
+        el = out["economic_limit"] if out["economic_limit"] is not None else f"unknown ({out.get('economic_note')})"
+        print(f"Recommended: {out['recommended']} of {args.workers} workers (economic limit {el}; hardware limit {hl}). Advisory; nothing reserved.")
     return 0
 
 
@@ -4238,6 +5054,8 @@ def build_parser() -> argparse.ArgumentParser:
         prog="taskrail",
         description="Local agent task harness with budget, checkpoints, proof, and approval gates.",
     )
+    from . import __version__
+    parser.add_argument("--version", action="version", version=f"taskrail {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     init_parser = subparsers.add_parser("init", help="Initialize .taskrail state in the current directory.")
@@ -4264,6 +5082,8 @@ def build_parser() -> argparse.ArgumentParser:
     new_parser.add_argument("--agent-command", help="Worker command to use later.")
     new_parser.add_argument("--model-route", help="Model/tool route label.")
     new_parser.add_argument("--max-tokens", type=int, default=250_000)
+    new_parser.add_argument("--isolation", choices=["openshell"], help="The worker may run only in the OpenShell sandbox set up with `taskrail isolate`. Without it nothing starts.")
+    new_parser.add_argument("--max-usd", type=float, help="Dollar limit for all worker runs of the task together, at list price. Needs workers whose model and tokens are known (docs/WORKER_USAGE.md).")
     new_parser.add_argument("--max-minutes", type=float, default=45)
     new_parser.add_argument("--max-no-progress-checkpoints", type=int, default=2)
     new_parser.set_defaults(func=command_new)
@@ -4292,6 +5112,7 @@ def build_parser() -> argparse.ArgumentParser:
     github_issue_export = github_issue_subparsers.add_parser("export", help="Write a Markdown proof summary for a GitHub issue comment.")
     github_issue_export.add_argument("--task", dest="task_id", help="Task id to export. Defaults to active task.")
     github_issue_export.add_argument("--json", action="store_true", help="Emit JSON.")
+    github_issue_export.add_argument("--raw", action="store_true", help="Do not redact (private use only).")
     github_issue_export.set_defaults(func=command_github)
 
     queue_parser = subparsers.add_parser("queue", help="Inspect local runnable/blocked task queue.")
@@ -4341,6 +5162,7 @@ def build_parser() -> argparse.ArgumentParser:
     queue_dispatches_export = queue_dispatches_subparsers.add_parser("export", help="Export one queue dispatch receipt and recorded files.")
     queue_dispatches_export.add_argument("receipt", help="Dispatch id, receipt path, or dispatch directory path.")
     queue_dispatches_export.add_argument("--json", action="store_true", help="Emit JSON.")
+    queue_dispatches_export.add_argument("--raw", action="store_true", help="Do not redact (private use only).")
     queue_dispatches_export.set_defaults(func=command_queue)
     queue_dispatches_exports = queue_dispatches_subparsers.add_parser("exports", help="Inspect queue dispatch export bundles.")
     queue_dispatches_exports_subparsers = queue_dispatches_exports.add_subparsers(dest="exports_command", required=True)
@@ -4379,13 +5201,24 @@ def build_parser() -> argparse.ArgumentParser:
     context_parser.add_argument("--repo", default=".", help="Repo or folder to manifest.")
     context_parser.add_argument("--max-file-bytes", type=int, default=250_000)
     context_parser.add_argument("--max-excluded", type=int, default=200)
+    context_parser.add_argument("--task", dest="task_id", help="Task the manifest is for. Defaults to the active task.")
     context_parser.set_defaults(func=command_context)
 
     run_parser = subparsers.add_parser("run", help="Run a dry-run worker or controlled adapter command.")
     run_parser.add_argument("--dry", action="store_true", help="Simulate worker execution with no API calls.")
     run_parser.add_argument("--adapter", help="Adapter label for a controlled live command run.")
     run_parser.add_argument("--command", help="Shell command to execute as the worker.")
+    run_parser.add_argument("--instructions", help="Text for the worker agent approved with `taskrail authorize` or setup-openclaw, in place of --command.")
+    run_parser.add_argument("--task", dest="task_id", help="Task to run (it becomes the active one). Defaults to the active task. Use it when several tasks run at once.")
     run_parser.set_defaults(func=command_run)
+
+    authorize_parser = subparsers.add_parser("authorize", help="Allow an agent that uses TaskRail through MCP to start a named worker and checks in this project.")
+    authorization.add_arguments(authorize_parser)
+    authorize_parser.set_defaults(func=authorization.command)
+
+    isolate_parser = subparsers.add_parser("isolate", help="Set up an OpenClaw worker that can work only inside an OpenShell sandbox (docs/OPENSHELL.md).")
+    isolation.add_arguments(isolate_parser)
+    isolate_parser.set_defaults(func=isolation.command)
 
     proof_parser = subparsers.add_parser("proof", help="Create a proof packet.")
     proof_parser.add_argument("proof_command", nargs="?", choices=["attach"], help="Optional proof subcommand.")
@@ -4396,6 +5229,7 @@ def build_parser() -> argparse.ArgumentParser:
     proof_parser.add_argument("--label", help="Evidence label when using proof attach.")
     proof_parser.add_argument("--note", default="", help="Evidence note when using proof attach.")
     proof_parser.add_argument("--json", action="store_true", help="Emit JSON when using proof attach.")
+    proof_parser.add_argument("--task", dest="task_id", help="Task to prove. Defaults to the active task. Use it when several tasks run at once.")
     proof_parser.set_defaults(func=command_proof)
 
     status_parser = subparsers.add_parser("status", help="Show compact current TaskRail state.")
@@ -4548,26 +5382,59 @@ def build_parser() -> argparse.ArgumentParser:
     contract_parser.add_argument("--reason")
     contract_parser.set_defaults(func=command_contract)
 
+    budget_parser = subparsers.add_parser("budget", help="Show what a task has used of its limits, or change its token or dollar limit.")
+    budget_parser.add_argument("--task", dest="task_id", help="Task id. Defaults to the active task.")
+    budget_parser.add_argument("--max-tokens", type=int, help="New limit in total, including what is already used.")
+    budget_parser.add_argument("--max-usd", type=float, help="New dollar limit in total, including what is already used.")
+    budget_parser.add_argument("--reason")
+    budget_parser.set_defaults(func=command_budget)
+
     gate_parser = subparsers.add_parser("gate", help="Check whether a shared-state action is allowed.")
     gate_parser.add_argument("action", choices=["merge", "publish", "submit"], help="Action to gate.")
+    gate_parser.add_argument("--task", dest="task_id", help="Task whose approval is checked. Defaults to the active task.")
+    gate_parser.add_argument("--file", action="append", metavar="PATH", help="publish/submit: a file or directory you are about to publish. It must be a declared, approved deliverable or lie inside one. Can be repeated. Default: all declared deliverables.")
     gate_parser.set_defaults(func=command_gate)
 
-    export_parser = subparsers.add_parser("export", help="Export task, context, log, and proof bundle.")
+    export_parser = subparsers.add_parser("export", help="Export a redacted task, context, log, and proof bundle.")
+    export_parser.add_argument("--raw", action="store_true", help="Do not redact: pack the private records as they are (do not share).")
     export_parser.set_defaults(func=command_export)
 
     resources_parser = subparsers.add_parser("resources", help="Resource accounting: subscription, metered, promo, free and local intelligence (see `resources -h`).", add_help=False)
     resources_parser.add_argument("rest", nargs=argparse.REMAINDER)
     resources_parser.set_defaults(func=lambda a: __import__("taskrail.resources", fromlist=["main"]).main(a.rest))
 
+    allowance_parser = subparsers.add_parser("allowance", help="Remaining economic authorization for a task (machine-readable, schema 1; unknowns stay null).")
+    allowance_parser.add_argument("task_id", nargs="?", help="Task id (default: the active task).")
+    allowance_parser.add_argument("--json", action="store_true", help="Emit JSON.")
+    allowance_parser.set_defaults(func=command_allowance)
+
+    capacity_parser = subparsers.add_parser("capacity", help="Recommended local worker count: the lower of the economic and (optional Zen) hardware limits.")
+    capacity_parser.add_argument("--workers", type=int, required=True, help="Workers you want to run.")
+    capacity_parser.add_argument("--task", dest="task_id", help="Task whose token budget is the economic limit (default: the active task, if any).")
+    capacity_parser.add_argument("--worker-tokens", type=int, help="Worst-case tokens per worker; without it the economic limit is unknown.")
+    capacity_parser.add_argument("--mib", type=int, help="Peak MiB per worker for the hardware forecast (default TASKRAIL_ZEN_MIB or 1024).")
+    capacity_parser.add_argument("--cores", type=float, help="CPU cores per worker (default TASKRAIL_ZEN_CORES or 1).")
+    capacity_parser.add_argument("--pool-mib", type=int, help="Shared memory ceiling passed to Zen.")
+    capacity_parser.add_argument("--json", action="store_true", help="Emit JSON.")
+    capacity_parser.set_defaults(func=command_capacity)
+
     codex_parser = subparsers.add_parser("codex", help="Codex subscription provider: status, templates, validation (see `codex -h`).", add_help=False)
     codex_parser.add_argument("rest", nargs=argparse.REMAINDER)
     codex_parser.set_defaults(func=lambda a: __import__("taskrail.codexpro", fromlist=["main"]).main(a.rest))
+
+    setup_oc_parser = subparsers.add_parser("setup-openclaw", help="One-step OpenClaw setup: register taskrail-mcp for a project, install the skill, self-check.")
+    __import__("taskrail.setup_openclaw", fromlist=["add_arguments"]).add_arguments(setup_oc_parser)
+    setup_oc_parser.set_defaults(func=lambda a: __import__("taskrail.setup_openclaw", fromlist=["run"]).run(a))
 
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
+    boundary.printable_output()
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in ("stats", "report", "optimize", "help"):  # local accounting, reporting, assessment, discovery
+        from .impact_cli import DISPATCH
+        return DISPATCH[argv[0]](argv[1:])
     if argv and argv[0] in ("resources", "codex"):  # these own their argument parsing (including -h)
         import importlib
         return importlib.import_module({"resources": "taskrail.resources", "codex": "taskrail.codexpro"}[argv[0]]).main(argv[1:])

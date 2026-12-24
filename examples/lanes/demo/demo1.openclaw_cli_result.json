@@ -1,0 +1,279 @@
+{
+  "runId": "607f320b-85c9-404d-a5da-fda275eb5789",
+  "status": "ok",
+  "summary": "completed",
+  "result": {
+    "payloads": [
+      {
+        "text": "I couldn’t verify completion. TaskRail started run `TR-20261221-004454`, but the status service disconnected and then timed out, so I can’t confirm that all three lanes were fixed or independently reviewed.\n\nAt the last successful status, `lane4_jobs` had passed research and review; `lane6_billing` had a failed initial acceptance, retried, and entered review; `lane3_auth` had just started research. The run had settled **174,205 worker tokens** with **260,000-token reservations still outstanding**. That is not a final cost, and the run’s final state is unknown.",
+        "mediaUrl": null
+      }
+    ],
+    "meta": {
+      "durationMs": 209381,
+      "agentMeta": {
+        "sessionId": "demo-1",
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "contextTokens": 258400,
+        "contextTokensSource": "runtime",
+        "agentHarnessId": "codex",
+        "cyberAccessProgram": "standard",
+        "credentialSource": {
+          "kind": "profile"
+        },
+        "usage": {
+          "input": 7464,
+          "output": 700,
+          "cacheRead": 74415,
+          "cacheWrite": 0,
+          "total": 82579,
+          "cost": {
+            "total": 0.0018405500000000003
+          }
+        },
+        "lastCallUsage": {
+          "input": 7464,
+          "output": 700,
+          "cacheRead": 74415,
+          "cacheWrite": 0,
+          "reasoningTokens": 0,
+          "total": 82579,
+          "contextUsage": {
+            "state": "available",
+            "promptTokens": 7428,
+            "totalTokens": 7561
+          }
+        },
+        "promptTokens": 7428,
+        "codeModeEngaged": false,
+        "terminalReceipt": {
+          "runId": "607f320b-85c9-404d-a5da-fda275eb5789",
+          "sessionId": "demo-1",
+          "turnId": "01a29721-8c96-7d33-81f3-a532e03e78dc",
+          "requested": {
+            "provider": "openai",
+            "model": "gpt-6-luna"
+          },
+          "effective": {
+            "provider": "openai",
+            "model": "gpt-6-luna",
+            "responseModel": "gpt-6-luna"
+          },
+          "successfulToolNames": [
+            "taskrail__taskrail_plan",
+            "taskrail__taskrail_start",
+            "taskrail__taskrail_status"
+          ],
+          "assistantTranscriptIdempotencyKey": "codex-app-server:01a29721-8ae3-7c72-b820-4ccec737cf8b:01a29721-8c96-7d33-81f3-a532e03e78dc:assistant",
+          "rerouted": false,
+          "terminalDisposition": "visible"
+        },
+        "costUsd": 0.0018405500000000003
+      },
+      "aborted": false,
+      "systemPromptReport": {
+        "source": "run",
+        "generatedAt": 1797832096672,
+        "sessionId": "demo-1",
+        "sessionKey": "agent:trorch:explicit:demo-1",
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "workspaceDir": "/home/owner/tr-fb/ws/trorch",
+        "systemPrompt": {
+          "chars": 5925,
+          "projectContextChars": 0,
+          "nonProjectContextChars": 5925,
+          "hash": "01faa50a2cec9aa3a86e592498eff81eb5c3232a17dea1adc9656b03a3d2e6d2"
+        },
+        "injectedWorkspaceFiles": [
+          {
+            "name": "AGENTS.md",
+            "path": "/home/owner/tr-fb/ws/trorch/AGENTS.md",
+            "origin": {
+              "kind": "agent-workspace",
+              "rootPath": "/home/owner/tr-fb/ws/trorch"
+            },
+            "missing": true,
+            "rawChars": 0,
+            "injectedChars": 0,
+            "truncated": false
+          },
+          {
+            "name": "SOUL.md",
+            "path": "/home/owner/tr-fb/ws/trorch/SOUL.md",
+            "origin": {
+              "kind": "agent-workspace",
+              "rootPath": "/home/owner/tr-fb/ws/trorch"
+            },
+            "missing": true,
+            "rawChars": 0,
+            "injectedChars": 0,
+            "truncated": false
+          },
+          {
+            "name": "IDENTITY.md",
+            "path": "/home/owner/tr-fb/ws/trorch/IDENTITY.md",
+            "origin": {
+              "kind": "agent-workspace",
+              "rootPath": "/home/owner/tr-fb/ws/trorch"
+            },
+            "missing": true,
+            "rawChars": 0,
+            "injectedChars": 0,
+            "truncated": false
+          },
+          {
+            "name": "BOOTSTRAP.md",
+            "path": "/home/owner/tr-fb/ws/trorch/BOOTSTRAP.md",
+            "origin": {
+              "kind": "agent-workspace",
+              "rootPath": "/home/owner/tr-fb/ws/trorch"
+            },
+            "missing": true,
+            "rawChars": 0,
+            "injectedChars": 0,
+            "truncated": false
+          }
+        ],
+        "skills": {
+          "promptChars": 0,
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "entries": []
+        },
+        "tools": {
+          "listChars": 0,
+          "schemaChars": 1483,
+          "entries": [
+            {
+              "name": "ls",
+              "source": "openclaw",
+              "sourceName": "core",
+              "summaryChars": 192,
+              "summaryHash": "90bdd7a772f66ad236d45f18e28ee873b8c795fe219804f2c19074a867423e20",
+              "schemaChars": 254,
+              "schemaHash": "5ec8197854d0112edfac2d4a14f84941cd7256bed8d76b5f0caa4359bbf53aea",
+              "propertiesCount": 3
+            },
+            {
+              "name": "read",
+              "source": "openclaw",
+              "sourceName": "core",
+              "summaryChars": 204,
+              "summaryHash": "9af395636d50f5922d62e70b91f9e16bcc5227d2976cb07f64f61a76d51a875a",
+              "schemaChars": 481,
+              "schemaHash": "d50d739f742ce38864d6f864cd16b96f3d424cc80c570a568ded79e2fcb8342e",
+              "propertiesCount": 5
+            },
+            {
+              "name": "taskrail__taskrail_plan",
+              "source": "mcp",
+              "sourceName": "taskrail",
+              "serverName": "taskrail",
+              "summaryChars": 81,
+              "summaryHash": "21e2991b4c6918dd624e52b64346da7a8dbe0cc05f3f45bdebed061e009a151a",
+              "schemaChars": 232,
+              "schemaHash": "a2abea7b3e7dfb0f5d6693e553e8c3c28aaf9f5a0e4ada0471d8c58e7d4e914e",
+              "propertiesCount": 2
+            },
+            {
+              "name": "taskrail__taskrail_result",
+              "source": "mcp",
+              "sourceName": "taskrail",
+              "serverName": "taskrail",
+              "summaryChars": 73,
+              "summaryHash": "95f785be81edb7e627d51db1a90a35338889e956267e331c86d57f88ed05d9dd",
+              "schemaChars": 81,
+              "schemaHash": "9a58be1d8c48b88c8e74cd9a0f28dc04a362cb909eedb77ff899ad78ebf7af0e",
+              "propertiesCount": 1
+            },
+            {
+              "name": "taskrail__taskrail_start",
+              "source": "mcp",
+              "sourceName": "taskrail",
+              "serverName": "taskrail",
+              "summaryChars": 88,
+              "summaryHash": "b9107f3f1a937a194949cb42b850f7fcb23f3b6da66380dc13c701eda735eef4",
+              "schemaChars": 174,
+              "schemaHash": "32b60906fcdd70e68d9b60b20d25871418a3322be87c2bb51785fef957e25cea",
+              "propertiesCount": 3
+            },
+            {
+              "name": "taskrail__taskrail_status",
+              "source": "mcp",
+              "sourceName": "taskrail",
+              "serverName": "taskrail",
+              "summaryChars": 90,
+              "summaryHash": "e02797aa754a124768db8c23f36fc79507e0ecde55dc1cbdc62cc72077ba36f2",
+              "schemaChars": 180,
+              "schemaHash": "caab76c0632ea275ccbc27fc5a656973b7b7448bbf2c503bbfc2cc8073178b91",
+              "propertiesCount": 2
+            },
+            {
+              "name": "taskrail__taskrail_stop",
+              "source": "mcp",
+              "sourceName": "taskrail",
+              "serverName": "taskrail",
+              "summaryChars": 86,
+              "summaryHash": "68b652cbdbbbd0a74aa9231616393c8b54e27362d2971c761219222de739aac4",
+              "schemaChars": 81,
+              "schemaHash": "9a58be1d8c48b88c8e74cd9a0f28dc04a362cb909eedb77ff899ad78ebf7af0e",
+              "propertiesCount": 1
+            }
+          ],
+          "deferred": {
+            "entries": [],
+            "schemaChars": 0
+          }
+        }
+      },
+      "finalAssistantVisibleText": "I couldn’t verify completion. TaskRail started run `TR-20261221-004454`, but the status service disconnected and then timed out, so I can’t confirm that all three lanes were fixed or independently reviewed.\n\nAt the last successful status, `lane4_jobs` had passed research and review; `lane6_billing` had a failed initial acceptance, retried, and entered review; `lane3_auth` had just started research. The run had settled **174,205 worker tokens** with **260,000-token reservations still outstanding**. That is not a final cost, and the run’s final state is unknown.",
+      "finalAssistantRawText": "I couldn’t verify completion. TaskRail started run `TR-20261221-004454`, but the status service disconnected and then timed out, so I can’t confirm that all three lanes were fixed or independently reviewed.\n\nAt the last successful status, `lane4_jobs` had passed research and review; `lane6_billing` had a failed initial acceptance, retried, and entered review; `lane3_auth` had just started research. The run had settled **174,205 worker tokens** with **260,000-token reservations still outstanding**. That is not a final cost, and the run’s final state is unknown.",
+      "replayInvalid": true,
+      "hadPotentialSideEffects": true,
+      "livenessState": "working",
+      "stopReason": "stop",
+      "completion": {
+        "stopReason": "stop",
+        "finishReason": "stop"
+      },
+      "terminalReply": {
+        "disposition": "visible",
+        "text": "I couldn’t verify completion. TaskRail started run `TR-20261221-004454`, but the status service disconnected and then timed out, so I can’t confirm that all three lanes were fixed or independently reviewed.\n\nAt the last successful status, `lane4_jobs` had passed research and review; `lane6_billing` had a failed initial acceptance, retried, and entered review; `lane3_auth` had just started research. The run had settled **174,205 worker tokens** with **260,000-token reservations still outstanding**. That is not a final cost, and the run’s final state is unknown."
+      },
+      "terminalReplyExpectation": "result-required",
+      "executionTrace": {
+        "winnerProvider": "openai",
+        "winnerModel": "gpt-6-luna",
+        "attempts": [
+          {
+            "provider": "openai",
+            "model": "gpt-6-luna",
+            "result": "success",
+            "stage": "assistant"
+          }
+        ],
+        "fallbackUsed": false,
+        "runner": "embedded"
+      },
+      "requestShaping": {
+        "authMode": "auth-profile",
+        "thinking": "low"
+      },
+      "toolSummary": {
+        "calls": 8,
+        "tools": [
+          "taskrail__taskrail_plan",
+          "taskrail__taskrail_start",
+          "taskrail__taskrail_status"
+        ],
+        "failures": 2,
+        "unresolvedError": {
+          "toolName": "taskrail__taskrail_status"
+        }
+      },
+      "finalAssistantMessageRawText": "I couldn’t verify completion. TaskRail started run `TR-20261221-004454`, but the status service disconnected and then timed out, so I can’t confirm that all three lanes were fixed or independently reviewed.\n\nAt the last successful status, `lane4_jobs` had passed research and review; `lane6_billing` had a failed initial acceptance, retried, and entered review; `lane3_auth` had just started research. The run had settled **174,205 worker tokens** with **260,000-token reservations still outstanding**. That is not a final cost, and the run’s final state is unknown."
+    },
+    "sourceReplyDeliveryState": "missing"
+  }
+}

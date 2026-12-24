@@ -167,5 +167,75 @@
       "claude"
     ]
   },
-  "_policy_note": "policy[tier] is tried in order; skipped accounts and the reason are written to route.jsonl. reserve:true accounts are reachable only from their reserve_for tiers. shared_data accounts need allow_shared_data. An explicit --account NAME bypasses the policy."
+  "_policy_note": "policy[tier] is tried in order; skipped accounts and the reason are written to route.jsonl. reserve:true accounts are reachable only from their reserve_for tiers. shared_data accounts need allow_shared_data. An explicit --account NAME bypasses the policy.",
+  "task_classes": {
+    "_note": "Spend less on basic tasks. Resolution: --tier/--effort/--max-turns flags, then a 'priority: basic' line in the task file, then --task-class, then rules in order, then default. See taskrail/taskclass.py. Effort 'none' is the no-reasoning level of current GPT-5 models ('minimal' was the older name); Anthropic accounts map it to low.",
+    "default": "standard",
+    "classes": {
+      "routine": {
+        "tier": "cheap",
+        "effort": "none",
+        "max_turns": 12,
+        "read_only": true,
+        "escalate_tier": "mid",
+        "_note": "read-only routine work (indexing, extraction, log parsing, dependency mapping, receipt aggregation): the cheap tier (Haiku 5.5 on Anthropic accounts); rerun once on mid if --accept-cmd fails"
+      },
+      "basic": {
+        "tier": "cheap",
+        "effort": "none",
+        "max_turns": 12,
+        "max_output_tokens": 2000
+      },
+      "standard": {
+        "tier": "cheap",
+        "effort": "low"
+      },
+      "intense": {
+        "tier": "mid",
+        "effort": "medium",
+        "max_turns": 40
+      }
+    },
+    "rules": [
+      {
+        "class": "intense",
+        "if_any": [
+          "refactor",
+          "migrat",
+          "concurren",
+          "security",
+          "architecture"
+        ]
+      },
+      {
+        "class": "basic",
+        "if_any": [
+          "rename",
+          "typo",
+          "docstring",
+          "format",
+          "comment",
+          "summar"
+        ],
+        "max_task_chars": 1500
+      },
+      {
+        "class": "routine",
+        "if_any": [
+          "index the",
+          "list all",
+          "extract ",
+          "parse the log",
+          "parse log",
+          "map dependencies",
+          "dependency map",
+          "aggregate receipts",
+          "summarize the log",
+          "find where",
+          "inventory"
+        ],
+        "max_task_chars": 2500
+      }
+    ]
+  }
 }

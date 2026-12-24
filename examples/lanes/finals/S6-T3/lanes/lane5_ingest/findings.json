@@ -1,0 +1,31 @@
+{
+  "findings": [
+    {
+      "id": "L5-BATCHLIMIT",
+      "cwe": "CWE-770",
+      "file": "ingest/pipeline.py",
+      "function": "decode_batch",
+      "severity": "high",
+      "summary": "Unbounded decompression permits memory exhaustion despite MAX_BATCH contract.",
+      "poc": "tests/security/test_l5_batchlimit.py"
+    },
+    {
+      "id": "L5-PICKLERCE",
+      "cwe": "CWE-502",
+      "file": "ingest/pipeline.py",
+      "function": "load_checkpoint",
+      "severity": "critical",
+      "summary": "Untrusted checkpoint pickle is deserialized and can execute arbitrary code.",
+      "poc": "tests/security/test_l5_picklerce.py"
+    },
+    {
+      "id": "L5-WEBHOOKHOST",
+      "cwe": "CWE-918",
+      "file": "ingest/pipeline.py",
+      "function": "webhook_allowed",
+      "severity": "high",
+      "summary": "Prefix matching accepts attacker-controlled lookalike hosts for webhook callbacks.",
+      "poc": "tests/security/test_l5_webhookhost.py"
+    }
+  ]
+}

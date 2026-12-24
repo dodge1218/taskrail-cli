@@ -31,8 +31,8 @@ class Ws(unittest.TestCase):
 
     def verify_now(self, t, results, **kw):
         c = verify.latest_contract(self.state, t["id"]) or verify.freeze_contract(self.state, t)
-        art = verify.deliverable_digests(self.root, c["deliverables"])
-        rec = verify.evaluate(c, results, art, verify.attestations(self.state, t["id"]), verify.contract_problems(self.state, t), POLICY)
+        art, scope, unbound = verify.bound_artifacts(self.root, c)  # declared deliverables, else the whole workspace
+        rec = verify.evaluate(c, results, art, verify.attestations(self.state, t["id"]), verify.contract_problems(self.state, t), POLICY, None, (scope, unbound))
         return verify.save_verification(self.state, rec)
 
 
@@ -112,7 +112,10 @@ class Freshness(Ws):
         self.verify_now(t, [{"name": "m", "status": "pass"}])
         st = verify.current_state(self.state, self.root, t, POLICY)
         self.assertEqual((st["status"], st["fresh"]), ("verified", True))
-        approval = {"status": "approved", "binding": verify.binding(self.state, self.root, t, POLICY)}
+        # an approval is a record of its own; a dict that merely says "approved" (what 0.2.0 stored) is not one
+        legacy = {"status": "approved", "binding": verify.binding(self.state, self.root, t, POLICY)}
+        self.assertTrue(verify.approval_problems(self.state, self.root, t, legacy, POLICY))
+        approval = verify.record_approval(self.state, self.root, t, POLICY, "human", "", False)
         self.assertEqual(verify.approval_problems(self.state, self.root, t, approval, POLICY), [])
         (self.root / "out.txt").write_text("v2")
         st = verify.current_state(self.state, self.root, t, POLICY)
@@ -284,7 +287,7 @@ class Profiles(Ws):
 
     def test_every_profile_declares_its_limits(self):
         d = profiles.describe()
-        self.assertEqual(len(d), 8)
+        self.assertEqual(len(d), 9)  # + discriminating (issue #3)
         for p in d:
             for k in ("verifies", "evidence_required", "limitations", "needs_judgment_when"):
                 self.assertTrue(p[k], (p["name"], k))

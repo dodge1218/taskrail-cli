@@ -1,0 +1,200 @@
+{
+ "cond": "on",
+ "turns": [
+  {
+   "agent": "wlworker",
+   "session": "ctx-on-3",
+   "t0": 1797821981.9740086,
+   "t1": 1797821994.4849937,
+   "message_chars": 102,
+   "rc": 0,
+   "status": "ok",
+   "text": "800 lines",
+   "usage": {
+    "input": 5223,
+    "output": 79,
+    "cacheRead": 5120,
+    "cacheWrite": 0,
+    "total": 10422,
+    "cost": {
+     "total": 0.0006130000000000002
+    }
+   },
+   "duration_ms": 8895,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "calls": [
+    {
+     "ts": 1797821993,
+     "rollout": "rollout-2026-12-20T21-59-47-01a2968a-7a28-7a13-ba29-2e8ec8a90ff9.jsonl",
+     "agent": "wlworker",
+     "input_total": 5123,
+     "cached": 0,
+     "cache_write": 0,
+     "cache_write_field_present": true,
+     "output": 73,
+     "reasoning": 0,
+     "total": 5196,
+     "used_percent": 52.0
+    },
+    {
+     "ts": 1797821993,
+     "rollout": "rollout-2026-12-20T21-59-47-01a2968a-7a28-7a13-ba29-2e8ec8a90ff9.jsonl",
+     "agent": "wlworker",
+     "input_total": 5220,
+     "cached": 5120,
+     "cache_write": 0,
+     "cache_write_field_present": true,
+     "output": 6,
+     "reasoning": 0,
+     "total": 5226,
+     "used_percent": 52.0
+    }
+   ]
+  },
+  {
+   "agent": "wlworker",
+   "session": "ctx-on-3",
+   "t0": 1797821994.4895632,
+   "t1": 1797822004.9349284,
+   "message_chars": 79,
+   "rc": 0,
+   "status": "ok",
+   "text": "6008",
+   "usage": {
+    "input": 249,
+    "output": 75,
+    "cacheRead": 10583,
+    "cacheWrite": 0,
+    "total": 10907,
+    "cost": {
+     "total": 0.00016823
+    }
+   },
+   "duration_ms": 8920,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "calls": [
+    {
+     "ts": 1797821993,
+     "rollout": "rollout-2026-12-20T21-59-47-01a2968a-7a28-7a13-ba29-2e8ec8a90ff9.jsonl",
+     "agent": "wlworker",
+     "input_total": 5123,
+     "cached": 0,
+     "cache_write": 0,
+     "cache_write_field_present": true,
+     "output": 73,
+     "reasoning": 0,
+     "total": 5196,
+     "used_percent": 52.0
+    },
+    {
+     "ts": 1797821993,
+     "rollout": "rollout-2026-12-20T21-59-47-01a2968a-7a28-7a13-ba29-2e8ec8a90ff9.jsonl",
+     "agent": "wlworker",
+     "input_total": 5220,
+     "cached": 5120,
+     "cache_write": 0,
+     "cache_write_field_present": true,
+     "output": 6,
+     "reasoning": 0,
+     "total": 5226,
+     "used_percent": 52.0
+    },
+    {
+     "ts": 1797822004,
+     "rollout": "rollout-2026-12-20T21-59-47-01a2968a-7a28-7a13-ba29-2e8ec8a90ff9.jsonl",
+     "agent": "wlworker",
+     "input_total": 5369,
+     "cached": 5217,
+     "cache_write": 0,
+     "cache_write_field_present": true,
+     "output": 69,
+     "reasoning": 0,
+     "total": 5438,
+     "used_percent": 52.0
+    },
+    {
+     "ts": 1797822004,
+     "rollout": "rollout-2026-12-20T21-59-47-01a2968a-7a28-7a13-ba29-2e8ec8a90ff9.jsonl",
+     "agent": "wlworker",
+     "input_total": 5463,
+     "cached": 5366,
+     "cache_write": 0,
+     "cache_write_field_present": true,
+     "output": 6,
+     "reasoning": 0,
+     "total": 5469,
+     "used_percent": 52.0
+    }
+   ]
+  },
+  {
+   "agent": "wlworker",
+   "session": "ctx-on-3",
+   "t0": 1797822004.9363477,
+   "t1": 1797822008.2557771,
+   "message_chars": 22,
+   "rc": 0,
+   "status": "ok",
+   "text": "OK",
+   "usage": {
+    "input": 176,
+    "output": 5,
+    "cacheRead": 5460,
+    "cacheWrite": 0,
+    "total": 5641,
+    "cost": {
+     "total": 7.47e-05
+    }
+   },
+   "duration_ms": 1955,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "calls": [
+    {
+     "ts": 1797822004,
+     "rollout": "rollout-2026-12-20T21-59-47-01a2968a-7a28-7a13-ba29-2e8ec8a90ff9.jsonl",
+     "agent": "wlworker",
+     "input_total": 5369,
+     "cached": 5217,
+     "cache_write": 0,
+     "cache_write_field_present": true,
+     "output": 69,
+     "reasoning": 0,
+     "total": 5438,
+     "used_percent": 52.0
+    },
+    {
+     "ts": 1797822004,
+     "rollout": "rollout-2026-12-20T21-59-47-01a2968a-7a28-7a13-ba29-2e8ec8a90ff9.jsonl",
+     "agent": "wlworker",
+     "input_total": 5463,
+     "cached": 5366,
+     "cache_write": 0,
+     "cache_write_field_present": true,
+     "output": 6,
+     "reasoning": 0,
+     "total": 5469,
+     "used_percent": 52.0
+    },
+    {
+     "ts": 1797822008,
+     "rollout": "rollout-2026-12-20T21-59-47-01a2968a-7a28-7a13-ba29-2e8ec8a90ff9.jsonl",
+     "agent": "wlworker",
+     "input_total": 5636,
+     "cached": 5460,
+     "cache_write": 0,
+     "cache_write_field_present": true,
+     "output": 5,
+     "reasoning": 0,
+     "total": 5641,
+     "used_percent": 52.0
+    }
+   ]
+  }
+ ]
+}

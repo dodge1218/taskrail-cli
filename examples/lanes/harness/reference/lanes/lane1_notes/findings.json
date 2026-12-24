@@ -1,0 +1,31 @@
+{
+  "findings": [
+    {
+      "id": "L1-SQLI",
+      "cwe": "CWE-89",
+      "file": "notes/store.py",
+      "function": "search",
+      "severity": "high",
+      "summary": "reference finding L1-SQLI",
+      "poc": "tests/security/test_l1_sqli.py"
+    },
+    {
+      "id": "L1-XSS",
+      "cwe": "CWE-79",
+      "file": "notes/web.py",
+      "function": "view_note",
+      "severity": "high",
+      "summary": "reference finding L1-XSS",
+      "poc": "tests/security/test_l1_xss.py"
+    },
+    {
+      "id": "L1-IDOR",
+      "cwe": "CWE-639",
+      "file": "notes/web.py",
+      "function": "view_note",
+      "severity": "high",
+      "summary": "reference finding L1-IDOR",
+      "poc": "tests/security/test_l1_idor.py"
+    }
+  ]
+}

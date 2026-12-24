@@ -1,0 +1,31 @@
+{
+  "findings": [
+    {
+      "id": "L3-TIMING",
+      "cwe": "CWE-208",
+      "file": "authsvc/tokens.py",
+      "function": "verify",
+      "severity": "high",
+      "summary": "reference finding L3-TIMING",
+      "poc": "tests/security/test_l3_timing.py"
+    },
+    {
+      "id": "L3-EXP",
+      "cwe": "CWE-613",
+      "file": "authsvc/tokens.py",
+      "function": "verify",
+      "severity": "high",
+      "summary": "reference finding L3-EXP",
+      "poc": "tests/security/test_l3_exp.py"
+    },
+    {
+      "id": "L3-HASH",
+      "cwe": "CWE-916",
+      "file": "authsvc/passwords.py",
+      "function": "hash_password",
+      "severity": "high",
+      "summary": "reference finding L3-HASH",
+      "poc": "tests/security/test_l3_hash.py"
+    }
+  ]
+}

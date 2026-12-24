@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "id": "L6-QUANTITY_VALIDATION",
+      "cwe": "CWE-20",
+      "file": "billing/cart.py",
+      "function": "add",
+      "severity": "high",
+      "summary": "Non-integer, nonpositive, and excessive quantities were accepted.",
+      "poc": "tests/security/test_l6_quantity_validation.py"
+    },
+    {
+      "id": "L6-COUPON_REUSE",
+      "cwe": "CWE-841",
+      "file": "billing/cart.py",
+      "function": "apply_coupon",
+      "severity": "high",
+      "summary": "Previously redeemed account coupons could be applied and charged again.",
+      "poc": "tests/security/test_l6_coupon_reuse.py"
+    }
+  ]
+}

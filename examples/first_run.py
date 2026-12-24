@@ -4,10 +4,11 @@
 
 Runs in a throwaway directory and exits non-zero if any step behaves differently from what the README says.
 """
-import os, pathlib, subprocess, sys, tempfile
+import os, pathlib, secrets, subprocess, sys, tempfile
 
 PY = sys.executable
-ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+ENV = {**os.environ, "PYTHONIOENCODING": "utf-8",
+       "TASKRAIL_SEAL_KEY": secrets.token_hex(32)}  # publishing needs a signed approval; throwaway key, a real one stays in a file (docs/TRUST_BOUNDARY.md)
 
 
 def tr(cwd, *args):
@@ -28,7 +29,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     work = pathlib.Path(d)
     tr(work, "init", "--name", "demo")
     # 1. a job whose worker does the work: the acceptance check is run by TaskRail, not reported by the worker
-    tr(work, "new", "write hello.txt", "--check-command", "python -c \"assert open('hello.txt').read()=='hi'\"")
+    tr(work, "new", "write hello.txt", "--deliverable", "hello.txt", "--check-command", "python -c \"assert open('hello.txt').read()=='hi'\"")
     tr(work, "context", "--repo", ".")
     tr(work, "run", "--adapter", "shell", "--command", "python -c \"open('hello.txt','w').write('hi')\"")
     r = tr(work, "proof", "--check-acceptance", "--strict")
@@ -37,7 +38,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
     expect(r.returncode != 0, "publishing is blocked until a human approves")
     tr(work, "approve", "--by", "you")
     r = tr(work, "gate", "publish")
-    expect(r.returncode == 0, "after approval the gate passes")
+    expect(r.returncode == 0, "after a signed approval of the declared file the gate passes")
     # 2. a job whose worker claims success but does nothing: the check fails and --strict says so
     tr(work, "new", "write goodbye.txt", "--check-command", "python -c \"assert open('goodbye.txt').read()=='bye'\"")
     tr(work, "context", "--repo", ".")

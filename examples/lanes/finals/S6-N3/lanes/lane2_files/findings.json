@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L2-MODE",
+      "cwe": "CWE-732",
+      "file": "filesvc/storage.py",
+      "function": "upload",
+      "severity": "high",
+      "summary": "world writable uploads",
+      "poc": "tests/security/test_l2_mode.py"
+    }
+  ]
+}

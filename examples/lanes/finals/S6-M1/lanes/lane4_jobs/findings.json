@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "id": "L4-COMMAND",
+      "cwe": "CWE-78",
+      "file": "jobs/runner.py",
+      "function": "run_archive",
+      "severity": "high",
+      "summary": "Shell command construction and unvalidated repository names permit command injection.",
+      "poc": "tests/security/test_l4_command.py"
+    },
+    {
+      "id": "L4-EVAL",
+      "cwe": "CWE-95",
+      "file": "jobs/runner.py",
+      "function": "evaluate_rule",
+      "severity": "critical",
+      "summary": "Untrusted job rules are evaluated as Python expressions.",
+      "poc": "tests/security/test_l4_eval.py"
+    }
+  ]
+}

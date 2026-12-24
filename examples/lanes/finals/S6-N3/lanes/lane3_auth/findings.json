@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L3-PASSWORD",
+      "cwe": "CWE-328",
+      "file": "authsvc/passwords.py",
+      "function": "hash_password",
+      "severity": "high",
+      "summary": "fast unsalted hashes",
+      "poc": "tests/security/test_l3_password.py"
+    }
+  ]
+}

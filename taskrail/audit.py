@@ -18,6 +18,8 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from . import boundary, redact
+
 SCHEMA = 4
 TTL_S = 300            # default cache TTL when the log does not say; Claude usage records carry the real split (see _ttl_of)
 TTL_LONG_S = 3600
@@ -226,7 +228,8 @@ def _parse_claude(f, fd, tags, found):
             if isinstance(c, list):
                 for b in c:
                     if isinstance(b, dict) and b.get("type") == "tool_result":
-                        row = uses.get(b.get("tool_use_id"))
+                        tid = b.get("tool_use_id")
+                        row = uses.get(tid) if isinstance(tid, str) else None
                         if row is not None and row["rh"] == "":
                             body = b.get("content")
                             row["rchars"] = _text_len(body)
@@ -259,10 +262,11 @@ def _parse_claude(f, fd, tags, found):
         if isinstance(c, list):
             for b in c:
                 if isinstance(b, dict) and b.get("type") == "text":
-                    calls[key]["tx"] += len(b.get("text") or "")      # length only; text is never stored
-                if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("id") not in uses:
+                    calls[key]["tx"] += _text_len(b.get("text"))      # length only; text is never stored
+                if isinstance(b, dict) and b.get("type") == "tool_use" and isinstance(b.get("id"), str) and b.get("id") not in uses:
                     calls[key]["tu"] += 1
-                    name = b.get("name") or "?"
+                    name = b.get("name")
+                    name = name if isinstance(name, str) and name else "?"  # a non-string tool name must not abort the audit
                     ih, cmd = _norm_input(b.get("input"))
                     uses[b["id"]] = dict(ci=idx, name=name if SAFE_NAME.match(name) else "other", ih=ih, rh="", rchars=0,
                                          t=t, wait=0.0, fl=_flags(name, cmd), err=False,
@@ -322,13 +326,15 @@ def _parse_codex(f, fd, tags, found):
             pt = p.get("type")
             if pt in ("function_call", "custom_tool_call"):
                 cid = p.get("call_id")
-                name = p.get("name") or "?"
+                name = p.get("name")
+                name = name if isinstance(name, str) and name else "?"  # a non-string tool name must not abort the audit
                 ih, cmd = _norm_input(p.get("arguments") if pt == "function_call" else p.get("input"))
-                if cid and cid not in uses:
+                if isinstance(cid, str) and cid and cid not in uses:
                     uses[cid] = dict(ci=-1, name=name if SAFE_NAME.match(name) else "other", ih=ih, rh="", rchars=0,
                                      t=t, wait=0.0, fl=_flags(name, cmd), seq=len(rec_order) if rec_calls or not cnt_calls else len(cnt_order))
             elif pt in ("function_call_output", "custom_tool_call_output"):
-                row = uses.get(p.get("call_id"))
+                cid_out = p.get("call_id")
+                row = uses.get(cid_out) if isinstance(cid_out, str) else None
                 prev_nonassistant = t or prev_nonassistant
                 if row is not None and row["rh"] == "":
                     body = p.get("output")
@@ -363,7 +369,8 @@ def load_prices(path: str | None) -> dict:
                 continue
             prices[k] = {"in": v.get("in", 0), "out": v.get("out", 0),
                          "cache_read": v.get("cache_read", v.get("cached", v.get("in", 0))),
-                         "cache_write": v.get("cache_write", v.get("in", 0))}
+                         "cache_write": v.get("cache_write", v.get("in", 0)),
+                         **({"cache_write_1h": v["cache_write_1h"]} if "cache_write_1h" in v else {})}
     return prices
 
 
@@ -375,8 +382,14 @@ def price_for(prices: dict, model: str):
     return prices[best] if best else None
 
 
+def write_usd(p, c) -> float:
+    """Cost of a call's cache writes: the one-hour part (Claude logs report it) at 2x input unless the table says otherwise."""
+    w1 = min(c.get("w1", 0), c["write"])
+    return ((c["write"] - w1) * p["cache_write"] + w1 * p.get("cache_write_1h", 2 * p["in"])) / 1e6
+
+
 def call_usd(p, c) -> float:
-    return (c["fresh"] * p["in"] + c["write"] * p["cache_write"] + c["read"] * p["cache_read"] + c["out"] * p["out"]) / 1e6
+    return write_usd(p, c) + (c["fresh"] * p["in"] + c["read"] * p["cache_read"] + c["out"] * p["out"]) / 1e6
 
 
 # ------------------------------------------------------------------ analysis (pure)
@@ -556,7 +569,7 @@ def analyze(files: list[FileData], prices: dict) -> dict:
                     u = call_usd(p, c)
                     usd_total += u
                     kind_usd["fresh_input"] += c["fresh"] * p["in"] / 1e6
-                    kind_usd["cache_write"] += c["write"] * p["cache_write"] / 1e6
+                    kind_usd["cache_write"] += write_usd(p, c)
                     kind_usd["cache_read"] += c["read"] * p["cache_read"] / 1e6
                     kind_usd["output"] += c["out"] * p["out"] / 1e6
                     by_model[c["model"]]["usd"] += u
@@ -744,19 +757,90 @@ def load_all(paths, tags, cache_dir, since, progress=None):
     return files
 
 
-def run_audit(paths, tag_specs, prices, cache_dir=None, since=None, progress=None):
+def _window_files(files, start, end):
+    """Keep only calls (and tool uses) with a timestamp in [start, end). Untimed calls are counted, never silently kept."""
+    out, untimed = [], 0
+    for f in files:
+        g = FileData(f)
+        calls = []
+        for c in f.get("calls") or []:
+            t = c.get("t")
+            if not t:
+                untimed += 1
+            elif (start is None or t >= start) and (end is None or t < end):
+                calls.append(c)
+        if not calls:
+            continue
+        g["calls"] = calls
+        g["tools"] = [u for u in f.get("tools") or [] if u.get("t") and (start is None or u["t"] >= start) and (end is None or u["t"] < end)]
+        out.append(g)
+    return out, untimed
+
+
+def coverage(files, start, end):
+    """Which UTC days in the window have records, and where the gaps are. Missing days are missing evidence, not zero use."""
+    import datetime as dt
+    days = sorted({dt.datetime.fromtimestamp(c["t"], dt.timezone.utc).date() for f in files for c in f.get("calls") or [] if c.get("t")})
+    if not days:
+        return {"days_with_records": 0, "first_record": None, "last_record": None, "window_days": None, "missing_intervals": [],
+                "statement": "no records in this window"}
+    s = dt.datetime.fromtimestamp(start, dt.timezone.utc).date() if start else days[0]
+    e = (dt.datetime.fromtimestamp(end, dt.timezone.utc) - dt.timedelta(seconds=1)).date() if end else days[-1]
+    have, gaps, d, gap0 = set(days), [], s, None
+    while d <= e:
+        if d not in have and gap0 is None:
+            gap0 = d
+        if d in have and gap0 is not None:
+            gaps.append([gap0.isoformat(), (d - dt.timedelta(days=1)).isoformat()])
+            gap0 = None
+        d += dt.timedelta(days=1)
+    if gap0 is not None:
+        gaps.append([gap0.isoformat(), e.isoformat()])
+    wdays = (e - s).days + 1
+    stmt = f"records on {len(days)} of {wdays} days in the window ({days[0]} to {days[-1]})"
+    if days[0] > s:
+        stmt += f"; nothing before {days[0]}: earlier usage is MISSING, not zero (Claude Code deletes transcripts after about 30 days by default)"
+    return {"days_with_records": len(days), "first_record": days[0].isoformat(), "last_record": days[-1].isoformat(), "window_days": wdays,
+            "window_start": s.isoformat(), "window_end": e.isoformat(), "missing_intervals": gaps[:50], "missing_interval_count": len(gaps),
+            "statement": stmt}
+
+
+def period_bounds(period=None, start=None, end=None, now=None):
+    """(start_ts, end_ts, label) in UTC. period: 24h 7d 30d 90d 6m 12m ytd all; or explicit --from/--to dates (to is inclusive)."""
+    import datetime as dt
+    now = now or dt.datetime.now(dt.timezone.utc)
+    if start or end:
+        s = dt.datetime.fromisoformat(start).replace(tzinfo=dt.timezone.utc) if start else None
+        e = dt.datetime.fromisoformat(end).replace(tzinfo=dt.timezone.utc) + dt.timedelta(days=1) if end else now
+        return (s.timestamp() if s else None), e.timestamp(), f"{start or 'start'}..{end or 'now'}"
+    if not period or period == "all":
+        return None, None, "all available history"
+    if period == "ytd":
+        return dt.datetime(now.year, 1, 1, tzinfo=dt.timezone.utc).timestamp(), now.timestamp(), f"year to date {now.year}"
+    span = {"24h": dt.timedelta(hours=24), "7d": dt.timedelta(days=7), "30d": dt.timedelta(days=30), "90d": dt.timedelta(days=90),
+            "6m": dt.timedelta(days=182), "12m": dt.timedelta(days=365)}.get(period)
+    if span is None:
+        raise ValueError(f"unknown period {period!r}")
+    return (now - span).timestamp(), now.timestamp(), f"last {period}"
+
+
+def run_audit(paths, tag_specs, prices, cache_dir=None, since=None, progress=None, start=None, end=None):
     tags = {}
     for spec in tag_specs:
         name, _, needle = spec.partition("=")
         if name and needle:
             tags.setdefault(name, []).append(needle.encode("utf8"))
-    files = load_all(paths, tags, cache_dir, since, progress)
+    files = load_all(paths, tags, cache_dir, since if since is not None else start, progress)  # mtime < start: no record can be in the window
+    untimed = 0
+    if start is not None or end is not None:
+        files, untimed = _window_files(files, start, end)
     by_session: dict = defaultdict(set)              # a tag found in any file of a session applies to the whole session
     for f in files:
         by_session[(f["source"], f["session"])].update(f["tags"])
     for f in files:
         f["tags"] = sorted(by_session[(f["source"], f["session"])])
-    res = {"schema": SCHEMA, "overall": analyze(files, prices), "by_tag": {}, "by_source": {}}
+    res = {"schema": SCHEMA, "overall": analyze(files, prices), "by_tag": {}, "by_source": {}, "coverage": coverage(files, start, end),
+           "untimed_calls_excluded": untimed}
     for tg in tags:
         sub_files = [f for f in files if tg in f["tags"]]
         if sub_files:
@@ -822,6 +906,11 @@ def render_md(res: dict, billing: str, spend: dict | None, title="TaskRail conte
     t, s, c, ca, tl, sb, lt, op = o["tokens"], o["scope"], o["context"], o["cache"], o["tools"], o["subagents"], o["latency_s"], o["opportunities_ranked"]
     L = [f"# {title}", "",
          "Generated locally by `taskrail audit`. No network, no credentials, no model calls. Contains numbers and tool/model names only: no prompts, code, paths or outputs.", "",
+         *(["## Window and coverage", f"- Window: {res['window']['label']} (UTC). Evidence: {res['coverage']['statement']}.",
+            f"- Missing intervals inside the window: {res['coverage'].get('missing_interval_count', 0)} (missing evidence, never counted as zero use).",
+            *( [f"- Previous equal window: {_n(res['compare_previous']['previous_tokens'])} tokens vs {_n(res['compare_previous']['current_tokens'])} now; "
+                f"previous coverage: {res['compare_previous']['previous_coverage']['statement']}."] if res.get('compare_previous') else []), ""]
+           if res.get("window") and res.get("coverage") else []),
          "## Scope and deduplication",
          f"- Files: {_n(s['files'])} ({_n(s['bytes_read'])} bytes), sessions: {_n(s['sessions'])}, model calls after dedup: {_n(s['calls_after_dedup'])}",
          f"- Duplicate records dropped: {_n(s['duplicate_records_within_files'])} inside files (streamed blocks of one message), {_n(s['duplicate_calls_across_files'])} across files (resumed or forked sessions)",
@@ -900,6 +989,7 @@ def render_md(res: dict, billing: str, spend: dict | None, title="TaskRail conte
 
 # ------------------------------------------------------------------ CLI
 def main(argv=None) -> int:
+    boundary.printable_output()
     ap = argparse.ArgumentParser(prog="taskrail-audit", description="Local context-efficiency audit of Claude Code / Codex transcripts. Read-only; no network.")
     ap.add_argument("paths", nargs="*", help="transcript files or directories (default: ~/.claude/projects and ~/.codex/sessions)")
     ap.add_argument("--out", default="taskrail-audit", help="output directory for audit.md and audit.json")
@@ -910,15 +1000,29 @@ def main(argv=None) -> int:
     ap.add_argument("--since", help="only files modified on/after YYYY-MM-DD")
     ap.add_argument("--cache", help="directory for per-file numeric parse cache (incremental re-runs)")
     ap.add_argument("--anonymize-models", action="store_true", help="relabel models without a price entry (private/preview ids) in the report")
+    ap.add_argument("--raw", action="store_true", help="do not redact the report (private use only)")
     ap.add_argument("--title", default="TaskRail context-efficiency audit")
+    ap.add_argument("--period", choices=["24h", "7d", "30d", "90d", "6m", "12m", "ytd", "all"], help="time window by record timestamp (UTC)")
+    ap.add_argument("--from", dest="date_from", help="window start YYYY-MM-DD (UTC, inclusive)")
+    ap.add_argument("--to", dest="date_to", help="window end YYYY-MM-DD (UTC, inclusive)")
+    ap.add_argument("--compare", choices=["previous"], help="also audit the equally long window just before, and report the change")
+    ap.add_argument("--json", action="store_true", help="print the JSON result to stdout as well")
     a = ap.parse_args(argv)
     since = None
     if a.since:
         import datetime as dt
         since = dt.datetime.fromisoformat(a.since).timestamp()
+    start, end, label = period_bounds(a.period, a.date_from, a.date_to)
     t0 = time.time()
     res = run_audit(a.paths, a.tag, load_prices(a.prices), a.cache, since,
-                    progress=lambda n: print(f"  parsed {n} files...", file=sys.stderr))
+                    progress=lambda n: print(f"  parsed {n} files...", file=sys.stderr), start=start, end=end)
+    res["window"] = {"label": label, "start_utc": start, "end_utc": end, "timezone": "UTC"}
+    if a.compare and start is not None and end is not None:
+        prev = run_audit(a.paths, a.tag, load_prices(a.prices), a.cache, None, start=start - (end - start), end=start)
+        cur_t, prev_t = res["overall"]["tokens"]["total_processed"], prev["overall"]["tokens"]["total_processed"]
+        res["compare_previous"] = {"previous_tokens": prev_t, "current_tokens": cur_t, "previous_api_equivalent_usd": prev["overall"].get("api_equivalent_usd"),
+                                   "current_api_equivalent_usd": res["overall"].get("api_equivalent_usd"), "previous_coverage": prev["coverage"],
+                                   "note": "a change is only meaningful where both windows have comparable coverage"}
     if a.anonymize_models:
         res = anonymize_models(res, load_prices(a.prices))
     spend = spend_log_summary(a.spend_log) if a.spend_log else None
@@ -927,9 +1031,19 @@ def main(argv=None) -> int:
     res["observer_seconds"] = round(time.time() - t0, 1)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    title = a.title
+    if a.raw:
+        print(redact.RAW_WARNING, file=sys.stderr)
+    else:  # names the user or a tool chose (tags, title, tool and model names) can carry private text
+        res, title = redact.redact(res), redact.redact_text(title)
+    res["redaction"] = {"redacted": not a.raw, "notice": redact.RAW_WARNING if a.raw else redact.NOTICE}
     (out / "audit.json").write_text(json.dumps(res, indent=1, sort_keys=True), encoding="utf8")
-    (out / "audit.md").write_text(render_md(res, a.billing, spend, a.title), encoding="utf8")
-    print(f"wrote {out / 'audit.md'} and {out / 'audit.json'} ({res['observer_seconds']}s)")
+    (out / "audit.md").write_text(render_md(res, a.billing, spend, title) + f"\n## Redaction\n{res['redaction']['notice']}\n", encoding="utf8")
+    if a.json:
+        print(json.dumps(res, sort_keys=True))
+    else:
+        print(f"{label}: {res['coverage']['statement']}")
+    print(f"wrote {out / 'audit.md'} and {out / 'audit.json'} ({res['observer_seconds']}s)", file=sys.stderr if a.json else sys.stdout)
     return 0
 
 

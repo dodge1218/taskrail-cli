@@ -19,7 +19,7 @@ from __future__ import annotations
 import hashlib, json, os, pathlib, re
 
 from . import context, interrupts
-from .router import GUARDED_PROMPT, PLAN_TOOL, SYSTEM_PROMPT, TOOLS, _text
+from .router import GUARDED_PROMPT, PLAN_TOOL, SYSTEM_PROMPT, TOOLS, _text, key_names
 
 RECALL = {"type": "function", "name": "recall",
           "description": "Look up more project history. recall(query='words about what you need') or recall(ref='c:abcd1234' or 'ADR-017'). "
@@ -75,7 +75,7 @@ def _exec_uses(ag, uses, stop_reason, handlers):
     results = []
     for u in uses:
         name, args = u["name"], u.get("input") or {}
-        if stop_reason == "max_tokens":
+        if stop_reason == "max_tokens" or u.get("_truncated"):
             res = "ERROR: your tool arguments were cut off (too long). Write the file in smaller parts with append=true."
         elif name in handlers:
             res = handlers[name](args)
@@ -114,6 +114,11 @@ def run(ag, a, task):
     return rc
 
 
+def _turns(a):
+    """These modes need more turns than the general default, but a limit the caller typed is kept."""
+    return a.max_turns if getattr(a, "max_turns_given", False) else max(a.max_turns, 40)
+
+
 def run_long(ag, a, task, hist, stats):
     ag.tools, ag.guarded = list(TOOLS), False
     ag.system_text = SYSTEM_PROMPT
@@ -121,7 +126,7 @@ def run_long(ag, a, task, hist, stats):
             + hist + "\n\n=== END OF PROJECT MEMORY ===\n\nCURRENT TASK:\n")
     msgs = [{"role": "user", "content": head + task}]
     last_in = 0
-    for turn in range(max(a.max_turns, 40)):
+    for turn in range(_turns(a)):
         if a.mode == "compact" and last_in > a.compact_at and turn:
             ag.tag = "compact"
             ask = msgs + [{"role": "user", "content": "STOP using tools. Write a compact continuation summary of this session for yourself so work can resume from a "
@@ -361,7 +366,7 @@ def run_incremental(ag, a, task, store, stats):
 
     gi_done = []
     handlers = {"recall": recall, "escalate": escalate, "step_done": step_done}
-    for turn in range(max(a.max_turns, 40)):
+    for turn in range(_turns(a)):
         ag.tag = f"inc.g{gi}"
         d = ag.call(msgs, None, _ctx(ag, msgs))
         msgs.append({"role": "assistant", "content": d.get("content", [])})
@@ -404,15 +409,17 @@ SELF_REVIEW = ("Before finishing: re-read the task requirements one by one, comp
 SUPERVISE = ("none", "self", "continuous", "periodic", "event", "adaptive")
 
 
-def _run_cmd(root, cmd, timeout=40):
+def _run_cmd(root, cmd, timeout=40, scrub_names=()):
     import shlex, subprocess, sys
+    from .shell import run_tree
     parts = shlex.split(cmd)
     if parts and parts[0] == "python":
         parts[0] = sys.executable
-    env = {k: v for k, v in os.environ.items() if k not in ("BENCH_CHECK_CMD",)}
+    from . import boundary
+    env = boundary.child_env("tool", {k: v for k, v in os.environ.items() if k not in ("BENCH_CHECK_CMD",)}, scrub_names=scrub_names)
     env["PYTHONPATH"] = str(root)
     try:
-        r = subprocess.run(parts, cwd=root, capture_output=True, text=True, timeout=timeout, errors="replace", env=env)
+        r = run_tree(parts, cwd=root, timeout=timeout, env=env)
         return r.returncode, (r.stdout + r.stderr)
     except (subprocess.TimeoutExpired, OSError) as ex:
         return 124, str(ex)
@@ -439,7 +446,8 @@ class _Supervisor:
         self.log = interrupts.OutcomeLog(self.log_path)
         self.th = interrupts.Thresholds(base=0.5, pinned={"template_nonconformance", "command_failing"})
         if getattr(a, "interrupt_priors", None):
-            self.th.per.update(json.loads(pathlib.Path(a.interrupt_priors).read_text(encoding="utf-8")))
+            priors = json.loads(pathlib.Path(a.interrupt_priors).read_text(encoding="utf-8"))
+            self.th.per.update({k: v for k, v in priors.items() if not self.th.is_pinned(k)})
         if self.mode == "adaptive" and self.log_path and pathlib.Path(self.log_path).exists():
             old = [json.loads(l) for l in pathlib.Path(self.log_path).read_text(encoding="utf-8").splitlines() if l.strip()]
             prior = interrupts.OutcomeLog()
@@ -471,7 +479,8 @@ class _Supervisor:
         if not cmd:
             return None, []
         import subprocess
-        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, errors="replace", cwd=self.ag.root)
+        from . import boundary
+        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, errors="replace", cwd=self.ag.root, env=boundary.child_env("check"))
         return r.returncode == 0, re.findall(r"VIOLATION (\w+)", r.stdout)
 
     def note_events(self, uses, results):
@@ -490,6 +499,9 @@ class _Supervisor:
                 rv = Agent(types.SimpleNamespace(**{**vars(self.a), "tier": tier}))
             rv.tools, rv.guarded, rv.system_text = [], False, REVIEW_SYSTEM
             rv.used, rv.call_log = self.ag.used, self.ag.call_log  # one set of totals across ALL models; reviewer calls appear in the call log with a rev.* tag
+            for k in ("reporter", "task_cap", "held"):  # and one usage report and one limit
+                if hasattr(self.ag, k):
+                    setattr(rv, k, getattr(self.ag, k))
             self.reviewers[tier] = rv
         return self.reviewers[tier]
 
@@ -579,9 +591,9 @@ class _Supervisor:
         ch, add, _ = self.changed()
         v = interrupts.RunView(run="inc", task=self.task, changed=ch, added=add, events=tuple(self.events), call_tokens=tuple(c["input"] for c in self.ag.call_log), done=True)
         sigs = (interrupts.d_obligation_untouched(v, self.obls) + interrupts.d_prohibited_changed(v, self.obls) + interrupts.d_template_nonconformance(v, self.obls) +
-                interrupts.d_command_failing(v, self.obls, lambda c: _run_cmd(self.ag.root, c)) + interrupts.d_unjustified_confidence(v))
+                interrupts.d_command_failing(v, self.obls, lambda c: _run_cmd(self.ag.root, c, scrub_names=key_names(self.ag))) + interrupts.d_unjustified_confidence(v))
         for sg in sigs:
-            if sg.weight() >= self.th.get(f"{sg.source}:{sg.kind}"):
+            if sg.weight() >= self.th.get(sg.label):
                 self.acc.add(sg)
         hot = self.acc.hot(self.th)
         acts = self.exec.decide(hot) if self.mode == "adaptive" else self.exec.decide(hot)[: 1 if hot else 1]
@@ -606,7 +618,7 @@ class _Supervisor:
             elif plan.role == "ask_human":
                 self.stats["interrupts"][-1]["ask_human"] = plan.context["evidence"]
         for sg in hot:
-            self.log.add(run=os.environ.get("BENCH_RUN", "?"), source=f"{sg.source}:{sg.kind}", key=sg.key, outcome=("true_positive" if truth_ok is False else "false_alarm" if truth_ok else "unknown"), cost=0)
+            self.log.add(run=os.environ.get("BENCH_RUN", "?"), source=sg.label, key=sg.key, outcome=("true_positive" if truth_ok is False else "false_alarm" if truth_ok else "unknown"), cost=0)
         if not texts:
             return None, False
         self.holds += 1

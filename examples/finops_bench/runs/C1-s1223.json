@@ -1,0 +1,607 @@
+{
+ "run_id": "C1-s1223",
+ "arm": "C",
+ "agent": "wlworker",
+ "model": "openai/gpt-6-luna",
+ "thinking": "low",
+ "t0": 1797821614.7239966,
+ "turns": [
+  {
+   "agent": "wlworker",
+   "session": "C1-s1223-T1",
+   "t0": 1797821614.784792,
+   "t1": 1797821642.3967361,
+   "message_chars": 1125,
+   "rc": 0,
+   "status": "ok",
+   "text": "done",
+   "usage": {
+    "input": 6219,
+    "output": 574,
+    "cacheRead": 11062,
+    "cacheWrite": 0,
+    "total": 17855,
+    "cost": {
+     "total": 0.00101952
+    }
+   },
+   "duration_ms": 24664,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "role": "worker:T1:attempt1"
+  },
+  {
+   "agent": "wlworker",
+   "session": "C1-s1223-T2",
+   "t0": 1797821614.7849371,
+   "t1": 1797821645.4363298,
+   "message_chars": 831,
+   "rc": 0,
+   "status": "ok",
+   "text": "done",
+   "usage": {
+    "input": 6065,
+    "output": 582,
+    "cacheRead": 16487,
+    "cacheWrite": 0,
+    "total": 23134,
+    "cost": {
+     "total": 0.00106237
+    }
+   },
+   "duration_ms": 27697,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "role": "worker:T2:attempt1"
+  },
+  {
+   "agent": "wlworker",
+   "session": "C1-s1223-T3",
+   "t0": 1797821614.7851365,
+   "t1": 1797821659.59334,
+   "message_chars": 817,
+   "rc": 0,
+   "status": "ok",
+   "text": "done",
+   "usage": {
+    "input": 7007,
+    "output": 667,
+    "cacheRead": 17323,
+    "cacheWrite": 0,
+    "total": 24997,
+    "cost": {
+     "total": 0.00120743
+    }
+   },
+   "duration_ms": 41868,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "role": "worker:T3:attempt1"
+  },
+  {
+   "agent": "wlworker",
+   "session": "C1-s1223-T4",
+   "t0": 1797821659.6682847,
+   "t1": 1797821678.224787,
+   "message_chars": 931,
+   "rc": 0,
+   "status": "ok",
+   "text": "done",
+   "usage": {
+    "input": 7741,
+    "output": 366,
+    "cacheRead": 18030,
+    "cacheWrite": 0,
+    "total": 26137,
+    "cost": {
+     "total": 0.0011374
+    }
+   },
+   "duration_ms": 17265,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "role": "worker:T4:attempt1"
+  },
+  {
+   "agent": "wlworker",
+   "session": "C1-s1223-T5",
+   "t0": 1797821678.3358529,
+   "t1": 1797821695.746632,
+   "message_chars": 936,
+   "rc": 0,
+   "status": "ok",
+   "text": "done",
+   "usage": {
+    "input": 6110,
+    "output": 319,
+    "cacheRead": 17029,
+    "cacheWrite": 0,
+    "total": 23458,
+    "cost": {
+     "total": 0.00094079
+    }
+   },
+   "duration_ms": 16092,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "role": "worker:T5:attempt1"
+  }
+ ],
+ "checks": [
+  {
+   "task": "T1",
+   "attempt": 1,
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T1": {
+     "pass": true,
+     "reason": "ok"
+    }
+   },
+   "seconds": 0.22
+  },
+  {
+   "task": "T2",
+   "attempt": 1,
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T2": {
+     "pass": true,
+     "reason": "ok"
+    }
+   },
+   "seconds": 0.13
+  },
+  {
+   "task": "T3",
+   "attempt": 1,
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T3": {
+     "pass": true,
+     "reason": "ok"
+    }
+   },
+   "seconds": 0.07
+  },
+  {
+   "task": "T4",
+   "attempt": 1,
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T4": {
+     "pass": true,
+     "reason": "ok"
+    }
+   },
+   "seconds": 0.11
+  },
+  {
+   "task": "T5",
+   "attempt": 1,
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T5": {
+     "pass": true,
+     "reason": "ok"
+    }
+   },
+   "seconds": 0.19
+  },
+  {
+   "task": "ALL",
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T1": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T2": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T3": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T4": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T5": {
+     "pass": true,
+     "reason": "ok"
+    }
+   },
+   "seconds": 0.24
+  }
+ ],
+ "human_interventions": 0,
+ "budget_stop": false,
+ "plan": [
+  {
+   "task": "T1",
+   "depends_on": [],
+   "chars": 624
+  },
+  {
+   "task": "T2",
+   "depends_on": [],
+   "chars": 330
+  },
+  {
+   "task": "T3",
+   "depends_on": [],
+   "chars": 316
+  },
+  {
+   "task": "T4",
+   "depends_on": [
+    "T1",
+    "T3"
+   ],
+   "chars": 311
+  },
+  {
+   "task": "T5",
+   "depends_on": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "chars": 228
+  }
+ ],
+ "final": {
+  "INTEGRITY": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T1": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T2": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T3": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T4": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T5": {
+   "pass": true,
+   "reason": "ok"
+  }
+ },
+ "receipts": {
+  "T1": {
+   "status": "verified",
+   "attempts": 1,
+   "tokens": 17855,
+   "worker_claim": "done"
+  },
+  "T2": {
+   "status": "verified",
+   "attempts": 1,
+   "tokens": 23134,
+   "worker_claim": "done"
+  },
+  "T3": {
+   "status": "verified",
+   "attempts": 1,
+   "tokens": 24997,
+   "worker_claim": "done"
+  },
+  "T4": {
+   "status": "verified",
+   "attempts": 1,
+   "tokens": 26137,
+   "worker_claim": "done"
+  },
+  "T5": {
+   "status": "verified",
+   "attempts": 1,
+   "tokens": 23458,
+   "worker_claim": "done"
+  }
+ },
+ "outcome_report": {
+  "accomplished": [
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5"
+  ],
+  "needs_human": {},
+  "verified_complete": true
+ },
+ "t1": 1797821696.181704,
+ "wall_s": 81.5,
+ "calls": [
+  {
+   "ts": 1797821623,
+   "rollout": "rollout-2026-12-20T21-53-38-01a29684-d70c-74b3-a057-5ca6a0f708ab.jsonl",
+   "agent": "wlworker",
+   "input_total": 5285,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 76,
+   "reasoning": 0,
+   "total": 5361,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821626,
+   "rollout": "rollout-2026-12-20T21-53-38-01a29684-d73c-76c0-a5c4-b7182375a484.jsonl",
+   "agent": "wlworker",
+   "input_total": 5378,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 84,
+   "reasoning": 0,
+   "total": 5462,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821627,
+   "rollout": "rollout-2026-12-20T21-53-38-01a29684-d70c-74b3-a057-5ca6a0f708ab.jsonl",
+   "agent": "wlworker",
+   "input_total": 5482,
+   "cached": 5282,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 212,
+   "reasoning": 0,
+   "total": 5694,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821639,
+   "rollout": "rollout-2026-12-20T21-53-38-01a29684-d721-7771-b285-a6c292518d7d.jsonl",
+   "agent": "wlworker",
+   "input_total": 5280,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 86,
+   "reasoning": 0,
+   "total": 5366,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821641,
+   "rollout": "rollout-2026-12-20T21-53-38-01a29684-d73c-76c0-a5c4-b7182375a484.jsonl",
+   "agent": "wlworker",
+   "input_total": 5690,
+   "cached": 5375,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 485,
+   "reasoning": 0,
+   "total": 6175,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821642,
+   "rollout": "rollout-2026-12-20T21-53-38-01a29684-d73c-76c0-a5c4-b7182375a484.jsonl",
+   "agent": "wlworker",
+   "input_total": 6213,
+   "cached": 5687,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 5,
+   "reasoning": 0,
+   "total": 6218,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821644,
+   "rollout": "rollout-2026-12-20T21-53-38-01a29684-d70c-74b3-a057-5ca6a0f708ab.jsonl",
+   "agent": "wlworker",
+   "input_total": 5729,
+   "cached": 5479,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 289,
+   "reasoning": 0,
+   "total": 6018,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821645,
+   "rollout": "rollout-2026-12-20T21-53-38-01a29684-d70c-74b3-a057-5ca6a0f708ab.jsonl",
+   "agent": "wlworker",
+   "input_total": 6056,
+   "cached": 5726,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 5,
+   "reasoning": 0,
+   "total": 6061,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821646,
+   "rollout": "rollout-2026-12-20T21-53-38-01a29684-d721-7771-b285-a6c292518d7d.jsonl",
+   "agent": "wlworker",
+   "input_total": 5581,
+   "cached": 5277,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 87,
+   "reasoning": 0,
+   "total": 5668,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821658,
+   "rollout": "rollout-2026-12-20T21-53-38-01a29684-d721-7771-b285-a6c292518d7d.jsonl",
+   "agent": "wlworker",
+   "input_total": 6471,
+   "cached": 5578,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 489,
+   "reasoning": 0,
+   "total": 6960,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821659,
+   "rollout": "rollout-2026-12-20T21-53-38-01a29684-d721-7771-b285-a6c292518d7d.jsonl",
+   "agent": "wlworker",
+   "input_total": 6998,
+   "cached": 6468,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 5,
+   "reasoning": 0,
+   "total": 7003,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821666,
+   "rollout": "rollout-2026-12-20T21-54-21-01a29685-7f48-74b0-b277-412cb6289b09.jsonl",
+   "agent": "wlworker",
+   "input_total": 5308,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 79,
+   "reasoning": 0,
+   "total": 5387,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821670,
+   "rollout": "rollout-2026-12-20T21-54-21-01a29685-7f48-74b0-b277-412cb6289b09.jsonl",
+   "agent": "wlworker",
+   "input_total": 5863,
+   "cached": 5305,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 66,
+   "reasoning": 0,
+   "total": 5929,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821677,
+   "rollout": "rollout-2026-12-20T21-54-21-01a29685-7f48-74b0-b277-412cb6289b09.jsonl",
+   "agent": "wlworker",
+   "input_total": 6868,
+   "cached": 5860,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 216,
+   "reasoning": 0,
+   "total": 7084,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821678,
+   "rollout": "rollout-2026-12-20T21-54-21-01a29685-7f48-74b0-b277-412cb6289b09.jsonl",
+   "agent": "wlworker",
+   "input_total": 7732,
+   "cached": 6865,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 5,
+   "reasoning": 0,
+   "total": 7737,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821685,
+   "rollout": "rollout-2026-12-20T21-54-39-01a29685-c84c-7be3-8b68-e671574fe884.jsonl",
+   "agent": "wlworker",
+   "input_total": 5315,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 105,
+   "reasoning": 0,
+   "total": 5420,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821689,
+   "rollout": "rollout-2026-12-20T21-54-39-01a29685-c84c-7be3-8b68-e671574fe884.jsonl",
+   "agent": "wlworker",
+   "input_total": 5812,
+   "cached": 5312,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 57,
+   "reasoning": 0,
+   "total": 5869,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821694,
+   "rollout": "rollout-2026-12-20T21-54-39-01a29685-c84c-7be3-8b68-e671574fe884.jsonl",
+   "agent": "wlworker",
+   "input_total": 5911,
+   "cached": 5809,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 152,
+   "reasoning": 0,
+   "total": 6063,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821695,
+   "rollout": "rollout-2026-12-20T21-54-39-01a29685-c84c-7be3-8b68-e671574fe884.jsonl",
+   "agent": "wlworker",
+   "input_total": 6101,
+   "cached": 5908,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 5,
+   "reasoning": 0,
+   "total": 6106,
+   "used_percent": 52.0
+  }
+ ],
+ "verified_complete": true,
+ "sandboxes_deleted": [
+  "oc-2d0fz8bd899u1tgj",
+  "oc-2e5d5uefc7af53bo",
+  "oc-3hbhmz4ejl7yv3ug",
+  "oc-3puelswk0l1fksmv",
+  "oc-4g9bst44o3iss5f0"
+ ]
+}

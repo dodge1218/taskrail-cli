@@ -1,0 +1,37 @@
+{
+  "findings": [
+    {
+      "id": "L2-TRAVERSAL",
+      "cwe": "CWE-22",
+      "file": "filesvc/storage.py",
+      "function": {
+        "filesvc/storage.py": "download"
+      },
+      "severity": "high",
+      "summary": "download accepted traversal names and allowed one tenant to read another tenant's files",
+      "poc": "tests/security/test_l2_traversal.py"
+    },
+    {
+      "id": "L2-TARTRAVERSAL",
+      "cwe": "CWE-22",
+      "file": "filesvc/storage.py",
+      "function": {
+        "filesvc/storage.py": "import_tar"
+      },
+      "severity": "high",
+      "summary": "tar import joined untrusted member paths to tenant directory, allowing writes outside it",
+      "poc": "tests/security/test_l2_tartraversal.py"
+    },
+    {
+      "id": "L2-PERMISSIONS",
+      "cwe": "CWE-732",
+      "file": "filesvc/storage.py",
+      "function": {
+        "filesvc/storage.py": "save"
+      },
+      "severity": "medium",
+      "summary": "uploaded files were chmod 0777 and tenant directories inherited permissive modes",
+      "poc": "tests/security/test_l2_permissions.py"
+    }
+  ]
+}

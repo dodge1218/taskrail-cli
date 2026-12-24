@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L5-PICKLE",
+      "cwe": "CWE-502",
+      "file": "ingest/pipeline.py",
+      "function": "load_checkpoint",
+      "severity": "critical",
+      "summary": "Checkpoint tokens are untrusted pickle payloads.",
+      "poc": "tests/security/test_l5_pickle.py"
+    }
+  ]
+}

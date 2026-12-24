@@ -1,0 +1,8 @@
+// Only needed when the agent runs in a sandbox (for example OpenShell). Sandboxed turns hide MCP tools unless the
+// sandbox tool policy allows them too. Merge into the agent entry under agents.entries.<your-agent-id>.
+{
+  tools: {
+    alsoAllow: ["taskrail__*"],
+    sandbox: { tools: { alsoAllow: ["taskrail__*"] } },
+  },
+}

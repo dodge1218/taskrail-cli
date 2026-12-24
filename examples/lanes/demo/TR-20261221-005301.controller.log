@@ -1,0 +1,1 @@
+{"run": "TR-20261221-005301", "arm": "T", "lanes": 3, "wall_s": 291.4, "calls": 51, "rollouts": 7, "tokens": 407429, "verified": 6, "planted": 8, "lanes_complete": 0, "integrity": true, "human": 0, "external_stop": null, "used_start": 54.0, "used_end": 54.0, "error": null}

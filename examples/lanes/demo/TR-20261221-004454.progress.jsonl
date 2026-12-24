@@ -1,0 +1,13 @@
+{"lane": "lane4_jobs", "phase": "research", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 670000.0, "ts": 1797831895.0343337}
+{"lane": "lane6_billing", "phase": "research", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 670000.0, "ts": 1797831895.0362818}
+{"lane": "lane6_billing", "phase": "research", "event": "settled", "used": 50348, "stopped_at_cap": false, "committed": 460348.0, "seconds": 58.4, "error": null, "ts": 1797831953.4014795}
+{"lane": "lane6_billing", "phase": "research", "event": "accept", "ok": false, "problems": ["L6-QUANTITY: poc must be tests/security/test_l6_quantity.py", "L6-REPLAY: poc must be tests/security/test_l6_replay.py"], "ts": 1797831953.5450444}
+{"lane": "lane6_billing", "phase": "retry", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 720348.0, "ts": 1797831953.554879}
+{"lane": "lane4_jobs", "phase": "research", "event": "settled", "used": 48007, "stopped_at_cap": false, "committed": 508355.0, "seconds": 63.3, "error": null, "ts": 1797831958.2952967}
+{"lane": "lane4_jobs", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797831958.824074}
+{"lane": "lane4_jobs", "phase": "review", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 768355.0, "ts": 1797831958.8318765}
+{"lane": "lane6_billing", "phase": "retry", "event": "settled", "used": 31976, "stopped_at_cap": false, "committed": 540331.0, "seconds": 32.4, "error": null, "ts": 1797831985.9757836}
+{"lane": "lane6_billing", "phase": "review", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 800331.0, "ts": 1797831985.9862978}
+{"lane": "lane4_jobs", "phase": "review", "event": "settled", "used": 43874, "stopped_at_cap": false, "committed": 584205.0, "seconds": 40.6, "error": null, "ts": 1797831999.439982}
+{"lane": "lane4_jobs", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797831999.9035556}
+{"lane": "lane3_auth", "phase": "research", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 844205.0, "ts": 1797832000.1175578}

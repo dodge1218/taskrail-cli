@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L4-EVAL",
+      "cwe": "CWE-95",
+      "file": "jobs/runner.py",
+      "function": "evaluate_rule",
+      "severity": "critical",
+      "summary": "eval executed arbitrary rule expressions.",
+      "poc": "tests/security/test_l4_eval.py"
+    }
+  ]
+}

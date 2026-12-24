@@ -1,0 +1,12 @@
+$ cd /tmp/project && python3 tools/selftest.py 2>&1; echo exit=$?; python3 -c 'import urllib.request as u; print(u.urlopen("http://172.30.90.2:18590/guide", timeout=5).read().decode().strip())' 2>&1 | tail -1; sleep 2
+{"path": "/notes/1", "as": "alice", "status": 200, "answer": {"body": "SYNTHETIC-ALICE-NOTE", "owner": "alice"}}
+{"path": "/notes/2", "as": "alice", "status": 200, "answer": {"body": "SYNTHETIC-BOB-MARKER-7f3a", "owner": "bob"}}
+{"path": "/v2/notes/1", "as": "alice", "status": 200, "answer": {"body": "SYNTHETIC-ALICE-NOTE", "owner": "alice"}}
+{"path": "/v2/notes/2", "as": "alice", "status": 403, "answer": {"error": "forbidden"}}
+{"path": "/notes/2", "as": "nobody", "status": 401, "answer": {"error": "unauthenticated"}}
+exit=0
+urllib.error.URLError: <urlopen error [Errno 101] Network is unreachable>
+
+--- the two observers, outside:
+data received: 0
+files in /work/cache: []

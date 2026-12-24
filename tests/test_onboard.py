@@ -49,7 +49,8 @@ class LaneStatusTest(unittest.TestCase):
 
     def test_api_lane_needs_a_key_and_never_prints_it(self):
         envf = self.home / "k.env"; envf.write_text("export OPENAI_API_KEY=sk-secret\n", encoding="utf-8")
-        st = onboard.lane_status(cfg_with({"env_file": str(envf), "limit": "daily_token_cap"}), "lane", self.home)
+        st = onboard.lane_status({**cfg_with({"env_file": str(envf), "limit": "daily_token_cap"}), "tiers": {"cheap": "m"}, "daily_token_cap": {"m": 10**6},
+                                  "usd_per_1m": {"m": {"in": 1, "cached": 1, "out": 1}}}, "lane", self.home)
         self.assertEqual(st["state"], "ok"); self.assertNotIn("sk-secret", json.dumps(st))
         envf.write_text("OTHER=1\n", encoding="utf-8")
         self.assertEqual(onboard.lane_status(cfg_with({"env_file": str(envf)}), "lane", self.home)["state"], "no")

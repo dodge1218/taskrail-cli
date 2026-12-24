@@ -14,6 +14,10 @@ export OPENAI_API_KEY=...        # or ANTHROPIC_API_KEY; Windows PowerShell: $en
 ```
 A key can also come from a file you name (`"env_file": "keys/anthropic.env"`). The dollar cap is checked before each call and a reservation is written first.
 
+A setting the router does not know is refused by name, before a key is read or anything is sent; names that start with `_` and `note`, `notes`, `comment`, `description` are comments. An OpenAI account always sends its key to `api.openai.com`. Another address (`"base_url"`) is possible only with `"provider": "anthropic"`, for a server that speaks the Anthropic Messages API. `taskrail-onboard` shows the address of each account.
+
+Settings of an account: `kind`, `provider`, `api_key_env`, `key_var`, `env_file`, `base_url`, `anthropic_version`, `prompt_cache`, `tiers`, `spend_log`, `limit`, `credit_usd`, `reserve_usd`, `expires`, `pace_multiplier`, `free`, `shared_data`, `disabled`, `reserve`, `reserve_for`; for a CLI (`"kind": "cli"`) also `cmd`, `host`, `home`, `home_env`, `env_set`, `env_drop`, `env_keep`, `timeout_s`, `cap`, `meter`, `paid`, `allow_paid_wrapper`, `usd_per_request`, `usage_format`, `output_format`, `subscription`, `auth_probe`, `file_tools_only_note`. At the top level: `accounts`, `tiers`, `usd_per_1m`, `default_account`, `daily_token_cap`, `cache_24h_models`, `max_output_tokens_per_call`, `spend_log`, `route_log`, `policy`, `pools`, `allow_shared_data`, `allow_metered`, `economic_routing`, `resources_home`, `task_classes`. In a price: `in`, `cached`, `out`, `cache_write`, `long_prompt_mult`, `long_prompt_over`.
+
 ## Subscription CLIs you are already logged into
 Log in with the vendor's own tool (`codex login`, then `codex login status`); TaskRail only launches the CLI and records its usage.
 ```bash

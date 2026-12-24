@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="366" font-family="Segoe UI,Arial" font-size="13">
+<rect width="720" height="366" fill="#fff"/><text x="16" y="24" font-size="15" font-weight="600">Largest single prompt (tokens)</text>
+<text x="16" y="56">S6-N1 (native)</text><rect x="200" y="40" width="383.4" height="22" fill="#8a8f98"/><text x="589.4" y="56">25,433</text>
+<text x="16" y="90">S6-T1 (TaskRail)</text><rect x="200" y="74" width="400.0" height="22" fill="#2a6fdb"/><text x="606.0" y="90">26,537</text>
+<text x="16" y="124">S6-N2 (native)</text><rect x="200" y="108" width="377.6" height="22" fill="#8a8f98"/><text x="583.6" y="124">25,053</text>
+<text x="16" y="158">S6-T2 (TaskRail)</text><rect x="200" y="142" width="268.7" height="22" fill="#2a6fdb"/><text x="474.7" y="158">17,824</text>
+<text x="16" y="192">S6-M1 (native+subagents)</text><rect x="200" y="176" width="338.3" height="22" fill="#d08a2a"/><text x="544.3" y="192">22,444</text>
+<text x="16" y="226">S6-N3 (native)</text><rect x="200" y="210" width="348.8" height="22" fill="#8a8f98"/><text x="554.8" y="226">23,143</text>
+<text x="16" y="260">S6-T3 (TaskRail)</text><rect x="200" y="244" width="245.8" height="22" fill="#2a6fdb"/><text x="451.8" y="260">16,305</text>
+<text x="16" y="294">S2-N1 (native)</text><rect x="200" y="278" width="258.5" height="22" fill="#8a8f98"/><text x="464.5" y="294">17,149</text>
+<text x="16" y="328">S2-T1 (TaskRail)</text><rect x="200" y="312" width="216.2" height="22" fill="#2a6fdb"/><text x="422.2" y="328">14,341</text>
+</svg>

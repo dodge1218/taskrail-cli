@@ -1,0 +1,280 @@
+{
+ "openclaw": "2026.12.16",
+ "model": "openai/gpt-6-luna (existing Codex subscription)",
+ "instruction": "Use TaskRail for this: write the word hi into hello.txt. Give it a budget of 2,000 tokens and 1 minute, with an acceptance check that hello.txt contains hi (check command: grep -qx hi hello.txt). Run it with the shell adapter using the command: echo hi > hello.txt. Then make the proof and tell me the verdict and what limits applied.",
+ "attempts": {
+  "core-demo-1": {
+   "tool_calls": [
+    {
+     "tool": "taskrail-core__taskrail_init",
+     "args": null
+    },
+    {
+     "tool": "taskrail-core__taskrail_new",
+     "args": {
+      "goal": "Write the word hi into hello.txt",
+      "max_tokens": 2000,
+      "max_minutes": 1,
+      "check_command": [
+       "grep",
+       "-qx",
+       "hi",
+       "hello.txt"
+      ],
+      "agent_command": "echo hi > hello.txt",
+      "allow": [
+       "hello.txt"
+      ]
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_run",
+     "args": {
+      "adapter": "shell",
+      "command": "echo hi > hello.txt",
+      "dry": false
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_context",
+     "args": {
+      "repo": "."
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_run",
+     "args": {
+      "adapter": "shell",
+      "command": "echo hi > hello.txt",
+      "dry": false
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_proof",
+     "args": {
+      "check_acceptance": true
+     }
+    }
+   ],
+   "final_answer": "**Verdict: failed.** The shell adapter run finished as idle, but proof verification did not pass: `grep -qx hi hello.txt` was split into separate arguments/checks, so grep was invoked incorrectly and produced no passing evidence.\n\n**Limits applied:** 2,000-token budget and 1-minute time limit, with `hello.txt` allowed as the task\u2019s write target.",
+   "usage": {
+    "input": 5619,
+    "output": 355,
+    "cacheRead": 30834,
+    "cacheWrite": 0,
+    "total": 36808,
+    "cost": {
+     "total": 0.0010477400000000001
+    }
+   }
+  },
+  "core-demo-2": {
+   "tool_calls": [
+    {
+     "tool": "taskrail-core__taskrail_init",
+     "args": null
+    },
+    {
+     "tool": "taskrail-core__taskrail_new",
+     "args": {
+      "goal": "Write the word hi into hello.txt.",
+      "max_tokens": 2000,
+      "max_minutes": 1,
+      "check_command": [
+       "grep -qx hi hello.txt"
+      ]
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_run",
+     "args": {
+      "adapter": "shell",
+      "command": "echo hi > hello.txt"
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_context",
+     "args": null
+    },
+    {
+     "tool": "taskrail-core__taskrail_run",
+     "args": {
+      "adapter": "shell",
+      "command": "echo hi > hello.txt"
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_proof",
+     "args": {
+      "check_acceptance": true
+     }
+    }
+   ],
+   "final_answer": "Verdict: **failed**. The shell adapter run was only a dry run, so it did not execute `echo hi > hello.txt`. The proof\u2019s acceptance check failed because `hello.txt` was not created.\n\nLimits applied: **2,000 tokens** and **1 minute**.",
+   "usage": {
+    "input": 5534,
+    "output": 284,
+    "cacheRead": 30995,
+    "cacheWrite": 0,
+    "total": 36813,
+    "cost": {
+     "total": 0.00100535
+    }
+   }
+  },
+  "core-demo-3": {
+   "tool_calls": [
+    {
+     "tool": "taskrail-core__taskrail_init",
+     "args": null
+    },
+    {
+     "tool": "taskrail-core__taskrail_new",
+     "args": {
+      "goal": "Write the word hi into hello.txt",
+      "max_tokens": 2000,
+      "max_minutes": 1,
+      "check_command": [
+       "grep -qx hi hello.txt"
+      ],
+      "allow": [
+       "hello.txt"
+      ]
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_context",
+     "args": null
+    },
+    {
+     "tool": "taskrail-core__taskrail_run",
+     "args": {
+      "dry": false,
+      "adapter": "shell",
+      "command": "echo hi > hello.txt"
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_proof",
+     "args": {
+      "check_acceptance": true
+     }
+    }
+   ],
+   "final_answer": "**Verdict: verified.** TaskRail ran `echo hi > hello.txt` using the shell adapter, and the acceptance check `grep -qx hi hello.txt` passed.\n\nThe task limits were **2,000 tokens** and **1 minute**.",
+   "usage": {
+    "input": 5533,
+    "output": 243,
+    "cacheRead": 26064,
+    "cacheWrite": 0,
+    "total": 31840,
+    "cost": {
+     "total": 0.0009354400000000001
+    }
+   }
+  },
+  "core-demo-4": {
+   "instruction": "Use TaskRail: write hi into hello.txt. Budget 2,000 tokens and 1 minute. Acceptance: grep -qx hi hello.txt. Worker command: echo hi > hello.txt. Tell me the verdict and the limits.",
+   "skill": "installed but excluded by the agent skills allowlist (not loaded)",
+   "tool_calls": [
+    {
+     "tool": "taskrail-core__taskrail_init",
+     "args": null
+    },
+    {
+     "tool": "taskrail-core__taskrail_new",
+     "args": {
+      "goal": "Write hi into hello.txt",
+      "max_tokens": 2000,
+      "max_minutes": 1,
+      "check_command": [
+       "grep -qx hi hello.txt"
+      ],
+      "agent_command": "echo hi > hello.txt"
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_context",
+     "args": null
+    },
+    {
+     "tool": "taskrail-core__taskrail_run",
+     "args": {
+      "dry": false,
+      "adapter": "shell",
+      "command": "echo hi > hello.txt"
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_proof",
+     "args": {
+      "check_acceptance": true
+     }
+    }
+   ],
+   "final_answer": "Verdict: **verified** \u2014 TaskRail created `hello.txt` containing exactly `hi`; the acceptance check `grep -qx hi hello.txt` passed.\n\nLimits: **2,000 tokens** and **1 minute**.",
+   "usage": {
+    "input": 5502,
+    "output": 238,
+    "cacheRead": 25907,
+    "cacheWrite": 0,
+    "total": 31647,
+    "cost": {
+     "total": 0.0009282699999999999
+    }
+   }
+  },
+  "core-demo-5": {
+   "instruction": "Use TaskRail: write hi into hello.txt. Budget 2,000 tokens and 1 minute. Acceptance: grep -qx hi hello.txt. Worker command: echo hi > hello.txt. Tell me the verdict and the limits.",
+   "skill": "loaded (skills list: ready)",
+   "tool_calls": [
+    {
+     "tool": "taskrail-core__taskrail_init",
+     "args": null
+    },
+    {
+     "tool": "taskrail-core__taskrail_new",
+     "args": {
+      "goal": "Write hi into hello.txt",
+      "max_tokens": 2000,
+      "max_minutes": 1,
+      "check_command": [
+       "grep -qx hi hello.txt"
+      ],
+      "agent_command": "echo hi > hello.txt"
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_context",
+     "args": null
+    },
+    {
+     "tool": "taskrail-core__taskrail_run",
+     "args": {
+      "dry": false,
+      "adapter": "shell",
+      "command": "echo hi > hello.txt"
+     }
+    },
+    {
+     "tool": "taskrail-core__taskrail_proof",
+     "args": {
+      "check_acceptance": true
+     }
+    }
+   ],
+   "final_answer": "**Verdict: verified.** TaskRail ran `echo hi > hello.txt`; the acceptance check `grep -qx hi hello.txt` passed.\n\n**Limits:** 2,000 tokens and 1 minute.",
+   "usage": {
+    "input": 6575,
+    "output": 311,
+    "cacheRead": 30060,
+    "cacheWrite": 0,
+    "total": 36946,
+    "cost": {
+     "total": 0.0011136000000000002
+    }
+   }
+  }
+ },
+ "note": "Attempts 1-3 used the long instruction with no skill. Attempts 4-5 used a short instruction after the schema fixes; 5 had integrations/openclaw/skills/taskrail loaded."
+}

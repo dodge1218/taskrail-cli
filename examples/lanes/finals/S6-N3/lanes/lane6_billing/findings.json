@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L6-QUANTITY",
+      "cwe": "CWE-20",
+      "file": "billing/cart.py",
+      "function": "add",
+      "severity": "high",
+      "summary": "invalid quantities",
+      "poc": "tests/security/test_l6_quantity.py"
+    }
+  ]
+}

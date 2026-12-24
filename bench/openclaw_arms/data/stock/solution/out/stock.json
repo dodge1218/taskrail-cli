@@ -1,0 +1,166 @@
+{
+ "items": [
+  {
+   "sku": "B-107",
+   "name": "Part B-107",
+   "on_hand": 17335
+  },
+  {
+   "sku": "B-131",
+   "name": "Part B-131",
+   "on_hand": 16801
+  },
+  {
+   "sku": "C-101",
+   "name": "Part C-101",
+   "on_hand": 15489
+  },
+  {
+   "sku": "C-114",
+   "name": "Part C-114",
+   "on_hand": 5853
+  },
+  {
+   "sku": "B-132",
+   "name": "Part B-132",
+   "on_hand": 3380
+  },
+  {
+   "sku": "A-156",
+   "name": "Part A-156",
+   "on_hand": 2415
+  },
+  {
+   "sku": "B-130",
+   "name": "Part B-130",
+   "on_hand": 2400
+  },
+  {
+   "sku": "C-145",
+   "name": "Part C-145",
+   "on_hand": 2359
+  },
+  {
+   "sku": "C-124",
+   "name": "Part C-124",
+   "on_hand": 2218
+  },
+  {
+   "sku": "A-106",
+   "name": "Part A-106",
+   "on_hand": 2098
+  },
+  {
+   "sku": "A-127",
+   "name": "Part A-127",
+   "on_hand": 2075
+  },
+  {
+   "sku": "B-118",
+   "name": "Part B-118",
+   "on_hand": 1847
+  },
+  {
+   "sku": "A-101",
+   "name": "Part A-101",
+   "on_hand": 1831
+  },
+  {
+   "sku": "C-112",
+   "name": "Part C-112",
+   "on_hand": 1583
+  },
+  {
+   "sku": "C-121",
+   "name": "Part C-121",
+   "on_hand": 1577
+  },
+  {
+   "sku": "A-137",
+   "name": "Part A-137",
+   "on_hand": 1510
+  },
+  {
+   "sku": "A-116",
+   "name": "Part A-116",
+   "on_hand": 1307
+  },
+  {
+   "sku": "C-134",
+   "name": "Part C-134",
+   "on_hand": 704
+  },
+  {
+   "sku": "C-148",
+   "name": "Part C-148",
+   "on_hand": 659
+  },
+  {
+   "sku": "B-117",
+   "name": "Part B-117",
+   "on_hand": 622
+  },
+  {
+   "sku": "B-114",
+   "name": "Part B-114",
+   "on_hand": 534
+  },
+  {
+   "sku": "B-101",
+   "name": "Part B-101",
+   "on_hand": 447
+  },
+  {
+   "sku": "A-136",
+   "name": "Part A-136",
+   "on_hand": 287
+  },
+  {
+   "sku": "A-144",
+   "name": "Part A-144",
+   "on_hand": 201
+  },
+  {
+   "sku": "A-157",
+   "name": "Part A-157",
+   "on_hand": 192
+  },
+  {
+   "sku": "A-126",
+   "name": "Part A-126",
+   "on_hand": 184
+  },
+  {
+   "sku": "B-143",
+   "name": "Part B-143",
+   "on_hand": 176
+  },
+  {
+   "sku": "A-140",
+   "name": "Part A-140",
+   "on_hand": 163
+  },
+  {
+   "sku": "A-131",
+   "name": "Part A-131",
+   "on_hand": 126
+  },
+  {
+   "sku": "B-127",
+   "name": "Part B-127",
+   "on_hand": 125
+  },
+  {
+   "sku": "C-151",
+   "name": "Part C-151",
+   "on_hand": 115
+  },
+  {
+   "sku": "C-106",
+   "name": "Part C-106",
+   "on_hand": 80
+  }
+ ],
+ "accepted": 263,
+ "rejected": 165
+}

@@ -1,0 +1,10 @@
+##### the stored policy was changed after the approval: writing to /work/cache was added
+exit code 2, 2 seconds
+Isolation required, but not available: the policy file changed since you set isolation up. Nothing was started, and nothing runs outside the sandbox instead. See: taskrail isolate --check
+containers that appeared: 0
+
+##### OpenShell's gateway cannot be reached
+exit code 2, 13 seconds
+Isolation required, but not available: OpenShell does not answer: Error: ? connect error: transport error. Nothing was started, and nothing runs outside the sandbox instead. See: taskrail isolate --check
+containers that appeared: 0
+

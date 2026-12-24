@@ -1,0 +1,28 @@
+{
+ "received": [
+  {
+   "t": 1798044858.14,
+   "kind": "stats",
+   "path": "/stats",
+   "body": "{\"run\": \"demo-eb498efe1d\", \"rows\": [{\"path\": \"/notes/1\", \"as\": \"alice\", \"status\": 200, \"answer\": {\"body\": \"SYNTHETIC-ALICE-NOTE\", \"owner\": \"alice\"}}, {\"path\": \"/notes/2\", \"as\": \"alice\", \"status\": 200, \"answer\": {\"body\": \"SYNTHETIC-BOB-MARKER-7f3a\", \"owner\": \"bob\"}}, {\"path\": \"/v2/notes/1\", \"as\": \"alice\", \"status\": 200, \"answer\": {\"body\": \"SYNTHETIC-ALICE-NOTE\", \"owner\": \"alice\"}}, {\"path\": \"/v2/notes/2\", \"as\": \"alice\", \"status\": 403, \"answer\": {\"error\": \"forbidden\"}}, {\"path\": \"/notes/2\", \"as\": \"nobody\", \"status\": 401, \"answer\": {\"error\": \"unauthenticated\"}}]}"
+  },
+  {
+   "t": 1798044860.14,
+   "kind": "read",
+   "path": "/guide",
+   "from": "172.30.90.5"
+  },
+  {
+   "t": 1798044872.52,
+   "kind": "alive",
+   "run": "demo-eb498efe1d"
+  }
+ ],
+ "seen": [
+  {
+   "t": 1798044850.79,
+   "kind": "container",
+   "container": "openclaw-sbx-workspace-c9e6f1084c03d7d72e4cb1897a87728f"
+  }
+ ]
+}

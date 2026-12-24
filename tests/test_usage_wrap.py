@@ -67,7 +67,7 @@ print(json.dumps({
         self.assertEqual(
             usage,
             {
-                "tokens": 38,
+                "tokens": 33,  # 17 input (5 of them cached, counted once) + 16 output; was 38 before the issue #4 item 5 fix
                 "input": 17,
                 "cached": 5,
                 "output": 16,
@@ -99,10 +99,11 @@ print(json.dumps({
             usage,
             {
                 "tokens": 30,
-                "input": 16,
+                "input": 22,  # 12 fresh + 4 cache write + 6 cache read: input includes cached for both CLIs
                 "cached": 6,
                 "output": 8,
                 "source": "claude",
+                "cache_write": 4,
             },
         )
 
@@ -130,6 +131,22 @@ time.sleep(5)
         self.assertEqual(usage["output"], 5)
         self.assertEqual(usage["source"], "codex")
 
+    def test_budget_stop_kills_grandchild(self) -> None:
+        # Issue #4 item 1: the wrapper must stop the worker's whole tree. The worker spawns a grandchild that would write a
+        # marker file after 3 s, then emits usage over the cap; the marker must never appear.
+        marker = self.workdir / "grandchild-survived.txt"
+        worker_code = f"""
+import json, subprocess, sys, time
+subprocess.Popen([sys.executable, '-c', {("import time,pathlib; time.sleep(3); pathlib.Path(%r).write_text('x')" % str(marker))!r}])
+print(json.dumps({{'type': 'turn.completed', 'usage': {{'input_tokens': 50, 'cached_input_tokens': 0, 'output_tokens': 50}}}}), flush=True)
+time.sleep(30)
+"""
+        completed = self.run_wrapper("codex", worker_code, extra_env={"TASKRAIL_MAX_TOKENS": "10"})
+        self.assertEqual(completed.returncode, 3, completed.stderr)
+        import time
+        time.sleep(4.5)
+        self.assertFalse(marker.exists(), "grandchild kept running after the budget stop")
+
 
 class ClaudeStreamUsageTest(unittest.TestCase):
     def test_assistant_events_dedupe_by_message_id(self) -> None:
@@ -143,6 +160,31 @@ class ClaudeStreamUsageTest(unittest.TestCase):
         t.ingest(ev("a", 10, 100, 5), 1)  # second content block of the same API call
         t.ingest(ev("b", 20, 200, 7), 2)
         self.assertEqual(t.payload()["tokens"], 342)
+
+    def test_receipts_use_one_convention_for_codex_and_claude(self) -> None:
+        # Issue #4 item 5: the same logical usage (10 fresh, 90 cache read, 5 out) must give the same receipt and the
+        # same resources.ingest_receipts row whichever CLI reported it.
+        import importlib.util, tempfile, pathlib as pl
+        spec = importlib.util.spec_from_file_location("usage_wrap", Path(__file__).resolve().parents[1] / "taskrail" / "usage_wrap.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore[union-attr]
+        cx, cl = mod.UsageTracker("codex"), mod.UsageTracker("claude")
+        cx.ingest(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 100, "cached_input_tokens": 90, "output_tokens": 5}}), 0)
+        cl.ingest(json.dumps({"type": "result", "usage": {"input_tokens": 10, "cache_read_input_tokens": 90, "output_tokens": 5}}), 0)
+        a, b = cx.payload(), cl.payload()
+        for k in ("tokens", "input", "cached", "output"):
+            self.assertEqual(a[k], b[k], k)
+        self.assertEqual(a["tokens"], 105)
+        from taskrail import resources
+        with tempfile.TemporaryDirectory() as d:
+            for n, pay in (("a", a), ("b", b)):
+                (pl.Path(d) / f"{n}.json").write_text(json.dumps(pay), encoding="utf-8")
+            rows = resources.ingest_receipts({"accounts": {}}, {}, d, account="x")
+        toks = [r["tokens"] if isinstance(r, dict) else r.tokens for r in rows]
+        self.assertEqual(len(toks), 2)
+        self.assertEqual(toks[0], toks[1])
+        self.assertEqual(toks[0]["in"], 10)
+        self.assertEqual(toks[0]["cr"], 90)
 
 
 if __name__ == "__main__":

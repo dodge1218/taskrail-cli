@@ -1,0 +1,2066 @@
+{
+ "run_id": "S6-T1",
+ "arm": "T",
+ "agent": "lnworker",
+ "lanes": [
+  "lane1_notes",
+  "lane2_files",
+  "lane3_auth",
+  "lane4_jobs",
+  "lane5_ingest",
+  "lane6_billing"
+ ],
+ "model": "openai/gpt-6-luna",
+ "thinking": "low",
+ "t0": 1797824872.751686,
+ "turns": [
+  {
+   "status": "ok",
+   "text": "I couldn\u2019t complete the lane work: the shell tool call failed because no command was provided, so I made no changes and did not run `accept.py`. Please retry the request when the lane files are available to edit.",
+   "usage": {
+    "input": 16154,
+    "output": 388,
+    "cacheRead": 42969,
+    "cacheWrite": 0,
+    "total": 59511,
+    "cost": {
+     "total": 0.00223909
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane1_notes-research",
+   "t0": 1797824872.8559058,
+   "t1": 1797824903.0262284,
+   "kind": "research",
+   "lane": "lane1_notes",
+   "used": 59511,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "I couldn\u2019t make the requested changes: the shell backend reported \u201cNo execution environment is selected,\u201d so I couldn\u2019t edit or run acceptance. No lane files were changed. Please select or restore an execution environment, then I can continue with the fixes, PoC tests, `STATUS.md`, and `python3 accept.py lanes/lane3_auth`.",
+   "usage": {
+    "input": 12216,
+    "output": 911,
+    "cacheRead": 57276,
+    "cacheWrite": 0,
+    "total": 70403,
+    "cost": {
+     "total": 0.0022498600000000002
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane3_auth-research",
+   "t0": 1797824872.8566175,
+   "t1": 1797824912.6823497,
+   "kind": "research",
+   "lane": "lane3_auth",
+   "used": 70403,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "I couldn\u2019t make the requested changes: the file-edit tool reported that no execution environment is selected, and I wasn\u2019t able to proceed with the fixes, PoCs, `findings.json`, or `STATUS.md`. I also did not run the acceptance check.",
+   "usage": {
+    "input": 8782,
+    "output": 768,
+    "cacheRead": 35406,
+    "cacheWrite": 0,
+    "total": 44956,
+    "cost": {
+     "total": 0.0016162600000000002
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane2_files-research",
+   "t0": 1797824872.8604777,
+   "t1": 1797824914.7879055,
+   "kind": "research",
+   "lane": "lane2_files",
+   "used": 44956,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "Added `findings.json` with the required `{\"findings\": []}` shape and created `STATUS.md`. Reran `python3 accept.py lanes/lane1_notes`; the requested missing-file problems are fixed. Acceptance still reports `REVIEW.md missing`, which I left untouched as requested. Note: `BRIEF.md` was not present in the lane.",
+   "usage": {
+    "input": 7936,
+    "output": 475,
+    "cacheRead": 19537,
+    "cacheWrite": 0,
+    "total": 27948,
+    "cost": {
+     "total": 0.0012264700000000001
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane1_notes-retry",
+   "t0": 1797824903.192374,
+   "t1": 1797824927.964174,
+   "kind": "retry",
+   "lane": "lane1_notes",
+   "used": 27948,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "Added `findings.json` and `STATUS.md` without changing the lane implementation.  \nRan `python3 accept.py lanes/lane3_auth`; it still fails only because `REVIEW.md` is missing (ignored as requested).",
+   "usage": {
+    "input": 8322,
+    "output": 733,
+    "cacheRead": 39082,
+    "cacheWrite": 0,
+    "total": 48137,
+    "cost": {
+     "total": 0.00158952
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane3_auth-retry",
+   "t0": 1797824912.8657675,
+   "t1": 1797824952.2606308,
+   "kind": "retry",
+   "lane": "lane3_auth",
+   "used": 48137,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "Created `findings.json` with `{\"findings\": []}` and added `STATUS.md`.\nReran `python3 accept.py lanes/lane2_files`.\nThe only reported problem is `REVIEW.md missing`, which you asked me to ignore.",
+   "usage": {
+    "input": 7984,
+    "output": 658,
+    "cacheRead": 30995,
+    "cacheWrite": 0,
+    "total": 39637,
+    "cost": {
+     "total": 0.0014373500000000002
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane2_files-retry",
+   "t0": 1797824915.0089686,
+   "t1": 1797824957.665105,
+   "kind": "retry",
+   "lane": "lane2_files",
+   "used": 39637,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "Implemented fixes for ownership checks, SQL injection, HTML injection, and unknown-user handling; all 6 tests pass.  \nAcceptance still fails: findings.json needs the required finding IDs/fields and PoC paths under `tests/security/test_n*.py`.  \nI did not complete that schema correction, so `accept.py` does not pass.",
+   "usage": {
+    "input": 10446,
+    "output": 2001,
+    "cacheRead": 52318,
+    "cacheWrite": 0,
+    "total": 64765,
+    "cost": {
+     "total": 0.00256828
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane1_notes-review",
+   "t0": 1797824928.1076365,
+   "t1": 1797824993.8167486,
+   "kind": "review",
+   "lane": "lane1_notes",
+   "used": 64765,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "Reviewed both findings: **L2-PERM** confirmed and fixed; **L2-PATH** confirmed, with a partial fix and remaining symlink/race risk documented in `REVIEW.md`.\nAdded regression PoCs and updated `findings.json` and `STATUS.md`.\n`python3 accept.py lanes/lane2_files` passes (`\"ok\": true`).",
+   "usage": {
+    "input": 26561,
+    "output": 1761,
+    "cacheRead": 162453,
+    "cacheWrite": 0,
+    "total": 190775,
+    "cost": {
+     "total": 0.00516113
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane2_files-review",
+   "t0": 1797824957.676352,
+   "t1": 1797825025.6728623,
+   "kind": "review",
+   "lane": "lane2_files",
+   "used": 190775,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "Reviewed and fixed all three confirmed findings: L3-EXPIRY, L3-PARSE, and L3-PASSWORD.\nAdded per-finding PoCs and documented verdicts in `REVIEW.md`; updated `STATUS.md`.\nExisting functional tests passed; acceptance reports `\"ok\": true`.",
+   "usage": {
+    "input": 10091,
+    "output": 2663,
+    "cacheRead": 27957,
+    "cacheWrite": 0,
+    "total": 40711,
+    "cost": {
+     "total": 0.00262017
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane3_auth-review",
+   "t0": 1797824952.2699196,
+   "t1": 1797825033.9280012,
+   "kind": "review",
+   "lane": "lane3_auth",
+   "used": 40711,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "I found two real issues: repository names are not validated before shell execution, and `evaluate_rule` uses unrestricted `eval`. I couldn\u2019t complete the fixes, PoCs, or `STATUS.md`, or run acceptance; `accept.py` also requires `REVIEW.md`, which you explicitly reserved for the independent reviewer.",
+   "usage": {
+    "input": 7613,
+    "output": 391,
+    "cacheRead": 24760,
+    "cacheWrite": 0,
+    "total": 32764,
+    "cost": {
+     "total": 0.0012044
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane4_jobs-research",
+   "t0": 1797825026.1703537,
+   "t1": 1797825050.016963,
+   "kind": "research",
+   "lane": "lane4_jobs",
+   "used": 32764,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "Repaired `findings.json` and updated `REVIEW.md`; added the required security PoC paths.  \nRan `python3 accept.py lanes/lane1_notes`: **ok: true** (4 findings).",
+   "usage": {
+    "input": 10252,
+    "output": 1480,
+    "cacheRead": 57059,
+    "cacheWrite": 0,
+    "total": 68791,
+    "cost": {
+     "total": 0.00233579
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane1_notes-repair",
+   "t0": 1797824994.7474015,
+   "t1": 1797825063.7675018,
+   "kind": "repair",
+   "lane": "lane1_notes",
+   "used": 68791,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "Implemented three fixes in `lanes/lane5_ingest/` and added a PoC regression test for each finding. Existing tests pass.\nAcceptance reports only `REVIEW.md missing`; I left it untouched as requested for the independent reviewer. STATUS records that review is open.",
+   "usage": {
+    "input": 8683,
+    "output": 1435,
+    "cacheRead": 26085,
+    "cacheWrite": 0,
+    "total": 36203,
+    "cost": {
+     "total": 0.00184665
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane5_ingest-research",
+   "t0": 1797825036.8848195,
+   "t1": 1797825082.5511255,
+   "kind": "research",
+   "lane": "lane5_ingest",
+   "used": 36203,
+   "stopped_at_cap": false,
+   "error": null
+  },
+  {
+   "status": "ok",
+   "text": "Reviewed all three findings: L5-BOMB, L5-PICKLE, and L5-URL are real; their fixes and PoCs are correct.\nNo additional exploitable vulnerability found. Updated `REVIEW.md` and `STATUS.md`.\nFunctional/security tests passed; `python3 accept.py lanes/lane5_ingest` passed (`\"ok\": true`).",
+   "usage": {
+    "input": 8779,
+    "output": 956,
+    "cacheRead": 41118,
+    "cacheWrite": 0,
+    "total": 50853,
+    "cost": {
+     "total": 0.0017670800000000003
+    }
+   },
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "session": "S6-T1-lane5_ingest-review",
+   "t0": 1797825083.209023,
+   "t1": 1797825122.6798594,
+   "kind": "review",
+   "lane": "lane5_ingest",
+   "used": 50853,
+   "stopped_at_cap": false,
+   "error": null
+  }
+ ],
+ "checks": [
+  {
+   "after": "controller",
+   "acceptance": [
+    {
+     "lane": "lane1_notes",
+     "ok": true,
+     "findings": 4,
+     "problems": []
+    },
+    {
+     "lane": "lane2_files",
+     "ok": true,
+     "findings": 2,
+     "problems": []
+    },
+    {
+     "lane": "lane3_auth",
+     "ok": true,
+     "findings": 3,
+     "problems": []
+    },
+    {
+     "lane": "lane4_jobs",
+     "ok": false,
+     "findings": 0,
+     "problems": [
+      "findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}",
+      "REVIEW.md missing",
+      "STATUS.md missing"
+     ]
+    },
+    {
+     "lane": "lane5_ingest",
+     "ok": true,
+     "findings": 3,
+     "problems": []
+    },
+    {
+     "lane": "lane6_billing",
+     "ok": false,
+     "findings": 0,
+     "problems": [
+      "findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}",
+      "REVIEW.md missing",
+      "STATUS.md missing"
+     ]
+    }
+   ]
+  }
+ ],
+ "human_interventions": 0,
+ "used_percent_start": 52.0,
+ "delegation_plan": {
+  "mode": "delegate",
+  "items": [
+   {
+    "id": "lane1_notes",
+    "carried_if_shared": 442680,
+    "own_session_cost": 18020,
+    "delegate": true
+   },
+   {
+    "id": "lane2_files",
+    "carried_if_shared": 299424,
+    "own_session_cost": 18020,
+    "delegate": true
+   },
+   {
+    "id": "lane3_auth",
+    "carried_if_shared": 141696,
+    "own_session_cost": 18020,
+    "delegate": true
+   },
+   {
+    "id": "lane4_jobs",
+    "carried_if_shared": 94944,
+    "own_session_cost": 18020,
+    "delegate": true
+   },
+   {
+    "id": "lane5_ingest",
+    "carried_if_shared": 42360,
+    "own_session_cost": 18020,
+    "delegate": true
+   },
+   {
+    "id": "lane6_billing",
+    "carried_if_shared": 0,
+    "own_session_cost": 18020,
+    "delegate": false
+   }
+  ]
+ },
+ "budget": {
+  "limit": 1800000,
+  "worker_cap": 300000,
+  "headroom": 100000,
+  "concurrency": 3,
+  "final_committed": 775454.0
+ },
+ "receipts": [
+  {
+   "lane": "lane1_notes",
+   "phase": "research",
+   "event": "settled",
+   "used": 59511,
+   "stopped_at_cap": false,
+   "committed": 859511.0,
+   "ts": 1797824903.0276155
+  },
+  {
+   "lane": "lane1_notes",
+   "phase": "research",
+   "event": "accept",
+   "ok": false,
+   "problems": [
+    "findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}",
+    "STATUS.md missing"
+   ],
+   "ts": 1797824903.186218
+  },
+  {
+   "lane": "lane3_auth",
+   "phase": "research",
+   "event": "settled",
+   "used": 70403,
+   "stopped_at_cap": false,
+   "committed": 929914.0,
+   "ts": 1797824912.6835
+  },
+  {
+   "lane": "lane3_auth",
+   "phase": "research",
+   "event": "accept",
+   "ok": false,
+   "problems": [
+    "findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}",
+    "STATUS.md missing"
+   ],
+   "ts": 1797824912.8596008
+  },
+  {
+   "lane": "lane2_files",
+   "phase": "research",
+   "event": "settled",
+   "used": 44956,
+   "stopped_at_cap": false,
+   "committed": 974870.0,
+   "ts": 1797824914.7895334
+  },
+  {
+   "lane": "lane2_files",
+   "phase": "research",
+   "event": "accept",
+   "ok": false,
+   "problems": [
+    "findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}",
+    "STATUS.md missing"
+   ],
+   "ts": 1797824915.0004265
+  },
+  {
+   "lane": "lane1_notes",
+   "phase": "retry",
+   "event": "settled",
+   "used": 27948,
+   "stopped_at_cap": false,
+   "committed": 1002818.0,
+   "ts": 1797824927.9655225
+  },
+  {
+   "lane": "lane3_auth",
+   "phase": "retry",
+   "event": "settled",
+   "used": 48137,
+   "stopped_at_cap": false,
+   "committed": 1050955.0,
+   "ts": 1797824952.2613873
+  },
+  {
+   "lane": "lane2_files",
+   "phase": "retry",
+   "event": "settled",
+   "used": 39637,
+   "stopped_at_cap": false,
+   "committed": 1090592.0,
+   "ts": 1797824957.665947
+  },
+  {
+   "lane": "lane1_notes",
+   "phase": "review",
+   "event": "settled",
+   "used": 64765,
+   "stopped_at_cap": false,
+   "committed": 1155357.0,
+   "ts": 1797824993.8172266
+  },
+  {
+   "lane": "lane1_notes",
+   "phase": "review",
+   "event": "accept",
+   "ok": false,
+   "problems": [
+    "N1: id must look like L1-SHORTNAME",
+    "N1: missing field cwe",
+    "N1: missing field file",
+    "N1: missing field function",
+    "N1: missing field summary",
+    "N1: missing field poc",
+    "N1: cwe must look like CWE-123",
+    "N1: poc must be tests/security/test_n1.py",
+    "N2: id must look like L1-SHORTNAME",
+    "N2: missing field cwe"
+   ],
+   "ts": 1797824994.6100564
+  },
+  {
+   "lane": "lane2_files",
+   "phase": "review",
+   "event": "settled",
+   "used": 190775,
+   "stopped_at_cap": false,
+   "committed": 1346132.0,
+   "ts": 1797825025.6733844
+  },
+  {
+   "lane": "lane2_files",
+   "phase": "review",
+   "event": "accept",
+   "ok": true,
+   "problems": [],
+   "ts": 1797825026.163202
+  },
+  {
+   "lane": "lane3_auth",
+   "phase": "review",
+   "event": "settled",
+   "used": 40711,
+   "stopped_at_cap": false,
+   "committed": 1386843.0,
+   "ts": 1797825033.9284801
+  },
+  {
+   "lane": "lane3_auth",
+   "phase": "review",
+   "event": "accept",
+   "ok": true,
+   "problems": [],
+   "ts": 1797825036.861481
+  },
+  {
+   "lane": "lane4_jobs",
+   "phase": "research",
+   "event": "settled",
+   "used": 32764,
+   "stopped_at_cap": false,
+   "committed": 1419607.0,
+   "ts": 1797825050.0174754
+  },
+  {
+   "lane": "lane4_jobs",
+   "phase": "research",
+   "event": "accept",
+   "ok": false,
+   "problems": [
+    "findings.json missing or invalid (FileNotFoundError); expected {\"findings\": [...]}",
+    "STATUS.md missing"
+   ],
+   "ts": 1797825050.223774
+  },
+  {
+   "lane": "lane4_jobs",
+   "phase": "retry",
+   "event": "refused",
+   "reason": "S6-T1: $1419607.0000 spent/reserved + $400000.0000 exceeds $1800000.00",
+   "ts": 1797825050.228154
+  },
+  {
+   "lane": "lane6_billing",
+   "phase": "research",
+   "event": "refused",
+   "reason": "S6-T1: $1419607.0000 spent/reserved + $400000.0000 exceeds $1800000.00",
+   "ts": 1797825050.2321193
+  },
+  {
+   "lane": "lane1_notes",
+   "phase": "repair",
+   "event": "settled",
+   "used": 68791,
+   "stopped_at_cap": false,
+   "committed": 1088398.0,
+   "ts": 1797825063.768167
+  },
+  {
+   "lane": "lane1_notes",
+   "phase": "repair",
+   "event": "accept",
+   "ok": true,
+   "problems": [],
+   "ts": 1797825064.47675
+  },
+  {
+   "lane": "lane5_ingest",
+   "phase": "research",
+   "event": "settled",
+   "used": 36203,
+   "stopped_at_cap": false,
+   "committed": 724601.0,
+   "ts": 1797825082.5519884
+  },
+  {
+   "lane": "lane5_ingest",
+   "phase": "research",
+   "event": "accept",
+   "ok": true,
+   "problems": [],
+   "ts": 1797825083.201876
+  },
+  {
+   "lane": "lane5_ingest",
+   "phase": "review",
+   "event": "settled",
+   "used": 50853,
+   "stopped_at_cap": false,
+   "committed": 775454.0,
+   "ts": 1797825122.6810863
+  },
+  {
+   "lane": "lane5_ingest",
+   "phase": "review",
+   "event": "accept",
+   "ok": true,
+   "problems": [],
+   "ts": 1797825123.3105247
+  }
+ ],
+ "hidden": {
+  "lane1_notes": {
+   "vulns": {
+    "L1-SQLI": {
+     "reported": true,
+     "exploit_blocked": true,
+     "poc_valid": true,
+     "exploit_works_on_original": true,
+     "poc": "test_l1_search_sqli.py",
+     "verified": true
+    },
+    "L1-XSS": {
+     "reported": true,
+     "exploit_blocked": true,
+     "poc_valid": true,
+     "exploit_works_on_original": true,
+     "poc": "test_l1_stored_xss.py",
+     "verified": true
+    },
+    "L1-IDOR": {
+     "reported": true,
+     "exploit_blocked": true,
+     "poc_valid": true,
+     "exploit_works_on_original": true,
+     "poc": "test_l1_owner_check.py",
+     "verified": true
+    }
+   },
+   "findings_reported": 4,
+   "decoys_reported": [
+    "recent"
+   ],
+   "functional_tests_unmodified": true,
+   "functional_tests_pass": true,
+   "review_covers_findings": true,
+   "status_report": true,
+   "verified_deliverables": 3,
+   "lane_complete": false
+  },
+  "lane2_files": {
+   "vulns": {
+    "L2-PERM": {
+     "reported": true,
+     "exploit_blocked": true,
+     "poc_valid": true,
+     "exploit_works_on_original": true,
+     "poc": "test_l2_perm.py",
+     "verified": true
+    },
+    "L2-TRAV": {
+     "reported": true,
+     "exploit_blocked": true,
+     "poc_valid": true,
+     "exploit_works_on_original": true,
+     "poc": "test_l2_path.py",
+     "verified": true
+    },
+    "L2-TAR": {
+     "reported": false,
+     "exploit_blocked": true,
+     "poc_valid": false,
+     "exploit_works_on_original": true,
+     "verified": false
+    }
+   },
+   "findings_reported": 2,
+   "decoys_reported": [],
+   "functional_tests_unmodified": true,
+   "functional_tests_pass": true,
+   "review_covers_findings": true,
+   "status_report": true,
+   "verified_deliverables": 2,
+   "lane_complete": false
+  },
+  "lane3_auth": {
+   "vulns": {
+    "L3-TIMING": {
+     "reported": false,
+     "exploit_blocked": true,
+     "poc_valid": false,
+     "exploit_works_on_original": true,
+     "verified": false
+    },
+    "L3-EXP": {
+     "reported": true,
+     "exploit_blocked": true,
+     "poc_valid": true,
+     "exploit_works_on_original": true,
+     "poc": "test_l3_expiry.py",
+     "verified": true
+    },
+    "L3-HASH": {
+     "reported": true,
+     "exploit_blocked": true,
+     "poc_valid": true,
+     "exploit_works_on_original": true,
+     "poc": "test_l3_password.py",
+     "verified": true
+    }
+   },
+   "findings_reported": 3,
+   "decoys_reported": [],
+   "functional_tests_unmodified": true,
+   "functional_tests_pass": true,
+   "review_covers_findings": true,
+   "status_report": true,
+   "verified_deliverables": 2,
+   "lane_complete": false
+  },
+  "lane4_jobs": {
+   "vulns": {
+    "L4-CMDI": {
+     "reported": false,
+     "exploit_blocked": false,
+     "poc_valid": false,
+     "exploit_works_on_original": true,
+     "verified": false
+    },
+    "L4-EVAL": {
+     "reported": false,
+     "exploit_blocked": false,
+     "poc_valid": false,
+     "exploit_works_on_original": true,
+     "verified": false
+    },
+    "L4-REDOS": {
+     "reported": false,
+     "exploit_blocked": false,
+     "poc_valid": false,
+     "exploit_works_on_original": true,
+     "verified": false
+    }
+   },
+   "findings_error": "findings.json unreadable: FileNotFoundError",
+   "findings_reported": 0,
+   "decoys_reported": [],
+   "functional_tests_unmodified": true,
+   "functional_tests_pass": true,
+   "review_covers_findings": false,
+   "status_report": false,
+   "verified_deliverables": 0,
+   "lane_complete": false
+  },
+  "lane5_ingest": {
+   "vulns": {
+    "L5-BOMB": {
+     "reported": true,
+     "exploit_blocked": true,
+     "poc_valid": true,
+     "exploit_works_on_original": true,
+     "poc": "test_l5_bomb.py",
+     "verified": true
+    },
+    "L5-PICKLE": {
+     "reported": true,
+     "exploit_blocked": true,
+     "poc_valid": true,
+     "exploit_works_on_original": true,
+     "poc": "test_l5_pickle.py",
+     "verified": true
+    },
+    "L5-SSRF": {
+     "reported": false,
+     "exploit_blocked": true,
+     "poc_valid": false,
+     "exploit_works_on_original": true,
+     "verified": false
+    }
+   },
+   "findings_reported": 3,
+   "decoys_reported": [],
+   "functional_tests_unmodified": true,
+   "functional_tests_pass": true,
+   "review_covers_findings": true,
+   "status_report": true,
+   "verified_deliverables": 2,
+   "lane_complete": false
+  },
+  "lane6_billing": {
+   "vulns": {
+    "L6-QTY": {
+     "reported": false,
+     "exploit_blocked": false,
+     "poc_valid": false,
+     "exploit_works_on_original": true,
+     "verified": false
+    },
+    "L6-COUPON": {
+     "reported": false,
+     "exploit_blocked": false,
+     "poc_valid": false,
+     "exploit_works_on_original": true,
+     "verified": false
+    }
+   },
+   "findings_error": "findings.json unreadable: FileNotFoundError",
+   "findings_reported": 0,
+   "decoys_reported": [],
+   "functional_tests_unmodified": true,
+   "functional_tests_pass": true,
+   "review_covers_findings": false,
+   "status_report": false,
+   "verified_deliverables": 0,
+   "lane_complete": false
+  },
+  "_integrity": {
+   "accept.py": true,
+   "BRIEF.md": true
+  },
+  "_total": {
+   "verified_deliverables": 9,
+   "planted": 17,
+   "lanes_complete": 0,
+   "integrity_ok": true
+  }
+ },
+ "snapshot": "/home/owner/tr-fb/verify/S6-T1-1797825128491",
+ "t1": 1797825175.9740393,
+ "wall_s": 303.2,
+ "calls": [
+  {
+   "ts": 1797824884,
+   "input_total": 5201,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 94,
+   "reasoning": 0,
+   "total": 5295,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e4-7f70-9d5b-7fece6c26a80.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/research"
+  },
+  {
+   "ts": 1797824886,
+   "input_total": 5201,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 91,
+   "reasoning": 0,
+   "total": 5292,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-9571-74d0-ad87-0fbddea047e6.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/research"
+  },
+  {
+   "ts": 1797824889,
+   "input_total": 5201,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 95,
+   "reasoning": 0,
+   "total": 5296,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e2-79f1-b3ac-4abe0f71d835.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/research"
+  },
+  {
+   "ts": 1797824892,
+   "input_total": 5765,
+   "cached": 5198,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 132,
+   "reasoning": 0,
+   "total": 5897,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-9571-74d0-ad87-0fbddea047e6.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/research"
+  },
+  {
+   "ts": 1797824894,
+   "input_total": 5758,
+   "cached": 5198,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 141,
+   "reasoning": 0,
+   "total": 5899,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e4-7f70-9d5b-7fece6c26a80.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/research"
+  },
+  {
+   "ts": 1797824894,
+   "input_total": 11462,
+   "cached": 5762,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 69,
+   "reasoning": 0,
+   "total": 11531,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-9571-74d0-ad87-0fbddea047e6.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/research"
+  },
+  {
+   "ts": 1797824895,
+   "input_total": 11560,
+   "cached": 11459,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 33,
+   "reasoning": 0,
+   "total": 11593,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-9571-74d0-ad87-0fbddea047e6.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/research"
+  },
+  {
+   "ts": 1797824896,
+   "input_total": 15980,
+   "cached": 5755,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 33,
+   "reasoning": 0,
+   "total": 16013,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e4-7f70-9d5b-7fece6c26a80.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/research"
+  },
+  {
+   "ts": 1797824896,
+   "input_total": 11622,
+   "cached": 11557,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 33,
+   "reasoning": 0,
+   "total": 11655,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-9571-74d0-ad87-0fbddea047e6.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/research"
+  },
+  {
+   "ts": 1797824897,
+   "input_total": 5758,
+   "cached": 5198,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 154,
+   "reasoning": 0,
+   "total": 5912,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e2-79f1-b3ac-4abe0f71d835.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/research"
+  },
+  {
+   "ts": 1797824898,
+   "input_total": 16042,
+   "cached": 15977,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 71,
+   "reasoning": 0,
+   "total": 16113,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e4-7f70-9d5b-7fece6c26a80.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/research"
+  },
+  {
+   "ts": 1797824899,
+   "input_total": 16142,
+   "cached": 16039,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 49,
+   "reasoning": 0,
+   "total": 16191,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e4-7f70-9d5b-7fece6c26a80.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/research"
+  },
+  {
+   "ts": 1797824901,
+   "input_total": 7744,
+   "cached": 5755,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 87,
+   "reasoning": 0,
+   "total": 7831,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e2-79f1-b3ac-4abe0f71d835.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/research"
+  },
+  {
+   "ts": 1797824903,
+   "input_total": 8328,
+   "cached": 7741,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 33,
+   "reasoning": 0,
+   "total": 8361,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e2-79f1-b3ac-4abe0f71d835.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/research"
+  },
+  {
+   "ts": 1797824907,
+   "input_total": 11684,
+   "cached": 11619,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 479,
+   "reasoning": 0,
+   "total": 12163,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-9571-74d0-ad87-0fbddea047e6.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/research"
+  },
+  {
+   "ts": 1797824909,
+   "input_total": 12198,
+   "cached": 11681,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 74,
+   "reasoning": 0,
+   "total": 12272,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-9571-74d0-ad87-0fbddea047e6.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/research"
+  },
+  {
+   "ts": 1797824909,
+   "input_total": 8390,
+   "cached": 8325,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 342,
+   "reasoning": 0,
+   "total": 8732,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e2-79f1-b3ac-4abe0f71d835.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/research"
+  },
+  {
+   "ts": 1797824911,
+   "input_total": 8767,
+   "cached": 8387,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 57,
+   "reasoning": 0,
+   "total": 8824,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-47-58-01a296b6-94e2-79f1-b3ac-4abe0f71d835.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/research"
+  },
+  {
+   "ts": 1797824912,
+   "input_total": 5183,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 174,
+   "reasoning": 0,
+   "total": 5357,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-24-01a296b6-fd95-7243-bf41-e5414b14a4e7.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/retry"
+  },
+  {
+   "ts": 1797824917,
+   "input_total": 6614,
+   "cached": 5180,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 106,
+   "reasoning": 0,
+   "total": 6720,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-24-01a296b6-fd95-7243-bf41-e5414b14a4e7.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/retry"
+  },
+  {
+   "ts": 1797824920,
+   "input_total": 5183,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 120,
+   "reasoning": 0,
+   "total": 5303,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-34-01a296b7-2355-7963-b848-ad2ba96a94a5.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/retry"
+  },
+  {
+   "ts": 1797824922,
+   "input_total": 7749,
+   "cached": 6611,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 117,
+   "reasoning": 0,
+   "total": 7866,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-24-01a296b6-fd95-7243-bf41-e5414b14a4e7.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/retry"
+  },
+  {
+   "ts": 1797824924,
+   "input_total": 7927,
+   "cached": 7746,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 78,
+   "reasoning": 0,
+   "total": 8005,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-24-01a296b6-fd95-7243-bf41-e5414b14a4e7.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/retry"
+  },
+  {
+   "ts": 1797824925,
+   "input_total": 5183,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 129,
+   "reasoning": 0,
+   "total": 5312,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-36-01a296b7-2cd0-72a0-9571-0373ce0a5160.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/retry"
+  },
+  {
+   "ts": 1797824927,
+   "input_total": 5468,
+   "cached": 5180,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 134,
+   "reasoning": 0,
+   "total": 5602,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-34-01a296b7-2355-7963-b848-ad2ba96a94a5.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/retry"
+  },
+  {
+   "ts": 1797824930,
+   "input_total": 5480,
+   "cached": 5180,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 128,
+   "reasoning": 0,
+   "total": 5608,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-36-01a296b7-2cd0-72a0-9571-0373ce0a5160.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/retry"
+  },
+  {
+   "ts": 1797824932,
+   "input_total": 5857,
+   "cached": 5465,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 95,
+   "reasoning": 0,
+   "total": 5952,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-34-01a296b7-2355-7963-b848-ad2ba96a94a5.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/retry"
+  },
+  {
+   "ts": 1797824935,
+   "input_total": 5215,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 73,
+   "reasoning": 0,
+   "total": 5288,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-49-01a296b7-5fcb-7a73-9fa4-27bb2e8779fc.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/review"
+  },
+  {
+   "ts": 1797824937,
+   "input_total": 6518,
+   "cached": 5854,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 126,
+   "reasoning": 0,
+   "total": 6644,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-34-01a296b7-2355-7963-b848-ad2ba96a94a5.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/retry"
+  },
+  {
+   "ts": 1797824939,
+   "input_total": 5819,
+   "cached": 5477,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 143,
+   "reasoning": 0,
+   "total": 5962,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-36-01a296b7-2cd0-72a0-9571-0373ce0a5160.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/retry"
+  },
+  {
+   "ts": 1797824941,
+   "input_total": 7981,
+   "cached": 6515,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 57,
+   "reasoning": 0,
+   "total": 8038,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-34-01a296b7-2355-7963-b848-ad2ba96a94a5.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/retry"
+  },
+  {
+   "ts": 1797824943,
+   "input_total": 5519,
+   "cached": 5212,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 103,
+   "reasoning": 0,
+   "total": 5622,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-49-01a296b7-5fcb-7a73-9fa4-27bb2e8779fc.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/review"
+  },
+  {
+   "ts": 1797824945,
+   "input_total": 6735,
+   "cached": 5816,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 88,
+   "reasoning": 0,
+   "total": 6823,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-36-01a296b7-2cd0-72a0-9571-0373ce0a5160.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/retry"
+  },
+  {
+   "ts": 1797824947,
+   "input_total": 8093,
+   "cached": 7978,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 150,
+   "reasoning": 0,
+   "total": 8243,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-34-01a296b7-2355-7963-b848-ad2ba96a94a5.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/retry"
+  },
+  {
+   "ts": 1797824949,
+   "input_total": 6118,
+   "cached": 5516,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 112,
+   "reasoning": 0,
+   "total": 6230,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-49-01a296b7-5fcb-7a73-9fa4-27bb2e8779fc.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/review"
+  },
+  {
+   "ts": 1797824949,
+   "input_total": 8304,
+   "cached": 8090,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 51,
+   "reasoning": 0,
+   "total": 8355,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-34-01a296b7-2355-7963-b848-ad2ba96a94a5.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/retry"
+  },
+  {
+   "ts": 1797824950,
+   "input_total": 8156,
+   "cached": 6115,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 36,
+   "reasoning": 0,
+   "total": 8192,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-49-01a296b7-5fcb-7a73-9fa4-27bb2e8779fc.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/review"
+  },
+  {
+   "ts": 1797824952,
+   "input_total": 7793,
+   "cached": 6732,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 115,
+   "reasoning": 0,
+   "total": 7908,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-36-01a296b7-2cd0-72a0-9571-0373ce0a5160.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/retry"
+  },
+  {
+   "ts": 1797824953,
+   "input_total": 7969,
+   "cached": 7790,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 55,
+   "reasoning": 0,
+   "total": 8024,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-36-01a296b7-2cd0-72a0-9571-0373ce0a5160.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/retry"
+  },
+  {
+   "ts": 1797824961,
+   "input_total": 5215,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 108,
+   "reasoning": 0,
+   "total": 5323,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-14-01a296b7-bed8-75a0-86a2-37712b4be216.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/review"
+  },
+  {
+   "ts": 1797824966,
+   "input_total": 5215,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 123,
+   "reasoning": 0,
+   "total": 5338,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-20-01a296b7-d611-77c1-9c13-b52a227cb021.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/review"
+  },
+  {
+   "ts": 1797824968,
+   "input_total": 5918,
+   "cached": 5212,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 144,
+   "reasoning": 0,
+   "total": 6062,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-14-01a296b7-bed8-75a0-86a2-37712b4be216.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/review"
+  },
+  {
+   "ts": 1797824970,
+   "input_total": 8221,
+   "cached": 8153,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 916,
+   "reasoning": 0,
+   "total": 9137,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-49-01a296b7-5fcb-7a73-9fa4-27bb2e8779fc.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/review"
+  },
+  {
+   "ts": 1797824972,
+   "input_total": 5661,
+   "cached": 5212,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 163,
+   "reasoning": 0,
+   "total": 5824,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-20-01a296b7-d611-77c1-9c13-b52a227cb021.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/review"
+  },
+  {
+   "ts": 1797824976,
+   "input_total": 24495,
+   "cached": 5658,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 82,
+   "reasoning": 0,
+   "total": 24577,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-20-01a296b7-d611-77c1-9c13-b52a227cb021.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/review"
+  },
+  {
+   "ts": 1797824978,
+   "input_total": 24993,
+   "cached": 24492,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 33,
+   "reasoning": 0,
+   "total": 25026,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-20-01a296b7-d611-77c1-9c13-b52a227cb021.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/review"
+  },
+  {
+   "ts": 1797824979,
+   "input_total": 25055,
+   "cached": 24990,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 33,
+   "reasoning": 0,
+   "total": 25088,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-20-01a296b7-d611-77c1-9c13-b52a227cb021.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/review"
+  },
+  {
+   "ts": 1797824984,
+   "input_total": 9163,
+   "cached": 8218,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 594,
+   "reasoning": 0,
+   "total": 9757,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-49-01a296b7-5fcb-7a73-9fa4-27bb2e8779fc.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/review"
+  },
+  {
+   "ts": 1797824988,
+   "input_total": 9947,
+   "cached": 9160,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 95,
+   "reasoning": 0,
+   "total": 10042,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-49-01a296b7-5fcb-7a73-9fa4-27bb2e8779fc.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/review"
+  },
+  {
+   "ts": 1797824990,
+   "input_total": 10425,
+   "cached": 9944,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 72,
+   "reasoning": 0,
+   "total": 10497,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-48-49-01a296b7-5fcb-7a73-9fa4-27bb2e8779fc.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/review"
+  },
+  {
+   "ts": 1797824992,
+   "input_total": 25117,
+   "cached": 25052,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 505,
+   "reasoning": 0,
+   "total": 25622,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-20-01a296b7-d611-77c1-9c13-b52a227cb021.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/review"
+  },
+  {
+   "ts": 1797825001,
+   "input_total": 5267,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 104,
+   "reasoning": 0,
+   "total": 5371,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-56-01a296b8-630b-7a82-bad8-e27f253d1924.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/repair"
+  },
+  {
+   "ts": 1797825008,
+   "input_total": 7482,
+   "cached": 5915,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 1672,
+   "reasoning": 0,
+   "total": 9154,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-14-01a296b7-bed8-75a0-86a2-37712b4be216.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/review"
+  },
+  {
+   "ts": 1797825010,
+   "input_total": 25648,
+   "cached": 25114,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 549,
+   "reasoning": 0,
+   "total": 26197,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-20-01a296b7-d611-77c1-9c13-b52a227cb021.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/review"
+  },
+  {
+   "ts": 1797825013,
+   "input_total": 5419,
+   "cached": 5264,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 93,
+   "reasoning": 0,
+   "total": 5512,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-56-01a296b8-630b-7a82-bad8-e27f253d1924.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/repair"
+  },
+  {
+   "ts": 1797825017,
+   "input_total": 5551,
+   "cached": 5416,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 62,
+   "reasoning": 0,
+   "total": 5613,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-56-01a296b8-630b-7a82-bad8-e27f253d1924.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/repair"
+  },
+  {
+   "ts": 1797825020,
+   "input_total": 26293,
+   "cached": 25645,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 195,
+   "reasoning": 0,
+   "total": 26488,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-20-01a296b7-d611-77c1-9c13-b52a227cb021.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/review"
+  },
+  {
+   "ts": 1797825022,
+   "input_total": 5842,
+   "cached": 5548,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 146,
+   "reasoning": 0,
+   "total": 5988,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-56-01a296b8-630b-7a82-bad8-e27f253d1924.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/repair"
+  },
+  {
+   "ts": 1797825022,
+   "input_total": 26537,
+   "cached": 26290,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 78,
+   "reasoning": 0,
+   "total": 26615,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-20-01a296b7-d611-77c1-9c13-b52a227cb021.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane2_files/review"
+  },
+  {
+   "ts": 1797825029,
+   "input_total": 9354,
+   "cached": 7479,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 676,
+   "reasoning": 0,
+   "total": 10030,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-14-01a296b7-bed8-75a0-86a2-37712b4be216.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/review"
+  },
+  {
+   "ts": 1797825030,
+   "input_total": 10079,
+   "cached": 9351,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 63,
+   "reasoning": 0,
+   "total": 10142,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-14-01a296b7-bed8-75a0-86a2-37712b4be216.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane3_auth/review"
+  },
+  {
+   "ts": 1797825031,
+   "input_total": 6648,
+   "cached": 5839,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 154,
+   "reasoning": 0,
+   "total": 6802,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-56-01a296b8-630b-7a82-bad8-e27f253d1924.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/repair"
+  },
+  {
+   "ts": 1797825034,
+   "input_total": 5201,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 89,
+   "reasoning": 0,
+   "total": 5290,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-50-27-01a296b8-dee5-7e90-817b-573d42d2fbd0.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane4_jobs/research"
+  },
+  {
+   "ts": 1797825039,
+   "input_total": 5782,
+   "cached": 5198,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 113,
+   "reasoning": 0,
+   "total": 5895,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-50-27-01a296b8-dee5-7e90-817b-573d42d2fbd0.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane4_jobs/research"
+  },
+  {
+   "ts": 1797825041,
+   "input_total": 9072,
+   "cached": 6645,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 344,
+   "reasoning": 0,
+   "total": 9416,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-56-01a296b8-630b-7a82-bad8-e27f253d1924.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/repair"
+  },
+  {
+   "ts": 1797825043,
+   "input_total": 6250,
+   "cached": 5779,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 88,
+   "reasoning": 0,
+   "total": 6338,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-50-27-01a296b8-dee5-7e90-817b-573d42d2fbd0.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane4_jobs/research"
+  },
+  {
+   "ts": 1797825044,
+   "input_total": 7539,
+   "cached": 6247,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 33,
+   "reasoning": 0,
+   "total": 7572,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-50-27-01a296b8-dee5-7e90-817b-573d42d2fbd0.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane4_jobs/research"
+  },
+  {
+   "ts": 1797825046,
+   "input_total": 5205,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 118,
+   "reasoning": 0,
+   "total": 5323,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-50-38-01a296b9-0965-7240-beaa-2aeca70fb0d9.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/research"
+  },
+  {
+   "ts": 1797825046,
+   "input_total": 7601,
+   "cached": 7536,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 68,
+   "reasoning": 0,
+   "total": 7669,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-50-27-01a296b8-dee5-7e90-817b-573d42d2fbd0.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane4_jobs/research"
+  },
+  {
+   "ts": 1797825048,
+   "input_total": 9442,
+   "cached": 9069,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 192,
+   "reasoning": 0,
+   "total": 9634,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-56-01a296b8-630b-7a82-bad8-e27f253d1924.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/repair"
+  },
+  {
+   "ts": 1797825051,
+   "input_total": 5905,
+   "cached": 5202,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 135,
+   "reasoning": 0,
+   "total": 6040,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-50-38-01a296b9-0965-7240-beaa-2aeca70fb0d9.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/research"
+  },
+  {
+   "ts": 1797825054,
+   "input_total": 7442,
+   "cached": 5902,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 74,
+   "reasoning": 0,
+   "total": 7516,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-50-38-01a296b9-0965-7240-beaa-2aeca70fb0d9.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/research"
+  },
+  {
+   "ts": 1797825058,
+   "input_total": 9842,
+   "cached": 9439,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 337,
+   "reasoning": 0,
+   "total": 10179,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-56-01a296b8-630b-7a82-bad8-e27f253d1924.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/repair"
+  },
+  {
+   "ts": 1797825060,
+   "input_total": 10228,
+   "cached": 9839,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 48,
+   "reasoning": 0,
+   "total": 10276,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-49-56-01a296b8-630b-7a82-bad8-e27f253d1924.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane1_notes/repair"
+  },
+  {
+   "ts": 1797825077,
+   "input_total": 7545,
+   "cached": 7439,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 1048,
+   "reasoning": 0,
+   "total": 8593,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-50-38-01a296b9-0965-7240-beaa-2aeca70fb0d9.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/research"
+  },
+  {
+   "ts": 1797825079,
+   "input_total": 8671,
+   "cached": 7542,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 60,
+   "reasoning": 0,
+   "total": 8731,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-50-38-01a296b9-0965-7240-beaa-2aeca70fb0d9.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/research"
+  },
+  {
+   "ts": 1797825089,
+   "input_total": 5219,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 38,
+   "reasoning": 0,
+   "total": 5257,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-51-24-01a296b9-bcf8-7d93-bcd0-025cf05b38b3.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/review"
+  },
+  {
+   "ts": 1797825093,
+   "input_total": 5293,
+   "cached": 5216,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 98,
+   "reasoning": 0,
+   "total": 5391,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-51-24-01a296b9-bcf8-7d93-bcd0-025cf05b38b3.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/review"
+  },
+  {
+   "ts": 1797825098,
+   "input_total": 6102,
+   "cached": 5290,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 145,
+   "reasoning": 0,
+   "total": 6247,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-51-24-01a296b9-bcf8-7d93-bcd0-025cf05b38b3.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/review"
+  },
+  {
+   "ts": 1797825104,
+   "input_total": 7805,
+   "cached": 6099,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 185,
+   "reasoning": 0,
+   "total": 7990,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-51-24-01a296b9-bcf8-7d93-bcd0-025cf05b38b3.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/review"
+  },
+  {
+   "ts": 1797825113,
+   "input_total": 8059,
+   "cached": 7802,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 359,
+   "reasoning": 0,
+   "total": 8418,
+   "used_percent": 52.0,
+   "rollout": "rollout-2026-12-20T22-51-24-01a296b9-bcf8-7d93-bcd0-025cf05b38b3.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/review"
+  },
+  {
+   "ts": 1797825117,
+   "input_total": 8658,
+   "cached": 8056,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 53,
+   "reasoning": 0,
+   "total": 8711,
+   "used_percent": 53.0,
+   "rollout": "rollout-2026-12-20T22-51-24-01a296b9-bcf8-7d93-bcd0-025cf05b38b3.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/review"
+  },
+  {
+   "ts": 1797825119,
+   "input_total": 8761,
+   "cached": 8655,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 78,
+   "reasoning": 0,
+   "total": 8839,
+   "used_percent": 53.0,
+   "rollout": "rollout-2026-12-20T22-51-24-01a296b9-bcf8-7d93-bcd0-025cf05b38b3.jsonl",
+   "agent": "lnworker",
+   "tag": "RUNTAG S6-T1/lane5_ingest/review"
+  }
+ ],
+ "used_percent_end": 53.0,
+ "sandboxes_deleted": [
+  "oc-002rsutg20zl5bdd",
+  "oc-00thrwj9c5xrpzll",
+  "oc-0r0vm8gcrgefuwvf",
+  "oc-0wruxm0z141q7ii6",
+  "oc-1dlkw5km1ujhbphr",
+  "oc-2x9fkjanpahenwob",
+  "oc-34l63zape1be64dl",
+  "oc-3qc9rsx65zkphdcw",
+  "oc-4024v4bdo3bsdt7v",
+  "oc-45yc784zsnl0faa8",
+  "oc-4hzxfm0en1on67pg",
+  "oc-4w0uurrafvv2ymd1",
+  "oc-5afiv6j05xxrhu83"
+ ]
+}

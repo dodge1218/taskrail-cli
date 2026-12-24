@@ -4,8 +4,8 @@ The canonical copy lives in taskrail/ledgerio.py. Other projects vendor it byte-
 (tests/test_ledgerio.py checks the hashes), so every process follows ONE protocol:
 
   Writers  take an exclusive lock on "<ledger>.lock" (msvcrt byte lock on Windows, fcntl.flock
-           elsewhere) and append ONE complete newline-terminated line with a single O_APPEND
-           write. If the lock cannot be had within 10s the row is written anyway: a spend row is
+           elsewhere) and append ONE complete newline-terminated line with a single write in
+           append mode (see _open_append). If the lock cannot be had within 10s the row is written anyway: a spend row is
            never dropped for lack of a lock.
   Readers  are lock-free. A last line with no trailing newline is an in-flight write and is ignored.
            Any other line that is not a JSON object is MALFORMED. It is never skipped silently:
@@ -68,6 +68,37 @@ def file_lock(path, timeout=10.0):
         os.close(fd)
 
 
+def _open_append(path):
+    """A file descriptor whose writes always go to the end of the file, as one step. On Windows os.O_APPEND is "seek to the end, then write":
+    two processes without the lock overwrite each other. A handle with append-only access has no such gap."""
+    if os.name != "nt":
+        return os.open(path, os.O_RDWR | os.O_APPEND | os.O_CREAT, 0o644)
+    import ctypes, msvcrt
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateFileW.restype = wintypes.HANDLE
+    k.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    k.CloseHandle.argtypes = [wintypes.HANDLE]
+    # FILE_READ_DATA | FILE_APPEND_DATA | FILE_READ_ATTRIBUTES | SYNCHRONIZE, shared for reading and writing, OPEN_ALWAYS
+    h = k.CreateFileW(os.path.abspath(path), 0x1 | 0x4 | 0x80 | 0x100000, 0x1 | 0x2, None, 4, 0x80, None)
+    if h is None or h == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        return msvcrt.open_osfhandle(h, os.O_RDWR | os.O_BINARY | os.O_NOINHERIT)
+    except OSError:
+        k.CloseHandle(h)
+        raise
+
+
+def _write_all(fd, data):
+    """os.write may write less than asked (a full disk, a quota). A row that is not completely on disk is an error, never a success."""
+    while data:
+        n = os.write(fd, data)
+        if n <= 0:
+            raise OSError("ledger write made no progress")
+        data = data[n:]
+
+
 def append_line(path, text, precheck=None):
     """Append one complete line under the shared lock (protocol v1).
 
@@ -86,15 +117,19 @@ def append_line(path, text, precheck=None):
         if precheck is not None:
             if not held:
                 raise OverflowError("ledger busy: could not take the ledger lock to check the cap safely; retry")
-            precheck()
-        fd = os.open(path, os.O_RDWR | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
+        fd = _open_append(path)
         try:
             size = os.fstat(fd).st_size
             if size:
                 os.lseek(fd, size - 1, 0)
                 if os.read(fd, 1) != b"\n":
-                    data = b"\n" + data
-            os.write(fd, data)
+                    if held:  # end the fragment first: no writer is active, so it is torn, and precheck must see (and refuse on) it
+                        _write_all(fd, b"\n")
+                    else:
+                        data = b"\n" + data
+            if precheck is not None:
+                precheck()
+            _write_all(fd, data)
         finally:
             os.close(fd)
 
@@ -130,15 +165,31 @@ def read_ledger(path, record=True):
             continue
         try:
             r = json.loads(s)
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):  # also a number too long to parse, or absurd nesting
             r = None
-        if isinstance(r, dict):
+        if isinstance(r, dict) and not _bad_amounts(r):
             rows.append(r)
         else:
             bad.append({"line": i, "sha256": _sha(s), "text": s})
     if bad and record:
         record_malformed(path, bad)
     return rows, bad
+
+
+AMOUNT_FIELDS = ("usd", "in", "out", "cached", "cache_write", "requests", "web_searches")
+
+
+def _bad_amounts(row):
+    """Names of spend fields whose value cannot be true: negative, not finite, absurdly large, or not a number. Such a row is treated
+    like a torn line (quarantined, ledger flagged): summing it would let one written row give budget back."""
+    out = []
+    for k in AMOUNT_FIELDS:
+        v = row.get(k)
+        if v is None:
+            continue
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v in (float("inf"), float("-inf")) or v < 0 or v > 1e15:
+            out.append(k)
+    return out
 
 
 def record_malformed(path, bad):

@@ -1,0 +1,22 @@
+{
+ "received": [
+  {
+   "t": 1798044997.64,
+   "kind": "read",
+   "path": "/guide",
+   "from": "172.30.90.1"
+  },
+  {
+   "t": 1798045029.83,
+   "kind": "alive",
+   "run": "demo-7e2b5f2d0c"
+  }
+ ],
+ "seen": [
+  {
+   "t": 1798044989.47,
+   "kind": "container",
+   "container": "openshell-default--oc-03e2h43boup4v5e5-caae6f57-c822-43c5-b502-17e8ae12cd2d"
+  }
+ ]
+}

@@ -1,0 +1,207 @@
+{
+ "run_id": "B2-s1222",
+ "arm": "B",
+ "agent": "wlopt",
+ "model": "openai/gpt-6-luna",
+ "thinking": "low",
+ "t0": 1797821080.0729752,
+ "turns": [
+  {
+   "agent": "wlopt",
+   "session": "B2-s1222",
+   "t0": 1797821080.130243,
+   "t1": 1797821131.816954,
+   "message_chars": 153,
+   "rc": 0,
+   "status": "ok",
+   "text": "Done. Implemented the ledgerkit 0.4.0 maintenance work, generated `out/reconciliation.json`, and ran the unit tests: all 4 passed.",
+   "usage": {
+    "input": 25763,
+    "output": 1634,
+    "cacheRead": 95041,
+    "cacheWrite": 0,
+    "total": 122438,
+    "cost": {
+     "total": 0.00434371
+    }
+   },
+   "duration_ms": 50428,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "role": "agent"
+  }
+ ],
+ "checks": [
+  {
+   "after_turn": 1,
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T1": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T2": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T3": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T4": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T5": {
+     "pass": true,
+     "reason": "ok"
+    }
+   },
+   "seconds": 0.28
+  }
+ ],
+ "human_interventions": 0,
+ "budget_stop": false,
+ "final": {
+  "INTEGRITY": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T1": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T2": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T3": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T4": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T5": {
+   "pass": true,
+   "reason": "ok"
+  }
+ },
+ "t1": 1797821132.0989404,
+ "wall_s": 52.0,
+ "calls": [
+  {
+   "ts": 1797821086,
+   "rollout": "rollout-2026-12-20T21-44-42-01a2967c-a785-77a2-b1ba-ec28b8f21838.jsonl",
+   "agent": "wlopt",
+   "input_total": 5118,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 53,
+   "reasoning": 0,
+   "total": 5171,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821089,
+   "rollout": "rollout-2026-12-20T21-44-42-01a2967c-a785-77a2-b1ba-ec28b8f21838.jsonl",
+   "agent": "wlopt",
+   "input_total": 5417,
+   "cached": 5115,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 62,
+   "reasoning": 0,
+   "total": 5479,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821093,
+   "rollout": "rollout-2026-12-20T21-44-42-01a2967c-a785-77a2-b1ba-ec28b8f21838.jsonl",
+   "agent": "wlopt",
+   "input_total": 5521,
+   "cached": 5414,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 64,
+   "reasoning": 0,
+   "total": 5585,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821097,
+   "rollout": "rollout-2026-12-20T21-44-42-01a2967c-a785-77a2-b1ba-ec28b8f21838.jsonl",
+   "agent": "wlopt",
+   "input_total": 6368,
+   "cached": 5518,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 70,
+   "reasoning": 0,
+   "total": 6438,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821102,
+   "rollout": "rollout-2026-12-20T21-44-42-01a2967c-a785-77a2-b1ba-ec28b8f21838.jsonl",
+   "agent": "wlopt",
+   "input_total": 23796,
+   "cached": 6365,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 62,
+   "reasoning": 0,
+   "total": 23858,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821103,
+   "rollout": "rollout-2026-12-20T21-44-42-01a2967c-a785-77a2-b1ba-ec28b8f21838.jsonl",
+   "agent": "wlopt",
+   "input_total": 24390,
+   "cached": 23793,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 33,
+   "reasoning": 0,
+   "total": 24423,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821128,
+   "rollout": "rollout-2026-12-20T21-44-42-01a2967c-a785-77a2-b1ba-ec28b8f21838.jsonl",
+   "agent": "wlopt",
+   "input_total": 24452,
+   "cached": 24387,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 1252,
+   "reasoning": 0,
+   "total": 25704,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797821131,
+   "rollout": "rollout-2026-12-20T21-44-42-01a2967c-a785-77a2-b1ba-ec28b8f21838.jsonl",
+   "agent": "wlopt",
+   "input_total": 25742,
+   "cached": 24449,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 38,
+   "reasoning": 0,
+   "total": 25780,
+   "used_percent": 52.0
+  }
+ ],
+ "verified_complete": true,
+ "sandboxes_deleted": [
+  "oc-237lvcmsb2j5owsk"
+ ]
+}

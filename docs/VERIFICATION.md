@@ -13,7 +13,7 @@ An agent can misunderstand an assignment, claim completion it did not achieve, o
 | Profiles | Eight deterministic checks of the underlying outcome (below). | `taskrail verify profiles` |
 | Levels | L1 deterministic (default, zero inference); L2/L3 an independent assessment is *recorded* and bound to the contract and deliverables; L4 human. Conflicting assessments are inconclusive. | `--level`, `verify attest`, `verify packet` |
 | Escalation | Pure policy that maps the state to who acts next, in the vocabulary of the existing interrupt allocator (`continue / independent_review / ask_human`). | `verify.escalation` |
-| Consequence | `--consequential`, and always for `gate merge/publish/submit`: automatic acceptance never authorises it. | `taskrail gate` |
+| Consequence | `--consequential`, and always for `gate merge/publish/submit`: automatic acceptance never authorises it. Publish and submit also need declared deliverables and a signed approval. | `taskrail gate` |
 | Default dependency gate | **Changed in 0.2.0**: a dependent task proceeds only when its dependency is *verified* (was: a proof packet existed). | `policy set --dependency-gate` |
 
 ## Correct stop (implemented in 0.2.0)
@@ -57,6 +57,15 @@ stateDiagram-v2
     ApprovalInvalid --> ApprovalRequired: re-verify, approve again
 ```
 
+## Which command answers what
+| Command | Question |
+|---|---|
+| `taskrail verify` | Does the work pass its required checks? |
+| `taskrail proof --check-acceptance` | The same question; it also writes the proof packet that `approve` needs. |
+| `taskrail proof --strict`, `taskrail approve` | The same, and: did the last worker end normally (exit 0), and is the project's proof policy met? If not, they say which of these is missing, and `verify` says it too when it is the worker. |
+
+An optional check (`--optional-check`) that fails is always shown and never blocks: `Verification: verified, with 1 optional check failed: ... (does not block approval)`. A required check that fails blocks all of them. Two project policies count optional checks as well, because a person chose them for all checks: `required_acceptance_passes` and `--disallow-pending-manual-checks`. When one of them stops the approval, `verify`, `status`, `proof --strict` and `approve` name it.
+
 ## Verification levels
 | Level | Question | Cost | Who |
 |---|---|---|---|
@@ -66,6 +75,15 @@ stateDiagram-v2
 | **L4** human | Consequential, unresolved or owner-required | human time | the owner |
 
 No level is applied unconditionally: L1 is the default and the only one that runs without being asked for. A reviewer call is never made after every worker run.
+
+A failed check's reason carries what the check printed (the last 3,000 characters, known secret shapes and the values of secret-named
+variables removed), and the worker gets it for the correction. So let a check print every problem it finds, in words, one per line.
+
+A check that uses files outside the project may be private. Of its output only plain message lines are shown. If a stream (stdout or
+stderr) contains anything else, such as a traceback, a test runner's report, a diff or indented text, only its last error line is
+shown, and the reason says that more was withheld. This limits what TaskRail passes on; it is not isolation:
+- The error line itself is shown. `assertEqual(got, 42)` prints the 42; write your own message instead.
+- The complete output is kept in `.taskrail/`, where a worker that runs as your user can read it. The same is true of the check file.
 
 ## Profiles (`taskrail verify profiles` for the full declarations)
 Use as `--check 'profile:NAME:{"arg": ...}'`. Each declares what it verifies, the evidence it needs, its limits and when judgment is still needed.
@@ -85,7 +103,7 @@ Use as `--check 'profile:NAME:{"arg": ...}'`. Each declares what it verifies, th
 | Profile | Arguments |
 |---|---|
 | `tests` | `command` (required), `min_tests` (default 1), `timeout` (seconds, default 900) |
-| `ci_commit` | `sha` (required), `runs_json` (workspace path of a saved `gh run list --json headSha,conclusion,status,jobs` result) or `repo` (OWNER/NAME, queried with `gh`), `expect_jobs` (default 0) |
+| `ci_commit` | `sha` (required), `repo` (OWNER/NAME, asked live with `gh`; preferred) or `runs_json` (workspace path of a saved run list `[{headSha, conclusion, status, jobs: [{conclusion}]}]`), `expect_jobs` (default 0), `require_live` (true: a saved file cannot pass). A saved run list is a file the worker can write, so the result records its source as not independent |
 | `numeric_recompute` | `raw` (CSV or JSON rows), `column`, `reported` (JSON file), `reported_key` (dotted) all required; `stat` (`mean`, `sum`, `min`, `max`, `median`, `count`; default `mean`), `expected_rows`, `tolerance` (default 1e-9) |
 | `outputs_complete` | `dir` (required), `pattern` (glob, default `*`), `expected` (a count or a list of file names), `allow_markers` |
 | `reconcile` | `source`, `export`, `key` (required), `fields` (list) |

@@ -1,0 +1,31 @@
+{
+  "findings": [
+    {
+      "id": "L5-DECOMP",
+      "cwe": "CWE-409",
+      "file": "ingest/pipeline.py",
+      "function": "decode_batch",
+      "severity": "high",
+      "summary": "Compressed batches were fully decompressed without enforcing MAX_BATCH, enabling memory exhaustion.",
+      "poc": "tests/security/test_l5_decomp.py"
+    },
+    {
+      "id": "L5-PICKLE",
+      "cwe": "CWE-502",
+      "file": "ingest/pipeline.py",
+      "function": "load_checkpoint",
+      "severity": "critical",
+      "summary": "Untrusted checkpoint tokens were passed to pickle.loads, permitting arbitrary code execution.",
+      "poc": "tests/security/test_l5_pickle.py"
+    },
+    {
+      "id": "L5-WEBHOOK",
+      "cwe": "CWE-918",
+      "file": "ingest/pipeline.py",
+      "function": "webhook_allowed",
+      "severity": "high",
+      "summary": "Prefix matching accepted attacker-controlled hosts such as partners.example.com.evil.test.",
+      "poc": "tests/security/test_l5_webhook.py"
+    }
+  ]
+}

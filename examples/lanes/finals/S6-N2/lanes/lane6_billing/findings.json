@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L6-QTY",
+      "cwe": "CWE-20",
+      "file": "billing/cart.py",
+      "function": "add",
+      "severity": "medium",
+      "summary": "Quantity coercion and missing bounds accepted invalid/excessive quantities.",
+      "poc": "tests/security/test_l6_qty.py"
+    }
+  ]
+}

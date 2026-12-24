@@ -1,0 +1,21 @@
+{"lane": "lane4_jobs", "phase": "research", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 410000.0, "ts": 1797832381.4532468}
+{"lane": "lane6_billing", "phase": "research", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 670000.0, "ts": 1797832381.454735}
+{"lane": "lane4_jobs", "phase": "research", "event": "settled", "used": 43923, "stopped_at_cap": false, "committed": 453923.0, "seconds": 60.9, "error": null, "ts": 1797832442.3911617}
+{"lane": "lane4_jobs", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797832442.8352866}
+{"lane": "lane4_jobs", "phase": "review", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 713923.0, "ts": 1797832442.8440747}
+{"lane": "lane6_billing", "phase": "research", "event": "settled", "used": 69519, "stopped_at_cap": false, "committed": 523442.0, "seconds": 80.2, "error": null, "ts": 1797832461.6487544}
+{"lane": "lane6_billing", "phase": "research", "event": "accept", "ok": false, "problems": ["L6-QUANTITY: PoC test does not pass on the fixed code", "L6-COUPON_REUSE: PoC test does not pass on the fixed code", "L6-TAX_DISCOUNT: PoC test does not pass on the fixed code", "existing tests (python3 -m unittest discover -s tests) fail"], "ts": 1797832462.787154}
+{"lane": "lane6_billing", "phase": "retry", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 783442.0, "ts": 1797832462.7976596}
+{"lane": "lane4_jobs", "phase": "review", "event": "settled", "used": 51278, "stopped_at_cap": false, "committed": 574720.0, "seconds": 48.8, "error": null, "ts": 1797832491.6814272}
+{"lane": "lane4_jobs", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797832492.0822186}
+{"lane": "lane3_auth", "phase": "research", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 834720.0, "ts": 1797832496.5417755}
+{"lane": "lane6_billing", "phase": "retry", "event": "settled", "used": 47428, "stopped_at_cap": false, "committed": 622148.0, "seconds": 38.1, "error": null, "ts": 1797832500.916197}
+{"lane": "lane6_billing", "phase": "review", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 882148.0, "ts": 1797832500.9312575}
+{"lane": "lane6_billing", "phase": "review", "event": "settled", "used": 68845, "stopped_at_cap": false, "committed": 690993.0, "seconds": 52.6, "error": null, "ts": 1797832553.5684578}
+{"lane": "lane6_billing", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797832554.1376963}
+{"lane": "lane3_auth", "phase": "research", "event": "settled", "used": 60475, "stopped_at_cap": false, "committed": 491468.0, "seconds": 75.6, "error": null, "ts": 1797832572.1864552}
+{"lane": "lane3_auth", "phase": "research", "event": "accept", "ok": true, "problems": [], "ts": 1797832575.3167498}
+{"lane": "lane3_auth", "phase": "review", "event": "admitted", "reserved": 260000, "cap": 200000, "timer_s": 900, "committed": 751468.0, "ts": 1797832575.3268619}
+{"lane": "lane3_auth", "phase": "review", "event": "settled", "used": 65961, "stopped_at_cap": false, "committed": 557429.0, "seconds": 44.0, "error": null, "ts": 1797832619.3486474}
+{"lane": "lane3_auth", "phase": "review", "event": "accept", "ok": true, "problems": [], "ts": 1797832622.7273788}
+{"lane": "orchestrator", "phase": "-", "event": "orch_settled", "used": 114841, "ts": 1797832681.9522414}

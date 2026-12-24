@@ -6,7 +6,7 @@ Corpus: 60 history records (ADR / notes / incidents), filler with ordinary norma
 Four tasks, each with 2-3 REQUIRED rules planted mid-document, plus MISLEADING records: (m1) an accepted-looking record whose rule is contradicted by a later one
 WITHOUT a status header, (m2) a record marked Superseded (structurally detectable), (m3) a record marked Rejected.
 """
-import hashlib, json, pathlib, random, tempfile
+import atexit, hashlib, json, pathlib, random, shutil, tempfile
 
 SEED = 20261220
 MODS = ["inventory", "shipping", "loyalty", "reports", "auth", "search", "notify", "audit"]
@@ -81,7 +81,9 @@ def manifest(root):
 
 
 def load():
-    root = build(tempfile.mkdtemp(prefix="pr-unseen-"))
+    tmp = tempfile.mkdtemp(prefix="pr-unseen-")
+    atexit.register(shutil.rmtree, tmp, ignore_errors=True)
+    root = build(tmp)
     tasks = []
     for name, (text, fids, msgs) in TASKS.items():
         tasks.append({"name": name, "text": text, "solution": pathlib.Path("/nonexistent"),

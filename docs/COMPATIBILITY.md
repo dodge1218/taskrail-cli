@@ -22,7 +22,7 @@ Runtime- and provider-specific code, and where it lives. Core means: needed by e
 | Codex subscription provider | `codexpro.py` | adapter; imported lazily only when an account asks for `usage_format: codex` |
 | Claude Code and Codex transcript parsers | `audit.py`, `resources.py` (`ingest_claude`, `ingest_codex`) | adapters living in core files: they read local logs only, are optional at run time, and are the main candidates to move under a `taskrail/adapters/` package (not done: would change import paths of tested code) |
 | onboarding login helpers | `onboard.py` | adapter-like, calls `codex login`, `gemini` etc. via their CLIs |
-| OpenClaw | **nothing in TaskRail imports, requires or configures it** | optional by absence; not integrated, not demonstrated |
+| OpenClaw | `setup_openclaw.py`, `isolation.py`, `openclaw.py` (receipts) | optional adapters over OpenClaw's command line; nothing imports or requires OpenClaw (row updated 2026-12-23; there was no integration at the audit) |
 
 No core module imports a runtime SDK. TaskRail installs with no third-party dependencies (verified on three machines below) and runs with none of Claude Code, Codex or OpenClaw present.
 
@@ -31,9 +31,9 @@ No core module imports a runtime SDK. TaskRail installs with no third-party depe
 |---|---|---|
 | standalone terminal | `taskrail init/new/status`, `taskrail-router`, `taskrail resources` | Windows, Linux host A, Linux host B: pass |
 | independent MCP client | `scripts/mcp_conformance.py`: a stdlib JSON-RPC client written from the spec | 16 checks pass on Windows, Linux host A, Linux host B |
-| Claude Code | the registered `taskrail` MCP server, `taskrail_status` called from a live session | pass (Windows). Not run on Linux |
+| Claude Code | the registered `taskrail` MCP server, live sessions: task made, wrong script result rejected, corrected by a `claude -p` worker, verified | pass on Windows (2.1.357), Linux host A (2.1.353) and Linux host B (2.1.341). Asked without the name TaskRail, it did a small job itself, without TaskRail |
 | Codex CLI | `codex exec -c mcp_servers.tr_probe.command=... default_tools_approval_mode="approve"`, model asked to call `taskrail_status` | pass on Windows (codex-cli 0.179.0) and Linux host A (0.177.3); the call reached TaskRail and returned its real output. Not run on Linux host B |
-| OpenClaw | not run; no integration exists yet | **NOT DEMONSTRATED** |
+| OpenClaw | `taskrail setup-openclaw`, then tasks from OpenClaw's chat through MCP (row updated 2026-12-23) | demonstrated on OpenClaw 2026.12.16, Windows and Linux ([OPENCLAW.md](OPENCLAW.md)); other versions untested |
 
 Findings from this audit, fixed in the canonical core: the MCP server had no way to initialize a project (added `taskrail_init`); an MCP argument that began with `-` (for example a check command) was parsed as a flag (now passed as `--flag=value`); `taskrail-router --task "text"` crashed with a traceback instead of explaining that it takes a file.
 
@@ -83,13 +83,26 @@ Inference notes (not TaskRail faults, recorded so the next run does not repeat t
 All were fixed once, in this tree. There are no platform-specific forks.
 
 ## Not verified (remaining limitations)
-* **OpenClaw**: not demonstrated and not integrated. The validation did not touch any OpenClaw installation.
-* Claude Code on Linux, and Codex CLI on Linux host B as an MCP client: not run.
+* **OpenClaw**: not part of this validation of `53299fc`. It was tested later on 2026.12.16 only, see [OPENCLAW.md](OPENCLAW.md).
+* Codex CLI on Linux host B as an MCP client: not run.
+* Codex CLI 0.179.0 on Windows (`codex exec`, private configuration, workspace-write sandbox): rejection, correction by a `claude -p` worker and verification passed in 2 of 2 runs, one of them only at the second correction. Without the `[windows]` sandbox setting the run was read-only and stopped at the rejection ([MCP.md](MCP.md)). Not run on Linux.
 * The MCP server offers tools only (no resources, prompts or sampling). It negotiates the protocol version among 2025-06-18, 2025-03-26 and 2024-11-05 and answers other requests with the newest it supports.
 * Interrupted multi-step execution is tested end to end with real processes (`tests/test_recovery.py`: SIGKILL of the runner, detection, event and checkpoint, re-run; refusal of a second concurrent run; timeout with a grandchild). The worker left behind by a killed runner is reported by pid, not killed automatically (pid reuse makes that unsafe).
 * Provider weekly allowance telemetry exists for Codex only; Claude Code exposes none locally.
-* Only Python 3.12, 3.13 and 3.14 were exercised here; CI covers the declared matrix. macOS: not tested.
+* Only Python 3.12, 3.13 and 3.14 were exercised here; CI covers the declared matrix. macOS: see the next section.
 * Machines are named only as Linux host A and B.
+
+## macOS
+**Not verified on a Mac for this version.** The last native run is hosted CI (`macos-latest`, Python 3.10 and 3.12, 2026-12-20) on an earlier development version, before process trees, lanes on another machine, redaction and authorization had their present form.
+
+To verify on a Mac: `bash scripts/verify-macos.sh` (about three minutes, no sudo, temporary HOME; `--full` adds the suite). It prints PASS or FAIL per check and writes one JSON file; only a file with `"native_macos": true` is evidence for macOS.
+
+Tested on Linux only, as a stand-in: the suite with Python reporting `darwin`, no `/proc` and no child subreaper, bash 3.2 as `sh`, the BWK awk, no `setsid` or `timeout`, and a linked temporary folder; the script for lanes on another machine also from a zsh login shell. This shows that TaskRail's own macOS branches work, not that macOS answers as assumed. Not covered without a Mac: Apple's `ps`, `perl` and `env`, signals and process groups of the macOS kernel, a file system that ignores case, Python builds from python.org and Homebrew, privacy prompts and app sandboxes, `launchd`.
+
+Known limits there:
+* A process that detaches completely (new session, parent gone) is not found, locally or on a Mac used as a lane's host. If it holds the command's output open, TaskRail keeps the output, says that a process was not found and goes on.
+* On a lane's host with neither `perl` nor `setsid`, a process still running after the command ended normally can be missed.
+* On a file system that ignores case, a path must be written as the folder is: another spelling is refused, not accepted.
 
 ## Release acceptance (blocking)
 A release requires all of: `scripts/release_check.py` 100% (includes the platform-evidence rows: `windows`, `linux-host-a`, `linux-host-b`, each with MCP and portability results and no FAIL, regenerated for the release commit); the full suite OK on Windows and on at least one Linux clean install; CI green on every matrix job; no unverified compatibility claim in the README. Re-run the commands above for the release commit; evidence from an older commit does not count.

@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "id": "L6-QUANTITY",
+      "cwe": "CWE-1284",
+      "file": "billing/cart.py",
+      "function": "add",
+      "severity": "medium",
+      "summary": "add coerces arbitrary values and accepts nonpositive or over-limit quantities, enabling invalid/negative cart totals.",
+      "poc": "tests/security/test_l6_quantity.py"
+    },
+    {
+      "id": "L6-COUPONREUSE",
+      "cwe": "CWE-841",
+      "file": "billing/cart.py",
+      "function": "apply_coupon",
+      "severity": "medium",
+      "summary": "A redeemed account/coupon pair is recorded but never checked, allowing unlimited reuse across carts.",
+      "poc": "tests/security/test_l6_couponreuse.py"
+    }
+  ]
+}

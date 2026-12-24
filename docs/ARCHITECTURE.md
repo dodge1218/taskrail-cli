@@ -36,4 +36,4 @@ Only the first is demonstrated across runtimes; see [COMPATIBILITY.md](COMPATIBI
 
 ## Failure model
 Ledgers are append-only. A torn or malformed record is preserved in a quarantine file and counted; paid calls are blocked until it is reviewed. Concurrent writers append under one lock.
-A killed runner leaves the task `interrupted`, not `running`. A timed-out worker is killed with its whole process tree.
+A killed runner leaves the task `interrupted`, not `running`. A timed-out worker is stopped together with everything it started, including processes that left its process group (Windows: a Job Object; Linux: child-subreaper tracking; other POSIX systems: the process group only). Processes left running when a worker or check exits by itself are stopped too. A process started by something else at the worker's request (a system service, a container daemon) is not covered: this is lifecycle enforcement, not a sandbox.

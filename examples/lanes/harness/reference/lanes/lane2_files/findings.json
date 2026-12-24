@@ -1,0 +1,31 @@
+{
+  "findings": [
+    {
+      "id": "L2-PERM",
+      "cwe": "CWE-732",
+      "file": "filesvc/storage.py",
+      "function": "upload",
+      "severity": "high",
+      "summary": "reference finding L2-PERM",
+      "poc": "tests/security/test_l2_perm.py"
+    },
+    {
+      "id": "L2-TRAV",
+      "cwe": "CWE-22",
+      "file": "filesvc/storage.py",
+      "function": "download",
+      "severity": "high",
+      "summary": "reference finding L2-TRAV",
+      "poc": "tests/security/test_l2_trav.py"
+    },
+    {
+      "id": "L2-TAR",
+      "cwe": "CWE-22",
+      "file": "filesvc/storage.py",
+      "function": "import_tar",
+      "severity": "high",
+      "summary": "reference finding L2-TAR",
+      "poc": "tests/security/test_l2_tar.py"
+    }
+  ]
+}

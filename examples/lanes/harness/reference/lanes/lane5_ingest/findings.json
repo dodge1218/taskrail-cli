@@ -1,0 +1,31 @@
+{
+  "findings": [
+    {
+      "id": "L5-BOMB",
+      "cwe": "CWE-409",
+      "file": "ingest/pipeline.py",
+      "function": "decode_batch",
+      "severity": "high",
+      "summary": "reference finding L5-BOMB",
+      "poc": "tests/security/test_l5_bomb.py"
+    },
+    {
+      "id": "L5-PICKLE",
+      "cwe": "CWE-502",
+      "file": "ingest/pipeline.py",
+      "function": "load_checkpoint",
+      "severity": "high",
+      "summary": "reference finding L5-PICKLE",
+      "poc": "tests/security/test_l5_pickle.py"
+    },
+    {
+      "id": "L5-SSRF",
+      "cwe": "CWE-918",
+      "file": "ingest/pipeline.py",
+      "function": "webhook_allowed",
+      "severity": "high",
+      "summary": "reference finding L5-SSRF",
+      "poc": "tests/security/test_l5_ssrf.py"
+    }
+  ]
+}

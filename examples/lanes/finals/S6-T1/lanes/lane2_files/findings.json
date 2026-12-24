@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "id": "L2-PERM",
+      "cwe": "CWE-732",
+      "file": "filesvc/storage.py",
+      "function": "upload",
+      "severity": "high",
+      "summary": "Uploads chmod files to 0777, permitting every local user to modify tenant data.",
+      "poc": "tests/security/test_l2_perm.py"
+    },
+    {
+      "id": "L2-PATH",
+      "cwe": "CWE-22",
+      "file": "filesvc/storage.py",
+      "function": "download",
+      "severity": "high",
+      "summary": "Unvalidated names in download and tar member paths permit reading/writing outside the tenant directory.",
+      "poc": "tests/security/test_l2_path.py"
+    }
+  ]
+}

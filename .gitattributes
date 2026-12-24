@@ -1,3 +1,21 @@
 *.py text eol=lf
 *.json text eol=lf
 *.md text eol=lf
+*.sh text eol=lf
+examples/finops_bench/fixture/** text eol=lf
+examples/finops_bench/hidden/** text eol=lf
+examples/finops_bench/fixture/data/*.csv -text
+examples/finops_bench/finals/** text eol=lf
+examples/lanes/fixture/** text eol=lf
+examples/lanes/hidden/** text eol=lf
+examples/lanes/harness/** text eol=lf
+examples/lanes/finals/** text eol=lf
+examples/lanes/runs/*.json text eol=lf
+examples/lanes/runs/*.jsonl text eol=lf
+examples/lanes/runs/*.db binary
+examples/lanes/results/** text eol=lf
+examples/lanes/results/*.png binary
+examples/lanes/*.png binary
+examples/lanes/demo/** text eol=lf
+examples/lanes/demo/*.db binary
+examples/openshell_assessment/** -text

@@ -1,0 +1,1 @@
+Independent review: L6-QUANTITY_LIMIT: fixed and regression-tested; L6-COUPON_REUSE: fixed and regression-tested. The prior tax finding was removed: the original implementation already taxes the pre-discount subtotal.

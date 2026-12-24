@@ -1,0 +1,2 @@
+{"name": "taskrail-ctx", "version": "0.1.0", "type": "module", "main": "index.js",
+ "openclaw": {"extensions": ["./index.js"]}}

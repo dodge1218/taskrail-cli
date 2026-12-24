@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L6-QUANTITY",
+      "cwe": "CWE-681",
+      "file": "billing/cart.py",
+      "function": "add",
+      "severity": "high",
+      "summary": "Quantities are coerced and not bounded or validated.",
+      "poc": "tests/security/test_l6_quantity.py"
+    }
+  ]
+}

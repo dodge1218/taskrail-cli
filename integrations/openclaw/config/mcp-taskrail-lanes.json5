@@ -1,0 +1,25 @@
+// Reference orchestrator from the OpenClaw Challenge (examples/lanes): budgeted, admission-controlled worker sessions
+// with live status. Requires the isolated OpenClaw + OpenShell setup in examples/openshell_assessment/SETUP.md
+// and the worker agent from examples/lanes. A sandboxed orchestrator needs "taskrail-lanes__*" (this server's name) in both
+// alsoAllow lists of agent-sandboxed.json5. See README.md, "Reference: budgeted parallel workers".
+{
+  mcp: {
+    servers: {
+      "taskrail-lanes": {
+        command: "python3",
+        args: ["/ABSOLUTE/PATH/TO/taskrail/examples/lanes/harness/mcp_server.py"],
+        cwd: "/ABSOLUTE/PATH/TO/taskrail/examples/lanes/harness",
+        enabled: true,
+        requestTimeoutMs: 300000,
+        env: {
+          LN_BASE: "/ABSOLUTE/PATH/TO/workdir",          // worker workspaces
+          LN_OC_ROOT: "/ABSOLUTE/PATH/TO/openclaw-root",  // isolated OpenClaw install + state
+          LN_WORKER_CAP: "200000",                         // soft per-session cap (tokens)
+          LN_HEADROOM: "60000",                            // reserved on top of each cap
+          LN_TURN_TIMEOUT: "900",                          // per-session timer (s)
+          TR_ORCH_AGENT: "trorch",                         // the orchestrating agent's id
+        },
+      },
+    },
+  },
+}

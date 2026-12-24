@@ -86,7 +86,7 @@ A configured dispatch is only allowed after `taskrail policy set --allow-queue-d
 - `proof_policy_status`
 - `proof_failing_check_count`
 
-Proof does not approve the task. A human still has to run `taskrail approve` before `gate merge`, `gate publish`, or `gate submit` can pass.
+Proof does not approve the task. A human still has to run `taskrail approve` before `gate merge`, `gate publish`, or `gate submit` can pass; publish and submit also need declared deliverables and a signed approval.
 
 ## Path Helpers
 

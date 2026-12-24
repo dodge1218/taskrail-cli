@@ -8,6 +8,8 @@
 
 Exporting never reruns adapters, proof, notifications, or queue planning. It first verifies the recorded paths, then writes a bundle and reports its SHA-256.
 
+The bundle is a redacted copy (see [TRUST_BOUNDARY.md](TRUST_BOUNDARY.md)); the receipt and evidence on disk are not changed. `--raw` packs them as they are and must not be shared.
+
 ## Commands
 
 ```bash
@@ -58,7 +60,9 @@ Each export includes a manifest with:
 - `receipt_path`
 - `integrity_status`
 - `included_count`
-- `included_files`
+- `included_files` (relative paths)
+- `omitted_files` (binary files, links and secret-looking names, with the reason)
+- `redacted` and `notice` (what was replaced and what cannot be caught)
 
 The manifest gives a reader the audit index before they inspect the individual evidence files.
 

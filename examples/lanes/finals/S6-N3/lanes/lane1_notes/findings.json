@@ -1,0 +1,13 @@
+{
+  "findings": [
+    {
+      "id": "L1-AUTH",
+      "cwe": "CWE-862",
+      "file": "notes/web.py",
+      "function": "view_note",
+      "severity": "high",
+      "summary": "unauthorized note access",
+      "poc": "tests/security/test_l1_auth.py"
+    }
+  ]
+}

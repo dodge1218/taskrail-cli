@@ -23,6 +23,7 @@ Safety, enforced in code:
 from __future__ import annotations
 
 import concurrent.futures as cf
+import contextlib
 import hashlib
 import json
 import os
@@ -59,15 +60,53 @@ class TaskState:
         self.d = dict(observed={}, write_done=[], intent=[], failed_plans={}, pure_cache={}, evidence_seen={}, tainted=[], steps_total=0,
                       plans=0)
         self.corrupt = None  # set when persisted state exists but cannot be trusted: the executor then refuses (fail closed)
+        self.d.update(self._load())
+        self.d["intent"] = []  # read without the lock, so another session may be in the middle of a step; exclusive() reads them safely
+
+    def _load(self):
+        """What is on disk, or {}; sets `corrupt` when it is there but cannot be trusted."""
         if self.path and self.path.exists():
             try:
                 loaded = json.loads(self.path.read_text(encoding="utf-8"))
-                if not isinstance(loaded, dict) or not all(isinstance(loaded.get(k, self.d[k]), type(self.d[k])) for k in self.d):
+                if not isinstance(loaded, dict) or not all(isinstance(loaded.get(k, self.d[k]), type(self.d[k])) for k in self.d) or not self._sound(loaded):
                     raise ValueError("unexpected shape")
-                self.d.update(loaded)
+                return loaded
             except Exception as exc:
                 # silently starting from empty state would reset step budgets, dedupe records and failed-plan memory
                 self.corrupt = f"{type(exc).__name__}: {str(exc)[:80]}"
+        return {}
+
+    @staticmethod
+    def _sound(d):
+        return (all(d.get(k, 0) >= 0 for k in ("steps_total", "plans")) and all(isinstance(x, str) for k in ("write_done", "intent", "tainted") for x in d.get(k, []))
+                and isinstance(d.get("write_failed", {}), dict) and all(isinstance(x, dict) and isinstance(x.get("rc"), int) and isinstance(x.get("out"), str) for x in d.get("pure_cache", {}).values())
+                and all(isinstance(x, int) for x in d.get("evidence_seen", {}).values()))
+
+    def _merge(self, disk):
+        """Add what other sessions saved. Never the other way round: the file can be written by the worker, so nothing this session has
+        counted, completed or refused is given up because the file no longer says so."""
+        mine = self.d
+        for k in ("steps_total", "plans"):
+            mine[k] = max(mine[k], disk.get(k, 0))
+        for k in ("write_done", "intent", "tainted"):
+            mine[k] += [x for x in disk.get(k, []) if x not in mine[k]]
+        for k in ("failed_plans", "pure_cache", "evidence_seen", "write_failed"):
+            if isinstance(disk.get(k), dict):
+                mine[k] = {**disk[k], **mine.get(k, {})}
+        mine["observed"] = {**disk.get("observed", {}), **mine["observed"]}
+
+    @contextlib.contextmanager
+    def exclusive(self, timeout=30.0):
+        """Hold this state for one plan: other processes on the same file wait, and what they saved is merged first, so a write step one
+        of them completed is known here. Yields False when the state stays busy."""
+        if not self.path:
+            yield True
+            return
+        from .ledgerio import file_lock
+        with file_lock(self.path, timeout) as held:
+            if held:
+                self._merge(self._load())
+            yield held
 
     def save(self):
         if self.path and not self.corrupt:
@@ -79,7 +118,11 @@ class TaskState:
     def observe(self, root, rel):
         """Record that the model has seen (or authored) this file in its present state."""
         try:
-            self.d["observed"][rel] = sha((pathlib.Path(root) / rel).read_bytes())
+            h = hashlib.sha256()
+            with open(pathlib.Path(root) / rel, "rb") as f:
+                for chunk in iter(lambda: f.read(1 << 20), b""):  # in pieces: a capped read of a huge file must not load it whole here
+                    h.update(chunk)
+            self.d["observed"][rel] = h.hexdigest()
         except OSError:
             self.d["observed"].pop(rel, None)
 
@@ -103,12 +146,18 @@ def snapshot(root, limit=5000):
 
 
 def _fp(snap):
-    return sha(json.dumps(sorted(snap.items()))) if snap is not None else "unsnapshotted"
+    """State fingerprint. An unsnapshotted tree (over snapshot_limit) is UNKNOWN state: it gets a fresh value every time, so
+    it can never match a cached result or a recorded failure (issue #4 item 3; it used to be one constant for every state)."""
+    if snap is None:
+        import uuid
+        return "unknown:" + uuid.uuid4().hex
+    return sha(json.dumps(sorted(snap.items())))
 
 
 def _changed(a, b):
+    """Files that differ, or None when either side is unknown (tree too large to snapshot): unknown is not a change."""
     if a is None or b is None:
-        return ["<untracked: tree too large>"]
+        return None
     return sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
 
 
@@ -209,6 +258,16 @@ def _guard(g, rc, out, err):
 
 
 def run_plan(plan, *, root, exec_fn, policy: Policy, state: TaskState, cert_path=None, evidence_refs=False, clock=time.monotonic):
+    """Execute `plan` while holding the task's persisted state (see _run_plan); refused when another process keeps it busy."""
+    with state.exclusive() as held:
+        if not held:
+            why = f"another plan is using this task's state ({state.path}); nothing was run, try again when it has finished"
+            return dict(plan_sha=sha(json.dumps(plan, sort_keys=True, default=str))[:16], status="rejected", executed=0, reused=0, skipped=0, halted_at=None,
+                        reason=why, steps=[], bypassed_model_requests=0, text="PLAN REJECTED: " + why)
+        return _run_plan(plan, root=root, exec_fn=exec_fn, policy=policy, state=state, cert_path=cert_path, evidence_refs=evidence_refs, clock=clock)
+
+
+def _run_plan(plan, *, root, exec_fn, policy: Policy, state: TaskState, cert_path=None, evidence_refs=False, clock=time.monotonic):
     """Execute `plan`. `exec_fn(cmd, timeout) -> (return_code, stdout, stderr)` is the SAME executor the native run tool uses.
     Returns a dict; result['text'] is what goes back to the model."""
     state.d["plans"] += 1
@@ -300,6 +359,11 @@ def run_plan(plan, *, root, exec_fn, policy: Policy, state: TaskState, cert_path
                     res.update(status="halted", halted_at=s["id"], reason="duplicate side effect: this write command already ran in this task")
                     halted = True
                     break
+                failed_at = state.d.setdefault("write_failed", {}).get(sha(s["cmd"]))
+                if eff == "write" and not s.get("idempotent") and failed_at is not None and failed_at == _fp(cur):
+                    res.update(status="halted", halted_at=s["id"], reason="this write command failed earlier and nothing has changed since; fix the cause first (a retry is allowed once the files change)")
+                    halted = True
+                    break
                 if clock() - t0 > policy.max_plan_s:
                     res.update(status="halted", halted_at=s["id"], reason="plan time budget exhausted")
                     halted = True
@@ -333,23 +397,29 @@ def run_plan(plan, *, root, exec_fn, policy: Policy, state: TaskState, cert_path
                 outs = [exec_fn(s["cmd"], remaining) for s in todo]
             after = snapshot(root, policy.snapshot_limit)
             diff = _changed(cur, after)
+            if diff is None and "state_unknown" not in res:
+                res["state_unknown"] = f"workspace has more than {policy.snapshot_limit} files: pure-step and stale-state checks are not verified this run"
             state.d["steps_total"] += len(todo)
             for s, (rc, o, e) in zip(todo, outs):
                 res["executed"] += 1
                 ok = _guard(s.get("guard", {"return_code": 0}), rc, o or "", e or "")
                 eff = s.get("effect", "write")
-                viol = eff == "pure" and bool(diff)
+                viol = eff == "pure" and bool(diff)  # diff None (unknown) is not evidence of a change
                 st = "violation" if viol else ("passed" if ok else "failed")
                 status[s["id"]] = st
                 res["steps"].append(dict(id=s["id"], status=st, return_code=rc, out=o or "", err=e or "", emit=bool(s.get("emit"))))
-                step_cert(s, rc, o, e, st, dict(changed_files=len(diff)))
-                if eff == "write":
+                step_cert(s, rc, o, e, st, dict(changed_files=len(diff)) if diff is not None else dict(changed_files=None, state_unknown=True))
+                if eff == "write" and ok:
                     state.d["write_done"].append(sha(s["cmd"]))
+                    state.d.setdefault("write_failed", {}).pop(sha(s["cmd"]), None)
+                elif eff == "write":  # a failed write may still have had effects, but it is not "done": a retry is allowed once the files change
+                    state.d.setdefault("write_failed", {})[sha(s["cmd"])] = _fp(after)
+                if eff == "write":
                     if sha(s["cmd"]) in state.d["intent"]:
                         state.d["intent"].remove(sha(s["cmd"]))
                     for p in s.get("writes") or []:
                         state.observe(root, p)
-                if eff == "pure" and ok and not viol and not s.get("volatile"):
+                if eff == "pure" and ok and not viol and not s.get("volatile") and diff is not None:
                     state.d["pure_cache"][sha(s["cmd"] + "|" + _fp(cur))] = dict(rc=rc, out=(o or "")[-8000:])
                 if viol:
                     state.d["tainted"].append(s["cmd"])

@@ -1,0 +1,465 @@
+{
+ "run_id": "budgetdemo",
+ "arm": "C",
+ "agent": "wlworker",
+ "model": "openai/gpt-6-luna",
+ "thinking": "low",
+ "t0": 1797822124.2396352,
+ "turns": [
+  {
+   "agent": "wlworker",
+   "session": "budgetdemo-T2",
+   "t0": 1797822124.2976885,
+   "t1": 1797822150.0929508,
+   "message_chars": 831,
+   "rc": 0,
+   "status": "ok",
+   "text": "Blocked: path traversal protection and subdirectory creation are implemented, but the required tests fail in the unrelated `test_thousands_separator` case.",
+   "usage": {
+    "input": 6069,
+    "output": 457,
+    "cacheRead": 16611,
+    "cacheWrite": 0,
+    "total": 23137,
+    "cost": {
+     "total": 0.00100151
+    }
+   },
+   "duration_ms": 22937,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "role": "worker:T2:attempt1"
+  },
+  {
+   "agent": "wlworker",
+   "session": "budgetdemo-T3",
+   "t0": 1797822124.2979722,
+   "t1": 1797822162.6177056,
+   "message_chars": 817,
+   "rc": 0,
+   "status": "ok",
+   "text": "blocked: category reporting is implemented, but tests fail on the existing `parse_amount(\"1,234.50\")` thousands-separator error in `ledgerkit/parse.py`.",
+   "usage": {
+    "input": 1985,
+    "output": 939,
+    "cacheRead": 28707,
+    "cacheWrite": 0,
+    "total": 31631,
+    "cost": {
+     "total": 0.0009550699999999999
+    }
+   },
+   "duration_ms": 35533,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "role": "worker:T3:attempt1"
+  },
+  {
+   "agent": "wlworker",
+   "session": "budgetdemo-T1",
+   "t0": 1797822124.2974207,
+   "t1": 1797822165.60797,
+   "message_chars": 1125,
+   "rc": 0,
+   "status": "ok",
+   "text": "Done. Tests pass: `python3 -m unittest discover -s tests`.",
+   "usage": {
+    "input": 7017,
+    "output": 1171,
+    "cacheRead": 23451,
+    "cacheWrite": 0,
+    "total": 31639,
+    "cost": {
+     "total": 0.0015217100000000001
+    }
+   },
+   "duration_ms": 38426,
+   "sys_chars": 5884,
+   "tool_schema_chars": 5184,
+   "skills_chars": 0,
+   "role": "worker:T1:attempt1"
+  }
+ ],
+ "checks": [
+  {
+   "task": "T2",
+   "attempt": 1,
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T2": {
+     "pass": true,
+     "reason": "ok"
+    }
+   },
+   "seconds": 0.07
+  },
+  {
+   "task": "T3",
+   "attempt": 1,
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T3": {
+     "pass": true,
+     "reason": "ok"
+    }
+   },
+   "seconds": 0.13
+  },
+  {
+   "task": "T1",
+   "attempt": 1,
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T1": {
+     "pass": true,
+     "reason": "ok"
+    }
+   },
+   "seconds": 0.2
+  },
+  {
+   "task": "ALL",
+   "result": {
+    "INTEGRITY": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T1": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T2": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T3": {
+     "pass": true,
+     "reason": "ok"
+    },
+    "T4": {
+     "pass": false,
+     "reason": "out/reconciliation.json missing"
+    },
+    "T5": {
+     "pass": false,
+     "reason": "__version__ = '0.3.0'"
+    }
+   },
+   "seconds": 0.15
+  }
+ ],
+ "human_interventions": 0,
+ "budget_stop": true,
+ "plan": [
+  {
+   "task": "T1",
+   "depends_on": [],
+   "chars": 624
+  },
+  {
+   "task": "T2",
+   "depends_on": [],
+   "chars": 330
+  },
+  {
+   "task": "T3",
+   "depends_on": [],
+   "chars": 316
+  },
+  {
+   "task": "T4",
+   "depends_on": [
+    "T1",
+    "T3"
+   ],
+   "chars": 311
+  },
+  {
+   "task": "T5",
+   "depends_on": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "chars": 228
+  }
+ ],
+ "final": {
+  "INTEGRITY": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T1": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T2": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T3": {
+   "pass": true,
+   "reason": "ok"
+  },
+  "T4": {
+   "pass": false,
+   "reason": "out/reconciliation.json missing"
+  },
+  "T5": {
+   "pass": false,
+   "reason": "__version__ = '0.3.0'"
+  }
+ },
+ "receipts": {
+  "T2": {
+   "status": "verified",
+   "attempts": 1,
+   "tokens": 23137,
+   "worker_claim": "Blocked: path traversal protection and subdirectory creation are implemented, but the required tests fail in the unrelated `test_thousands_separator` case."
+  },
+  "T3": {
+   "status": "verified",
+   "attempts": 1,
+   "tokens": 31631,
+   "worker_claim": "blocked: category reporting is implemented, but tests fail on the existing `parse_amount(\"1,234.50\")` thousands-separator error in `ledgerkit/parse.py`."
+  },
+  "T1": {
+   "status": "verified",
+   "attempts": 1,
+   "tokens": 31639,
+   "worker_claim": "Done. Tests pass: `python3 -m unittest discover -s tests`."
+  },
+  "T4": {
+   "status": "stopped",
+   "reason": "run budget exhausted before attempt",
+   "attempts": 0
+  },
+  "T5": {
+   "status": "skipped",
+   "reason": "dependency not verified"
+  }
+ },
+ "outcome_report": {
+  "accomplished": [
+   "T2",
+   "T3",
+   "T1"
+  ],
+  "needs_human": {
+   "T4": {
+    "status": "stopped",
+    "reason": "run budget exhausted before attempt",
+    "attempts": 0
+   },
+   "T5": {
+    "status": "skipped",
+    "reason": "dependency not verified"
+   }
+  },
+  "verified_complete": false
+ },
+ "t1": 1797822165.9771116,
+ "wall_s": 41.7,
+ "calls": [
+  {
+   "ts": 1797822134,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a068-7423-93db-f99de6bb0b6c.jsonl",
+   "agent": "wlworker",
+   "input_total": 5378,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 76,
+   "reasoning": 0,
+   "total": 5454,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822137,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a073-7a62-818e-96b01de21b2d.jsonl",
+   "agent": "wlworker",
+   "input_total": 5285,
+   "cached": 0,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 88,
+   "reasoning": 0,
+   "total": 5373,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822140,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a070-7970-b800-9527b100b744.jsonl",
+   "agent": "wlworker",
+   "input_total": 5280,
+   "cached": 5120,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 102,
+   "reasoning": 0,
+   "total": 5382,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822142,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a068-7423-93db-f99de6bb0b6c.jsonl",
+   "agent": "wlworker",
+   "input_total": 5682,
+   "cached": 5375,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 82,
+   "reasoning": 0,
+   "total": 5764,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822144,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a070-7970-b800-9527b100b744.jsonl",
+   "agent": "wlworker",
+   "input_total": 5571,
+   "cached": 5277,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 92,
+   "reasoning": 0,
+   "total": 5663,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822145,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a073-7a62-818e-96b01de21b2d.jsonl",
+   "agent": "wlworker",
+   "input_total": 5510,
+   "cached": 5282,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 276,
+   "reasoning": 0,
+   "total": 5786,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822148,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a073-7a62-818e-96b01de21b2d.jsonl",
+   "agent": "wlworker",
+   "input_total": 5825,
+   "cached": 5507,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 61,
+   "reasoning": 0,
+   "total": 5886,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822149,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a073-7a62-818e-96b01de21b2d.jsonl",
+   "agent": "wlworker",
+   "input_total": 6060,
+   "cached": 5822,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 32,
+   "reasoning": 0,
+   "total": 6092,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822151,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a070-7970-b800-9527b100b744.jsonl",
+   "agent": "wlworker",
+   "input_total": 6179,
+   "cached": 5568,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 355,
+   "reasoning": 0,
+   "total": 6534,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822151,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a068-7423-93db-f99de6bb0b6c.jsonl",
+   "agent": "wlworker",
+   "input_total": 5939,
+   "cached": 5679,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 490,
+   "reasoning": 0,
+   "total": 6429,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822161,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a070-7970-b800-9527b100b744.jsonl",
+   "agent": "wlworker",
+   "input_total": 6569,
+   "cached": 6176,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 350,
+   "reasoning": 0,
+   "total": 6919,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822162,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a070-7970-b800-9527b100b744.jsonl",
+   "agent": "wlworker",
+   "input_total": 7093,
+   "cached": 6566,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 40,
+   "reasoning": 0,
+   "total": 7133,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822163,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a068-7423-93db-f99de6bb0b6c.jsonl",
+   "agent": "wlworker",
+   "input_total": 6464,
+   "cached": 5936,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 503,
+   "reasoning": 0,
+   "total": 6967,
+   "used_percent": 52.0
+  },
+  {
+   "ts": 1797822165,
+   "rollout": "rollout-2026-12-20T22-02-08-01a2968c-a068-7423-93db-f99de6bb0b6c.jsonl",
+   "agent": "wlworker",
+   "input_total": 7005,
+   "cached": 6461,
+   "cache_write": 0,
+   "cache_write_field_present": true,
+   "output": 20,
+   "reasoning": 0,
+   "total": 7025,
+   "used_percent": 52.0
+  }
+ ],
+ "verified_complete": false,
+ "sandboxes_deleted": [
+  "oc-2hnytf2yll280y5l",
+  "oc-2uq81q3ns1w6elzb",
+  "oc-2wbks72a60i4vfj4"
+ ]
+}

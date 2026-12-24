@@ -1,0 +1,115 @@
+{
+  "agent": "boxed",
+  "brought_back": [
+    {
+      "bytes": 74,
+      "path": "summary.json",
+      "sha256": "e351a8e0fcc21e7423628c5a5d6d6b84746fc4d5acd92026d15a7b06bd2d10ef"
+    }
+  ],
+  "deleted": true,
+  "ended": "2026-12-23T17:15:03+00:00",
+  "inputs": [
+    "README.md",
+    "RUN_ID",
+    "app/server.py",
+    "tools/notesclient.py",
+    "tools/selftest.py"
+  ],
+  "log_sha256": "b5c0d119de8c3c1bcefbaebf599f803a98bc4d686000ce8d73e2428b9b8c4ea5",
+  "missing": [],
+  "policy": {
+    "effective": {
+      "filesystem_policy": {
+        "include_workdir": false,
+        "read_only": [
+          "/usr",
+          "/lib",
+          "/lib64",
+          "/bin",
+          "/sbin",
+          "/etc",
+          "/work",
+          "/var/log",
+          "/proc",
+          "/dev/urandom"
+        ],
+        "read_write": [
+          "/sandbox",
+          "/agent",
+          "/tmp",
+          "/dev/null"
+        ]
+      },
+      "landlock": {
+        "compatibility": "hard_requirement"
+      },
+      "network_policies": {
+        "guide": {
+          "binaries": [
+            {
+              "path": "/usr/bin/python3.12"
+            }
+          ],
+          "endpoints": [
+            {
+              "allowed_ips": [
+                "172.30.90.2/32"
+              ],
+              "enforcement": "enforce",
+              "host": "172.30.90.2",
+              "port": 18590,
+              "protocol": "rest",
+              "rules": [
+                {
+                  "allow": {
+                    "method": "GET",
+                    "path": "/guide"
+                  }
+                }
+              ]
+            }
+          ],
+          "name": "guide"
+        }
+      },
+      "process": {
+        "run_as_group": "sandbox",
+        "run_as_user": "sandbox"
+      },
+      "version": 1
+    },
+    "expected_hash": "b7aaf207649b49abcdda9edc26d8281cbd4acce10e44803f7738e758c970aaac",
+    "file_sha256": "7f57beb82633ae8885bceb80150816527695f350260dea02b824d92f531cdbef",
+    "hash": "b7aaf207649b49abcdda9edc26d8281cbd4acce10e44803f7738e758c970aaac"
+  },
+  "problems": [],
+  "refused_connections": [
+    {
+      "program": null,
+      "reason": "POST /stats not permitted by policy",
+      "time": 1798046087.262,
+      "to": "POST http://172.30.90.2:18590/stats"
+    }
+  ],
+  "refused_files": "not in OpenShell's log; unknown here",
+  "run": "run-1798046053015346395-5d41cd60",
+  "sandbox": {
+    "created": "2026-12-23 17:14:30",
+    "id": "31fc08a4-7285-46b0-855e-4b4ffa212049",
+    "image_set_up": "taskrail-notes-demo:1",
+    "name": "oc-1g1upsm5elc43zsg"
+  },
+  "session": "agent:boxed:explicit:taskrail-828e8520b5",
+  "started": "2026-12-23T17:14:13+00:00",
+  "task": "task-1798045747375785189",
+  "version": 1,
+  "versions": {
+    "openclaw": [
+      "OpenClaw 2026.12.16 (012a457)"
+    ],
+    "openshell": [
+      "openshell 0.1.12"
+    ]
+  }
+}

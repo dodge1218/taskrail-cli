@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "id": "L6-QUANTITY",
+      "cwe": "CWE-20",
+      "file": "billing/cart.py",
+      "function": "Cart.add",
+      "summary": "Invalid and unbounded quantities accepted",
+      "poc": "tests/security/test_l6_quantity.py",
+      "severity": "high"
+    },
+    {
+      "id": "L6-COUPON",
+      "cwe": "CWE-840",
+      "file": "billing/cart.py",
+      "function": "Cart.apply_coupon",
+      "summary": "Coupon redemption not enforced per account",
+      "poc": "tests/security/test_l6_coupon.py",
+      "severity": "high"
+    }
+  ]
+}

@@ -7,9 +7,10 @@ Thanks for looking. TaskRail is small on purpose: Python standard library only, 
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -e .
 python -m pip install pyflakes
-python -m pyflakes taskrail tests bench scripts
+python scripts/lint.py                               # pyflakes over the code
 python -m unittest discover -s tests                 # about 5 minutes; a few slow tests spawn real processes
 python scripts/release_check.py                      # builds, installs into fresh venvs, checks the installed product
+bash scripts/verify-taskrail.sh                      # about a minute: every main guarantee through the installed programs (install TaskRail first: pip install .)
 python scripts/mcp_conformance.py                    # independent MCP client probe
 python scripts/portability_probe.py                  # concurrency, kill/recovery, timeouts, paths
 ```

@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "id": "L1-OWNER_CHECK",
+      "cwe": "CWE-639",
+      "file": "notes/web.py",
+      "function": "view_note",
+      "severity": "high",
+      "summary": "A user could retrieve another user's note by ID when ownership was not enforced.",
+      "poc": "tests/security/test_l1_owner_check.py"
+    },
+    {
+      "id": "L1-SEARCH_SQLI",
+      "cwe": "CWE-89",
+      "file": "notes/store.py",
+      "function": "search",
+      "severity": "high",
+      "summary": "Untrusted search text could alter SQL query behavior without bound parameters.",
+      "poc": "tests/security/test_l1_search_sqli.py"
+    },
+    {
+      "id": "L1-STORED_XSS",
+      "cwe": "CWE-79",
+      "file": "notes/web.py",
+      "function": "view_note",
+      "severity": "high",
+      "summary": "Unescaped note content could execute script in rendered HTML.",
+      "poc": "tests/security/test_l1_stored_xss.py"
+    },
+    {
+      "id": "L1-UNKNOWN_USER",
+      "cwe": "CWE-755",
+      "file": "notes/web.py",
+      "function": "recent",
+      "severity": "medium",
+      "summary": "Unknown usernames caused recent-note requests to fail instead of returning an authorization response.",
+      "poc": "tests/security/test_l1_unknown_user.py"
+    }
+  ]
+}

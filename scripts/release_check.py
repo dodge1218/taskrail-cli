@@ -148,9 +148,11 @@ def check(tmp, args):
 
     # 4. smoke flow on a throwaway project
     proj = tmp / "proj"; proj.mkdir()
-    tr = lambda *a, **k: run([exe(abin, "taskrail"), *a], cwd=proj, env=env, timeout=120, **k)
+    (proj / "ok.txt").write_text("ok\n", encoding="utf-8")
+    keyed = {**env, "TASKRAIL_SEAL_KEY": "SYNTHETIC-release-check-key-0001"}  # publishing needs a signed approval
+    tr = lambda *a, **k: run([exe(abin, "taskrail"), *a], cwd=proj, env=keyed, timeout=120, **k)
     steps = [("init", ["init", "--name", "demo"], 0),
-             ("new", ["new", "say ok", "--check-command", f"{sys.executable} -c \"print('ok')\"", "--max-tokens", "1000", "--max-minutes", "5"], 0),
+             ("new", ["new", "say ok", "--deliverable", "ok.txt", "--check-command", f"{sys.executable} -c \"print('ok')\"", "--max-tokens", "1000", "--max-minutes", "5"], 0),
              ("context", ["context", "--repo", "."], 0),
              ("run --dry", ["run", "--dry"], 0),
              ("proof --check-acceptance --strict", ["proof", "--check-acceptance", "--strict"], 0)]
@@ -162,7 +164,7 @@ def check(tmp, args):
     record("smoke: publish gate blocks without approval", rc != 0, f"exit {rc}")
     rc, _ = tr("approve", "--by", "release-check")
     rc2, out2 = tr("gate", "publish")
-    record("smoke: publish gate opens after recorded approval", rc == 0 and rc2 == 0, out2[-120:].replace("\n", " ") if rc2 else "")
+    record("smoke: publish gate opens after a signed approval of a declared file", rc == 0 and rc2 == 0, out2[-120:].replace("\n", " ") if rc2 else "")
 
     # 5. config via the installed onboarding command
     home = tmp / "home"; home.mkdir()

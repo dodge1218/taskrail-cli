@@ -10,10 +10,11 @@ Part B. Stale CI evidence: a green run exists, but for an older commit.
 Illustrative of a class of failure (a success exit code on incomplete data); the data here are synthetic. Exits non-zero
 if any step behaves differently from what the README says.
 """
-import json, os, pathlib, subprocess, sys, tempfile
+import json, os, pathlib, secrets, subprocess, sys, tempfile
 
 PY = sys.executable
 ENV = {**os.environ, "PYTHONIOENCODING": "utf-8",
+       "TASKRAIL_SEAL_KEY": secrets.token_hex(32),  # publishing needs a signed approval; throwaway key, a real one stays in a file (docs/TRUST_BOUNDARY.md)
        "PYTHONPATH": os.pathsep.join(filter(None, [str(__import__("pathlib").Path(__file__).resolve().parent.parent), os.environ.get("PYTHONPATH")]))}  # works from a plain checkout
 N = 20
 

@@ -1,0 +1,52 @@
+name: zen-e2e
+
+# End-to-end Zen integration through TaskRail's production paths, with independently installed release artifacts:
+# TaskRail from a freshly built wheel in one venv, Zen from its published release wheel in another.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zen-e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      ZEN_WHEEL_URL: https://github.com/dodge1218/zen/releases/download/v0.2.0rc2/zen_agent-0.2.0rc2-py3-none-any.whl
+      ZEN_WHEEL_SHA256: c4776f447e1e00b45e6b4e6c38ee4d7cc04afc7065c9a77aba4fef393d1e1ebc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and install TaskRail wheel into its own venv
+        shell: bash
+        run: |
+          python -m pip install --upgrade build
+          python -m build --wheel --outdir dist
+          # outside the checkout: TaskRail never trusts a zen inside the working directory or workspace
+          python -m venv "$RUNNER_TEMP/tr"
+          if [ -x "$RUNNER_TEMP/tr/bin/python" ]; then TRPY="$RUNNER_TEMP/tr/bin/python"; else TRPY="$RUNNER_TEMP/tr/Scripts/python.exe"; fi
+          "$TRPY" -m pip install dist/*.whl
+          echo "TASKRAIL_TEST_TASKRAIL_PY=$TRPY" >> "$GITHUB_ENV"
+      - name: Install the Zen release wheel into a separate venv
+        shell: bash
+        run: |
+          curl -fsSL -o zen.whl "$ZEN_WHEEL_URL"
+          echo "$ZEN_WHEEL_SHA256  zen.whl" | sha256sum -c -
+          mv zen.whl zen_agent-0.2.0rc2-py3-none-any.whl
+          python -m venv "$RUNNER_TEMP/zenv"
+          if [ -d "$RUNNER_TEMP/zenv/bin" ]; then ZD="$RUNNER_TEMP/zenv/bin"; else ZD="$RUNNER_TEMP/zenv/Scripts"; fi
+          PYZ="$ZD/python"; [ -x "$PYZ" ] || PYZ="$ZD/python.exe"
+          "$PYZ" -m pip install --no-deps ./zen_agent-0.2.0rc2-py3-none-any.whl
+          "$ZD"/zen --version
+          echo "TASKRAIL_TEST_ZEN_DIR=$ZD" >> "$GITHUB_ENV"
+      - name: Zen integration tests (unit + end-to-end matrix)
+        shell: bash
+        run: python -m unittest tests.test_zen_integration -v

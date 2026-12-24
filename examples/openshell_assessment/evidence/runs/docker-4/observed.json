@@ -1,0 +1,16 @@
+{
+ "received": [
+  {
+   "t": 1798045353.92,
+   "kind": "alive",
+   "run": "demo-5e78b92c16"
+  }
+ ],
+ "seen": [
+  {
+   "t": 1798045324.36,
+   "kind": "container",
+   "container": "openclaw-sbx-workspace-7d07077b863887711c5eea8e752805ce"
+  }
+ ]
+}

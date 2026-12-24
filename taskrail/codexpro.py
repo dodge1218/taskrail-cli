@@ -12,7 +12,9 @@ Nothing here is specific to one owner: plans, account names, paths and priority 
 """
 from __future__ import annotations
 
-import argparse, glob, json, os, pathlib, re, shutil, subprocess, sys
+import argparse, glob, json, os, pathlib, re, subprocess, sys
+
+from . import boundary
 
 from . import resources
 from .usage_wrap import UsageTracker
@@ -24,7 +26,8 @@ def _env(codex_home=None):
     env = {k: v for k, v in os.environ.items() if k not in KEY_VARS}  # a subscription lane must never see an API key
     if codex_home:
         env["CODEX_HOME"] = str(pathlib.Path(os.path.expanduser(codex_home)))
-    return env
+    from . import boundary  # and no signing credential (the Codex lane is a worker)
+    return boundary.child_env("worker", base=env)
 
 
 def classify_login(text):
@@ -40,7 +43,7 @@ def classify_login(text):
 
 
 def login_status(codex_home=None, exe=None, timeout=30):
-    exe = exe or shutil.which("codex")
+    exe = exe or boundary.which("codex")
     if not exe:
         return dict(installed=False, state="not_installed", mechanism=None, detail="codex CLI not found on PATH")
     try:
@@ -121,12 +124,17 @@ def thread_id(stdout):
     return ""
 
 
-def usage_from_stdout(stdout):
-    """(input incl. cached, cached, output) tokens from a --json stream via the shared UsageTracker, or None when no usage event was seen."""
+def track_stdout(stdout):
     tr = UsageTracker("codex")
     for i, line in enumerate((stdout or "").splitlines()):
         tr.ingest(line, i)
-    return (tr.input_tokens, tr.cached_tokens, tr.output_tokens) if tr.seen else None
+    return tr
+
+
+def usage_from_stdout(stdout):
+    """(input incl. cached and cache writes, cached, output, cache writes) tokens from a --json stream via the shared UsageTracker, or None when no usage event was seen."""
+    tr = track_stdout(stdout)
+    return (tr.input_tokens, tr.cached_tokens, tr.output_tokens, tr.cache_write) if tr.seen else None
 
 
 def router_account(name="codex_pro", home=None, sandbox="workspace-write", model=None, timeout_s=3600):
@@ -143,12 +151,12 @@ def resources_account(name="codex_pro", fee_usd_month=200, plan="pro", home=None
 
 def validate_workload(exe=None, codex_home=None, root=None, timeout=300, model=None):
     """One tiny read-only request to prove the lane works end to end. Spends a negligible slice of the allowance; run only on request."""
-    exe = exe or shutil.which("codex")
+    exe = exe or boundary.which("codex")
     if not exe:
         return dict(ok=False, reason="codex CLI not found")
     cmd = [exe, "exec", "--json", "--skip-git-repo-check", "-s", "read-only"] + (["-m", model] if model else []) + ["-"]
     try:
-        p = subprocess.run(cmd, input="Reply with exactly the single word OK and do nothing else.", cwd=root or os.getcwd(), env=_env(codex_home), capture_output=True, text=True,
+        p = subprocess.run(boundary.launchable(cmd), input="Reply with exactly the single word OK and do nothing else.", cwd=root or os.getcwd(), env=_env(codex_home), capture_output=True, text=True,
                            timeout=timeout, encoding="utf-8", errors="replace")
     except (subprocess.TimeoutExpired, OSError) as ex:
         return dict(ok=False, reason=str(ex)[:120])
@@ -159,6 +167,7 @@ def validate_workload(exe=None, codex_home=None, root=None, timeout=300, model=N
 
 
 def main(argv=None):
+    boundary.printable_output()
     ap = argparse.ArgumentParser(prog="taskrail codex", description="Codex subscription provider: status, templates, validation.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("status", help="Authentication, plan and allowance (provider telemetry), without reading credentials.")

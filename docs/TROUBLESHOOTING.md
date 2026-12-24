@@ -15,6 +15,11 @@
 | Windows: `bash` not found / WSL launcher message | install Git for Windows or set `TASKRAIL_BASH` to a real bash; the WSL launcher is not accepted |
 | `cannot write under the TaskRail home` | `~/.taskrail` (or `$TASKRAIL_HOME`) is read-only or owned by another user; set `TASKRAIL_HOME` to a writable directory |
 | MCP client cannot start the server | give the absolute path to `taskrail-mcp`; run `python scripts/mcp_conformance.py --server "<that path>"` to check it |
-| a run hangs on timeout (older versions) | fixed: timed-out workers are killed with their whole process tree (`shell.run_tree`) |
+| a run hangs on timeout (older versions) | fixed: timed-out workers are stopped with everything they started (`shell.run_tree`, `taskrail/proctree.py`) |
+| a server my worker started is gone after the run | by design: nothing a worker or check started outlives it. Set `TASKRAIL_KEEP_BACKGROUND=1` in your own shell to allow background processes |
+| `Refused: ... is a human or verifier decision` | `approve`, `verify attest` and `contract freeze` do not run inside a worker, a check, a tool command or the MCP server. Run them from your own shell |
+| gate says the approval is from an older TaskRail | approvals are now separate signed records; review and run `taskrail approve` again ([migration](MIGRATION_0.2.1.md)) |
+| `verified` became `inconclusive (stale)` after I edited an unrelated file | with no `--deliverable`, the whole workspace is bound. Declare the task's outputs with `--deliverable` to bind only those |
+| my tool command lost an environment variable | commands chosen by a model get no secret-named variables. Exempt one by name: `TASKRAIL_ENV_KEEP=NAME` |
 
 Still stuck: run `python scripts/release_check.py` (checks the installed product) and open an issue with the output, your OS and Python version. Do not paste keys or ledgers.
