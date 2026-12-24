@@ -2,11 +2,21 @@
 
 **Give your AI agents a budget, boundaries and a way to prove they finished.**
 
+<p>
+<a href="https://github.com/dodge1218/taskrail-cli/releases"><img src="https://img.shields.io/github/v/release/dodge1218/taskrail-cli?include_prereleases&amp;sort=semver&amp;label=release&amp;color=blue" alt="Latest release"></a>
+<a href="https://github.com/dodge1218/taskrail-cli/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/dodge1218/taskrail-cli/test.yml?branch=main&amp;label=tests" alt="Tests on main"></a>
+<a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10 or newer"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+<a href="CHANGELOG.md"><img src="https://img.shields.io/badge/maturity-alpha-orange" alt="Maturity: alpha"></a>
+<a href="integrations/openclaw/README.md"><img src="https://img.shields.io/badge/OpenClaw-integrated-blue" alt="OpenClaw: integrated" title="Integration made by this project, not an endorsement by OpenClaw"></a>
+<a href="docs/OPENSHELL.md"><img src="https://img.shields.io/badge/NVIDIA%20OpenShell-integrated-blue" alt="NVIDIA OpenShell: integrated" title="Integration made by this project, not a certification or endorsement by NVIDIA"></a>
+</p>
+
 You hand over a job and walk away. Your agent asks for permission once, up front. TaskRail stops the worker at a time limit, starts nothing more after a token limit, and runs the final check itself. "Done" is TaskRail's verdict, not the agent's word.
 
 It works next to Claude Code, Codex, OpenClaw or any agent you can start from a terminal. TaskRail itself needs Python 3.10+, no other packages and no account; your agents may need a paid model. MIT, alpha.
 
-[Start](#start) · [Results](#what-was-measured) · [What it protects, and what not](PROTECTIONS.md) · [Handbook](docs/HANDBOOK.md)
+[Quickstart](#start) · [Results](#what-was-measured) · [OpenShell demo](examples/openshell_assessment/README.md) · [Protections](PROTECTIONS.md) · [Handbook](docs/HANDBOOK.md)
 
 ## What it looks like
 
