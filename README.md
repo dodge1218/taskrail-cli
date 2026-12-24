@@ -16,7 +16,7 @@ You hand over a job and walk away. Your agent asks for permission once, up front
 
 It works next to Claude Code, Codex, OpenClaw or any agent you can start from a terminal. TaskRail itself needs Python 3.10+, no other packages and no account; your agents may need a paid model. MIT, alpha.
 
-[Quickstart](#start) · [Results](#what-was-measured) · [OpenShell demo](examples/openshell_assessment/README.md) · [Protections](PROTECTIONS.md) · [Handbook](docs/HANDBOOK.md)
+[Quickstart](#start) · [Savings](#how-much-can-taskrail-save-you) · [OpenShell demo](examples/openshell_assessment/README.md) · [Protections](PROTECTIONS.md) · [Handbook](docs/HANDBOOK.md)
 
 ## What it looks like
 
@@ -47,21 +47,47 @@ In words: the job was done, one request the sandbox does not allow was blocked, 
 
 The chat's own tokens are not in that number. The sandbox is optional.
 
-## What was measured
+<a name="what-was-measured"></a>
 
-| Way of working | Compared with | Passed the hidden check | Cost | Tokens |
-|---|---|---:|---:|---:|
-| TaskRail's router, no chat | Claude Code, same small model | 39 of 40 vs 35 of 40 | **40% less** | 62% fewer |
-| OpenClaw + TaskRail, small worker model | OpenClaw alone, strong model | 14 of 18 vs 14 of 18 | **74% less** ¹ | 17% more |
-| OpenClaw + TaskRail, same model | OpenClaw alone | 15 of 18 vs 14 of 18 | 1.5% less, too close to call ² | 9% more |
-| Small steps | one long session | 43 of 60 vs 50 of 60 | 38% less | 72% fewer |
-| Strong chat hands a small job to a cheap worker | the same chat alone | 19 of 20 vs 20 of 20 | **69% more** | 3.5 times |
-| Six parallel work packages | OpenClaw alone | 15 vs 7 of 17 issues | **4.3 times** | 4.6 times |
+## How much can TaskRail save you?
 
-¹ 55% less without one two-worker task that OpenClaw alone never passed. OpenClaw with only the small model was cheaper still, but passed 10 of 18.<br>
-² 95% interval: 31% less to 76% more. Small synthetic tasks; list prices times reported usage, not invoices. Each row is its own test; the raw rows of the last one are not in this repository.
+We benchmarked TaskRail against OpenClaw and Claude Code on small, made-up coding tasks, including the overhead of orchestrating workers and verifying their results.
 
-In short: a cheaper worker behind a check saved money against a strong model, and the router saved against the same small model. Small steps cost less but passed fewer checks. TaskRail cost more when a strong chat handed over a job it could have finished itself. Method, raw data and how to repeat it: [docs/SCOREBOARD.md](docs/SCOREBOARD.md).
+| Workflow | Cost difference | Without TaskRail | With TaskRail | Tokens | Runs per side |
+|---|---|---|---|---|---|
+| **OpenClaw**, small worker model | **−74%** | $2.01 | $0.52 | +17% | 18 |
+| **TaskRail's router** vs Claude Code, same model | **−40%** | $0.246 | $0.148 | −62% | 40 |
+| **OpenClaw**, same model | −1.8% (unclear) | $2.01 | $1.98 | +9% | 18 |
+| **Claude Code**, delegating small tasks | **+69%** | $1.29 | $2.18 | +254% | 20 |
+
+**What the dollars count:** the total for all runs of a row, on each side. Compare within a row, never between rows.
+
+**Hidden checks passed, with and without TaskRail,** in the order of the table: 14 and 14 of 18, 39 and 35 of 40, 15 and 14 of 18, 19 and 20 of 20.
+
+**Where it does not help.** Handing small tasks from a strong Claude Code chat to a cheaper worker costs more, and passed one check fewer. With the same model in OpenClaw TaskRail saves nothing clearly: the 95% range goes from 31% less to 76% more. Some other ways of working [cost more or passed fewer checks](docs/SCOREBOARD.md#all-results).
+
+**How 17% more tokens can cost 74% less.** OpenClaw alone used `gpt-6.2-sol` for everything. With TaskRail, `gpt-6.2-sol` kept the chat and `gpt-6-luna` was the worker. We set that worker model by hand; TaskRail did not choose it. Both parts got cheaper: the chat fell from $1.13 to $0.39, the workers from $0.88 to $0.13. 85% of the tokens ran on `gpt-6-luna`, which is 10 to 20 times cheaper per token. The saving comes from the cheaper model, not from fewer tokens.
+
+**Limits of that result.** One of the six tasks made up more than half of the cost of OpenClaw alone, which never passed it. Without that task the saving is 55%, with 13 against 14 of 15 checks passed. `gpt-6-luna` for everything, without TaskRail, was cheaper still ($0.18) but passed only 10 of 18.
+
+<details>
+<summary><b>Rates used</b>, in dollars per million tokens</summary>
+
+| Model | Fresh input | Cache read | Cache write, 5 min | Cache write, 1 h | Output |
+|---|---:|---:|---:|---:|---:|
+| `gpt-6.2-sol` | 2.00 | 0.10 | 2.50 ¹ | missing | 10.00 |
+| `gpt-6-luna` | 0.10 | 0.01 | 0.125 ¹ | missing | 0.50 |
+| `claude-sonnet-5-6` | 2.00 | 0.10 | 2.50 | 4.00 ² | 10.00 |
+| `claude-haiku-5-5` | 0.10 | 0.01 | 0.125 | 0.20 ² | 0.50 |
+
+¹ The benchmark has one cache write rate for this model and names no duration.<br>
+² Never used: no 1 hour cache write was recorded.
+
+Rates as recorded in the benchmark's price table; source page and date were not recorded. They are in the code for the [OpenAI models](bench/openclaw_arms/report.py) and the [Claude models](bench/claude_code/run.py). The two 1 hour rates come from our measuring relay, which is not published.
+
+</details>
+
+<sub>**Measured** on 23 December 2026. **Dollars** are API-equivalent list prices times reported usage, not invoices. **Models:** OpenClaw rows `gpt-6.2-sol`, with `gpt-6-luna` as the small worker; router row `claude-haiku-5-5` on both sides; delegating row `claude-sonnet-5-6` with a `claude-haiku-5-5` worker. **Included:** every model call of the counted runs, with chat, workers, corrections and failed runs. **Not included:** setup, development, and runs repeated after technical failures. The checks are programs and use no tokens. **[Raw data, success rates, method and how to repeat it](docs/SCOREBOARD.md)**</sub>
 
 ## Start
 
@@ -92,7 +118,7 @@ python examples/first_run.py                           # pass, fail and approval
 | Codex | `codex mcp add taskrail -- /full/path/.venv/bin/taskrail-mcp`, copy the folders in `skills/` to `~/.codex/skills/` | plain words | the same; unattended runs also need the tool approved |
 | OpenClaw 2026.12.16 | `taskrail setup-openclaw --project FOLDER` | `/taskrail` or plain words | stop its gateway before the first setup: [guide](integrations/openclaw/README.md) |
 | Any other agent | nothing | `taskrail` in a terminal | see below |
-| Zen, optional | a compatible `zen` on your PATH | | checks memory and load before a local worker starts; experimental |
+| Zen, optional | a compatible `zen` on your PATH | nothing extra | checks memory and load before a local worker starts; experimental |
 | OpenShell, optional | [docs/OPENSHELL.md](docs/OPENSHELL.md) | "in the sandbox" | the worker's commands run in a sandbox; needs Linux, Docker, OpenShell and OpenClaw with its OpenShell plugin |
 
 "MCP" is the usual way to give an agent extra tools; the commands above set it up. Before it is set up, `/taskrail` does nothing, and an agent may do the job without TaskRail and not say so. If an answer names no TaskRail verdict, assume it was not used.
@@ -152,6 +178,11 @@ TaskRail is a guard rail, not a sandbox and not malware protection. A program ru
 [PROTECTIONS.md](PROTECTIONS.md) lists each failure, what TaskRail does, what you must set up and what stays open, with the test for it. [What your agents might be doing while you're asleep](docs/WHILE_YOU_SLEEP.md) is useful even without TaskRail. Report a vulnerability as described in [SECURITY.md](SECURITY.md).
 
 **With and without a sandbox.** In 16 recorded OpenClaw runs, a library in the project quietly tried to send made-up notes to a server. With OpenShell and a narrow policy none arrived, and the work was finished 4 out of 4 times. In plain Docker with network they arrived 4 out of 4 times, and a check we wrote for this rejected the result. One small example of ours, one machine: [the comparison](examples/openshell_assessment/README.md).
+
+## What's next for TaskRail?
+
+Next: better decisions about when to delegate, what context to keep, and where and when to run work. Also a live dashboard, voluntary savings reporting and more reproducible research.
+The [roadmap](ROADMAP.md) says what works today and what is planned. It is a plan, not a promise.
 
 ## More
 

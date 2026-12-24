@@ -3,16 +3,34 @@
 Measured 18 to 23 December 2026 on small, made-up coding tasks. Dollars are **list prices times the usage the provider reported**, not invoices.
 Each row is its own test. Do not add rows together or average them.
 
+## All results
+
 | Way of working | Compared with | Passed the hidden check | Cost | Tokens |
 |---|---|---:|---:|---:|
 | **Router, no chat**, claude-haiku-5-5 | Claude Code, same model | 39 of 40 vs 35 of 40 | **40% less** | 62% fewer |
 | **OpenClaw + TaskRail, small worker model** | OpenClaw alone, strong model | 14 of 18 vs 14 of 18 | **74% less** | 17% **more** |
-| **OpenClaw + TaskRail, same model** | OpenClaw alone | 15 of 18 vs 14 of 18 | 1.5% less, too close to call | 9% more |
+| **OpenClaw + TaskRail, same model** | OpenClaw alone | 15 of 18 vs 14 of 18 | 1.8% less, no clear difference | 9% more |
 | **Small steps** (`--mode bounded`) | one long session, same model | 43 of 60 vs 50 of 60 | 38% less | 72% fewer |
 | **Strong Claude Code chat hands a job to a small worker** | the same chat alone | 19 of 20 vs 20 of 20 | **69% more** | 3.5 times |
 | **Six parallel work packages** (lanes) | OpenClaw alone, same model | 15 vs 7 of 17 issues (median) | **4.3 times** | 4.6 times |
 
 **In one sentence:** TaskRail saves money when it lets a cheaper way of working do the job and a program checks the result. It does not make the same model cheaper inside a chat.
+
+## The four rows in the README
+
+The README shows totals over all runs of a row. The rows have different numbers of runs, so their dollars cannot be compared with each other. All four were measured on 23 December 2026.
+
+| README row | Models without TaskRail | Models with TaskRail | Runs per side | Total cost | Mean per run | Passed |
+|---|---|---|---:|---:|---:|---:|
+| OpenClaw, small worker model | gpt-6.2-sol for everything | chat gpt-6.2-sol, worker gpt-6-luna | 18 | $2.013 → $0.521 | $0.1118 → $0.0289 | 14 → 14 |
+| TaskRail's router vs Claude Code, same model | claude-haiku-5-5 | router with claude-haiku-5-5, no chat; claude-sonnet-5-6 as fallback, never called | 40 | $0.246 → $0.148 | $0.0062 → $0.0037 | 35 → 39 |
+| OpenClaw, same model | gpt-6.2-sol for everything | gpt-6.2-sol for everything | 18 | $2.013 → $1.976 | $0.1118 → $0.1098 | 14 → 15 |
+| Claude Code, delegating small tasks | claude-sonnet-5-6 | chat claude-sonnet-5-6, worker claude-haiku-5-5 | 20 | $1.289 → $2.180 | $0.0645 → $0.1090 | 20 → 19 |
+
+- **Quality:** a score from 0 to 1 for how much of the hidden check passed. OpenClaw alone 0.86, TaskRail with the same model 0.92, with the small worker 0.81.
+- **Reasoning effort:** medium in both OpenClaw rows and in the router. For Claude Code it was not set and not recorded.
+- **Rates:** in the [README](../README.md#how-much-can-taskrail-save-you), under "Rates used". The web page they came from and the day they were copied were not recorded.
+- **Left out:** three Claude Code runs were cut off by an outage and repeated. Their calls cost $0.09. They are not in the totals and not in the published files.
 
 ## Cost per success, time and people
 
@@ -32,22 +50,22 @@ All runs in the table are MEASURED. Ranges are 95% intervals. They are drawn ove
 | Test | Size | Range for the cost | What weakens it |
 |---|---|---|---|
 | Router | 40 pairs, 10 tasks | 32% to 48% less | 20 pairs ran side by side in mixed order (45% less). The other 20 ran about 20 minutes apart (35% less). On the five tasks not used for tuning: 36% less. Three of the four extra successes come from one task. In those other 20 pairs and their Claude Code runs, a folder with solutions was readable; a search of all transcripts found no access. |
-| OpenClaw, small worker | 18 pairs, 6 tasks | 45% to 85% less | More than half of the cost of OpenClaw alone came from one two-worker task that it never passed. **Without that task: 55% less** (36% to 64%), 13 vs 14 of 15 passed. In the tuning tasks the small worker passed 4 of 6, OpenClaw alone 6 of 6. |
+| OpenClaw, small worker | 18 pairs, 6 tasks | 45% to 85% less | More than half of the cost of OpenClaw alone came from one two-worker task that it never passed. **Without that task: 55% less** (36% to 64%) with 35% more tokens, 13 vs 14 of 15 passed. In the tuning tasks the small worker passed 4 of 6, OpenClaw alone 6 of 6. |
 | OpenClaw, same model | 18 pairs, 6 tasks | 31% less to 76% more | Without the two-worker task TaskRail costs **51% more**. |
 | Small steps | 60 pairs, 6 tasks | 31% to 44% less | One task passed 0 of 10 with small steps and 10 of 10 without. We had set a limit of 5 points fewer successes before the test. It missed that limit, so it is not the default. |
-| Handing over from a chat | 20 pairs, 10 tasks | 36% to 126% more | |
+| Handing over from a chat | 20 pairs, 10 tasks | 36% to 126% more | Small jobs only; reasoning effort was not recorded |
 | Lanes | 3 runs each, one project | none, too few runs | Descriptive only. This is the shorter flow, `LN_PROTOCOL=lean`; it is not the default. The default flow cost 4.6 times as much as OpenClaw alone (2 runs). |
 
 Two more things to know about the OpenClaw rows:
 
 - **The small model alone was cheaper still.** OpenClaw with the small model for everything cost $0.18, against $0.52 with TaskRail. Its cost per success was lower too ($0.018 vs $0.037). But it passed only 10 of 18, and said "done" in all 8 failed runs. With TaskRail and the small worker that happened in 3 runs.
-- **The cache can flatter a result.** If the first call of every session gets no cache reads, the 74% becomes 66%.
+- **The cache can flatter a result.** If the first call of every session gets no cache reads, the 74% becomes 66%. With the same model, 1.8% less becomes 4.6% more.
 
 ## Where every saved dollar and token came from
 
 | Source | What happens | Effect |
 |---|---|---|
-| A cheaper model does the work, a program checks it | Worker cost fell from $1.59 to $0.13. The chat stayed at $0.39 | all of the saving in the OpenClaw test. No tokens saved |
+| A cheaper model does the work, a program checks it | Against OpenClaw alone the chat fell from $1.13 to $0.39 and the workers from $0.88 to $0.13. Against TaskRail with the same model only the worker cost fell, from $1.59 to $0.13 | all of the saving in the OpenClaw test. No tokens saved: at gpt-6.2-sol rates the same tokens would cost $2.65, 32% more than OpenClaw alone (MODELED) |
 | No chat around a small job | The router sends less text with each job than a full chat program | 40% less cost, 62% fewer tokens. The saving belongs to the whole: loop, prompt, tools and limits differ too. The switch to a stronger model never had to run |
 | One call instead of many single steps | The chat takes fewer turns: 77 calls instead of 214 | 32% cheaper than **our own previous version** (21% to 39%), not than OpenClaw |
 | Small steps with little context | Each step starts fresh and does not carry the whole history | 72% fewer tokens but only 38% less cost |
@@ -91,7 +109,7 @@ All of this is inside the numbers above: chat, worker, corrections and TaskRail'
 
 The OpenClaw test, split (18 runs each):
 
-| | OpenClaw alone | TaskRail, same model | TaskRail, small worker |
+| Kind of token | OpenClaw alone | TaskRail, same model | TaskRail, small worker |
 |---|---:|---:|---:|
 | Fresh input | 789 | 843 | 753 |
 | Cached input | 3,992,435 | 4,399,714 | 4,621,539 |
