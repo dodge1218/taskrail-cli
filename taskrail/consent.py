@@ -1,8 +1,8 @@
 """A numbered permission request that an agent makes and a person answers: "everything except number 4".
 
 TaskRail writes the list itself, from the task that will run, so what the person reads is what TaskRail then compares with. The agent adds only
-the uses TaskRail cannot see (an outside service), in quotes. The answer comes from a terminal (`taskrail authorize --request ID`) or from the
-client's own prompt (MCP elicitation, mcp_server.py). The agent can pass on a "no" it got in a chat, because that only takes away; it has no
+the uses TaskRail cannot see (an outside service), in quotes. The answer comes only from a terminal (`taskrail authorize --request ID`), never
+over the MCP connection: the program at its other end could answer its own question. The agent can pass on a "no" it got in a chat, because that only takes away; it has no
 way to pass on a "yes". Same limits as authorization.py: a program of the same OS user that leaves TaskRail aside can write the record itself.
 """
 from __future__ import annotations
@@ -374,7 +374,7 @@ def summary(root, req: dict) -> str:
     return "; ".join(f"{name}: {pick(s)}" for name, s in (("Allowed", "allowed"), ("Refused", "refused"), ("Not answered", "open")) if pick(s)) + "."
 
 
-def for_agent(root, req: dict, asked: str = "") -> str:
+def for_agent(root, req: dict) -> str:
     """The result, item by item, and what the agent does next."""
     st = states(root, req)
     out = [f"Request {req['id']} for task {req['task']}: {summary(root, req)}"]
@@ -383,8 +383,8 @@ def for_agent(root, req: dict, asked: str = "") -> str:
         by = auth.stored(root)[0].get("answers", {}).get(req["id"], {}).get("by")
     except SystemExit:
         by = None
-    if asked or by:
-        out.append(asked or f"The user answered {by}.")
+    if by:
+        out.append(f"The user answered {by}.")
     if "refused" in st:
         out.append("Refused items: do not do them, not in another way either, and do not ask again. Go on with the allowed ones, and name in your report what was left out.")
     if any(s == "refused" and k == "check" for s, (k, _) in zip(st, req["items"])):

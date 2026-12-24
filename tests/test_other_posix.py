@@ -41,9 +41,10 @@ class OtherPosix(unittest.TestCase):
         os.environ.pop("TASKRAIL_KEEP_BACKGROUND", None)
 
     def ps(self, body):
-        """Put a `ps` with this shell body first on PATH."""
+        """Use a `ps` with this shell body, also first on PATH for the remote guard's own shell."""
         (self.d / "ps").write_text(f"#!/bin/sh\nreal={shutil.which('ps')}\n{body}\n", encoding="utf-8"); (self.d / "ps").chmod(0o755)
         p = mock.patch.dict(os.environ, {"PATH": f"{self.d}{os.pathsep}{os.environ['PATH']}"}); p.start(); self.addCleanup(p.stop)
+        p = mock.patch.object(proctree, "PS", (str(self.d / "ps"),)); p.start(); self.addCleanup(p.stop)
 
     def stop_later(self, pidfile):
         def stop():

@@ -126,9 +126,8 @@ the task itself: files, worker, each check, and other uses the agent names. You 
 (otherwise it holds for this task only, for 7 days, also when the task was already verified). `all` leaves out what you refused before; type its number to allow it. A yes to
 something already allowed changes nothing, unless you add a number of days. The agent goes on with the rest and reports what was left out.
 
-- **Where you answer.** In the client's own prompt, if the client supports MCP elicitation, or in your terminal, in the project folder:
+- **Where you answer.** In your terminal, in the project folder. Never in the chat client: a program there could answer its own question.
   `taskrail authorize --request ID`. A chat message can only take away: the agent can record your no, and TaskRail then refuses that item; it cannot record a yes.
-  TaskRail relies on the client to show its prompt to you; a client or hook that answers by itself answers for you.
 - **What a no does.** Worker and checks: TaskRail does not start them, in any task of this project, until you allow them yourself; an earlier permission for them
   ends. Without a refused check a result is never called verified; the other checks still run.
 - **Items marked CANNOT BE BLOCKED** (reading, changing files, an outside service) A no is told to the worker agent in every later task too, not to a worker that is a fixed

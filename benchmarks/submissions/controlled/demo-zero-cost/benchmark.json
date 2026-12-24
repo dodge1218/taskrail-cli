@@ -12,7 +12,7 @@
  },
  "environment": {
   "worker_model": "none (scripted)",
-  "taskrail_version": "0.2.1"
+  "taskrail_version": "0.2.2"
  },
  "arms": [
   {

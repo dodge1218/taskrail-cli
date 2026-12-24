@@ -26,6 +26,7 @@ import hmac
 import json
 import os
 import re
+import stat
 import time
 from pathlib import Path
 from typing import Any
@@ -444,10 +445,39 @@ def contract_problems(state: Path, task: dict[str, Any]) -> list[str]:
 
 
 # ---------------------------------------------------------------- evidence binding
+def _link_text(p: Path) -> str | None:
+    """Where the entry itself points when it is a link (or a Windows junction), without following it; None for everything else."""
+    try:
+        st = os.lstat(p)
+    except OSError:
+        return None
+    junction = getattr(st, "st_reparse_tag", 0) == 0xA0000003  # IO_REPARSE_TAG_MOUNT_POINT; os.path.isjunction needs Python 3.12
+    return ("junction:" if junction else "") + os.readlink(p) if junction or stat.S_ISLNK(st.st_mode) else None
+
+
+def _links_on(base: Path, path: Path, names_from: Path, seen: set[str] | None = None) -> list[tuple[str, str]]:
+    """Every link passed on the way to `path`, as (name, target text): folders above it, the entry itself, and links that lead to links.
+    A link outside the workspace counts only when it leads to something in it; /var or an alias of the workspace itself says nothing about the work."""
+    seen, out = set() if seen is None else seen, []
+    inside = path.is_relative_to(base)
+    cur = base if inside else Path(path.anchor)
+    for part in path.relative_to(base).parts if inside else path.parts[1:]:
+        cur = cur / part
+        text = _link_text(cur)
+        if text is None or str(cur) in seen:
+            continue
+        seen.add(str(cur))
+        real = cur.resolve()
+        if cur.parent.resolve().is_relative_to(base) or (real != base and real.is_relative_to(base)):
+            out.append((os.path.relpath(cur, names_from).replace("\\", "/") if cur.is_relative_to(base) else str(cur), text))
+        out += _links_on(base, cur.parent / text.removeprefix("junction:").removeprefix("\\\\?\\"), names_from, seen)
+    return out
+
+
 def _tree_digest(base: Path, top: Path, seen: frozenset[Path] = frozenset()) -> str | None:
-    """Digest of a declared directory: every file in it, and every directory link with what it leads to. rglob does not enter directory
-    symlinks, so without this a link inside a deliverable could be pointed at other content unnoticed. None when a link leads outside the
-    workspace: that content cannot be covered, so the deliverable does not count as present."""
+    """Digest of a declared directory: every file in it, and every link as a link, with its target text and what it leads to, so a file
+    replaced by a link to the same content is a change. None when a link leads outside the workspace: that content cannot be covered, so
+    the deliverable does not count as present. A tree of plain files and folders keeps the digest it always had."""
     top_real = top.resolve()
     if top_real in seen:
         return "loop"
@@ -455,17 +485,27 @@ def _tree_digest(base: Path, top: Path, seen: frozenset[Path] = frozenset()) -> 
     h, links = hashlib.sha256(), []
     for q in sorted(top.rglob("*")):
         rel = str(q.relative_to(top)).replace("\\", "/").encode()
-        if q.is_file():
+        text = _link_text(q)  # before is_file(), which follows links
+        if text is not None:
+            links.append((rel, q, text))
+        elif q.is_file():
             h.update(rel)
             h.update(hashlib.sha256(q.read_bytes()).digest())
-        elif q.is_symlink():
-            links.append((rel, q))
-    for rel, q in links:
-        h.update(b"\0link\0" + rel + b"\0" + os.readlink(q).encode("utf-8", "surrogateescape") + b"\0")
-        target = q.resolve()
+        elif not q.is_dir():
+            h.update(b"\0special\0" + rel + b"\0")
+    for rel, q, text in links:
+        h.update(b"\0link\0" + rel + b"\0" + text.encode("utf-8", "surrogateescape") + b"\0")
+        try:
+            target = q.resolve()
+        except RuntimeError:  # links in a circle (Python before 3.13)
+            return None
         if not target.is_relative_to(base):
             return None
-        if target.is_dir():
+        for name, via in _links_on(base, q, top)[1:]:  # the first is q itself
+            h.update(b"\0via\0" + f"{name}\0{via}\0".encode("utf-8", "surrogateescape"))
+        if target.is_file():
+            h.update(b"file\0" + hashlib.sha256(target.read_bytes()).digest())
+        elif target.is_dir():
             inner = _tree_digest(base, target, seen)
             if inner is None:
                 return None
@@ -474,13 +514,17 @@ def _tree_digest(base: Path, top: Path, seen: frozenset[Path] = frozenset()) -> 
 
 
 def deliverable_digests(root: Path, deliverables: list[str]) -> dict[str, str | None]:
+    """The identity of each declared path: its content and, when a link leads to it, every such link. None: missing, or outside the workspace."""
     out: dict[str, str | None] = {}
     base = root.resolve()
     for d in deliverables:
-        p = (base / d).resolve()
         try:
-            p.relative_to(base)
-        except ValueError:
+            p = (base / d).resolve()
+            links = _links_on(base, base / d, base)
+        except RuntimeError:  # links in a circle (Python before 3.13)
+            out[d] = None
+            continue
+        if not p.is_relative_to(base):
             out[d] = None  # outside the workspace: never counted as present
             continue
         if p.is_file():
@@ -493,6 +537,8 @@ def deliverable_digests(root: Path, deliverables: list[str]) -> dict[str, str | 
             out[d] = _tree_digest(base, p)
         else:
             out[d] = None
+        if links and out[d] is not None:
+            out[d] = sha({"links": links, "type": "file" if p.is_file() else "directory", "content": out[d]})
     return out
 
 
@@ -1042,11 +1088,15 @@ def _abody(rec: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in rec.items() if k not in ("approval_sha", "hmac")}
 
 
-def record_approval(state: Path, root: Path, task: dict[str, Any], policy: dict[str, Any], by: str, note: str, accepted_unverified: bool) -> dict[str, Any]:
+def record_approval(state: Path, root: Path, task: dict[str, Any], policy: dict[str, Any], by: str, note: str, accepted_unverified: bool,
+                    expected_id: str | None = None) -> dict[str, Any]:
     """Record a human approval of the task's CURRENT state as an authority record: hashed, signed with the key when one
-    is configured, and appended to the seal log. The caller decides whether approving is allowed; this only records."""
+    is configured, and appended to the seal log. The caller decides whether approving is allowed; this only records.
+    expected_id: the task the person named; nothing is signed for another one."""
     from . import boundary
     tid = check_task_id(task["id"])
+    if expected_id is not None and tid != expected_id:
+        raise SystemExit(f"Nothing was approved: the approval is for task {expected_id}, but the task that was read is {tid}.")
     rec = {"schema": APPROVAL_SCHEMA, "task_id": tid, "status": "approved", "required_before_shared_state": True,
            "approved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "approved_by": by, "note": note,
            "accepted_unverified": bool(accepted_unverified), "binding": binding(state, root, task, policy),

@@ -31,7 +31,7 @@ def stats_main(argv):
         return report_main([])
     c = impact.config()
     for p in a.import_ledger:
-        n = impact.ingest_ledger(p)
+        n = impact.ingest_ledger(p, warn=True)
         if not any(x["path"] == p for x in c.setdefault("ledgers", [])):
             c["ledgers"].append({"path": p, "boundary": "taskrail_worker", "money": "modeled"})
         print(f"imported {n} new receipts from {p}", file=sys.stderr)

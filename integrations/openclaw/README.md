@@ -16,7 +16,7 @@ OpenClaw plugin is needed, because OpenClaw's own MCP client is enough.
 | OpenClaw **2026.12.16** | **Tested**: `openclaw mcp add` with live probe, `mcp doctor` ok, agent calling the tools end to end (evidence below). |
 | OpenClaw 2026.4.9 | Registration accepted; its `codex-cli` backend did not forward MCP tools to the agent (see `docs/OPENCLAW.md`). Not supported. |
 | Other versions | Untested. Any version whose MCP client supports stdio servers under `mcp.servers` should work. |
-| TaskRail | This repository. `taskrail --version` prints 0.2.1. The older 0.2.0 does not have everything on this page. |
+| TaskRail | This repository. `taskrail --version` prints 0.2.2. The older 0.2.0 does not have everything on this page. |
 | Python | 3.10+; standard library only. |
 
 ## 1. Install and set up (one command)

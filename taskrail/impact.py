@@ -19,9 +19,9 @@ Money kinds are never mixed: actual (cash billed), modeled (API list-price equiv
 """
 from __future__ import annotations
 
-import datetime as dt, hashlib, json, os, pathlib, secrets, tempfile, uuid
+import datetime as dt, hashlib, json, os, pathlib, secrets, sys, tempfile, uuid
 
-from . import redact, usagefile
+from . import ledgerio, redact, usagefile
 
 SCHEMA = "taskrail.impact.report/1"
 MONEY = ("actual", "modeled", "subscription")
@@ -70,7 +70,7 @@ def _read_json(path, default):
 
 
 def chash(obj):
-    keep = {k: v for k, v in obj.items() if k not in ("recorded_at", "revision")}
+    keep = {k: v for k, v in obj.items() if k not in ("recorded_at", "revision", "origin", "row")}
     return hashlib.sha256(json.dumps(keep, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -130,8 +130,17 @@ def receipts_path():
     return home() / "receipts.jsonl"
 
 
+USAGE_AMOUNTS = ("fresh", "cache_read", "cache_write", "output", "usd", "calls", "unreported")
+
+
+def _plausible(v, field):
+    """An amount that one row can have (or none given): the ledger's own rule, with a bound no real row reaches (tokens, dollars)."""
+    return v is None or not ledgerio._bad_amounts({"usd": v}) and v <= (1e6 if field == "usd" else 1e12)
+
+
 def load_receipts():
-    """Current state: newest revision per receipt_id; withdrawn ids removed. Torn or malformed lines are skipped."""
+    """Current state: newest revision per receipt_id; withdrawn ids removed. Torn or malformed lines are skipped,
+    and so are usage receipts with impossible amounts, which earlier versions could import."""
     cur = {}
     p = receipts_path()
     if not p.exists():
@@ -139,10 +148,10 @@ def load_receipts():
     for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             r = json.loads(line)
-        except ValueError:
+        except (ValueError, RecursionError):
             continue
-        rid = r.get("receipt_id")
-        if not rid:
+        rid = r.get("receipt_id") if isinstance(r, dict) else None
+        if not rid or r.get("kind") == "usage" and not all(_plausible(r.get(k), k) for k in USAGE_AMOUNTS):
             continue
         if r.get("kind") == "withdraw":
             cur.pop(rid, None)
@@ -179,34 +188,50 @@ def _day(ts):
     return str(ts)[:10]
 
 
-def ingest_ledger(path, boundary="taskrail_worker", money="modeled"):
-    """Import settled rows of a TaskRail spend ledger as usage receipts. Idempotent; the row id is the identity, so the same
-    ledger imported on two machines is counted once. Rows imported into a shared ledger (imported_from) keep their id."""
-    n = 0
+def ingest_ledger(path, boundary="taskrail_worker", money="modeled", warn=False):
+    """Import settled rows of a TaskRail spend ledger as usage receipts. Idempotent. A receipt belongs to its ledger (`origin`, a hash
+    of the ledger's first row, so a copy on another machine or path is the same ledger) and to the row id. A row id is counted once
+    over all ledgers: the same row in a second ledger adds nothing, and only the ledger it came from can revise it."""
+    n = refused = 0
     p = pathlib.Path(os.path.expanduser(path))
-    if not p.exists():
+    rows, bad = ledgerio.read_ledger(p, record=False)  # somebody else's file perhaps: nothing is written next to it
+    if not rows:
         return 0
-    cur = load_receipts()
-    rows = []
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        try:
-            rows.append(json.loads(line))
-        except ValueError:
-            continue
-    for r in usagefile.corrected([r for r in rows if isinstance(r, dict)]):
+    origin = hashlib.sha256(json.dumps(rows[0], sort_keys=True).encode()).hexdigest()[:24]
+    known = {r.get("row") or r["receipt_id"]: r for r in load_receipts().values() if r.get("kind") == "usage"}  # before origins the id was the row key
+    for r in usagefile.corrected(rows):
         if r.get("kind") != "settle" or not r.get("id"):
             continue
-        u = {"receipt_id": rid("ledger", r["id"]), "kind": "usage", "day": _day(r.get("ts") or r.get("date") or ""),
+        try:
+            day = dt.date.fromisoformat(_day(r.get("ts") or r.get("date") or "")).isoformat()
+        except (ValueError, OverflowError, OSError):
+            day = None
+        if not day or not all(_plausible(r.get(k), k) for k in ledgerio.AMOUNT_FIELDS):
+            refused += 1
+            continue
+        row = rid("ledger", r["id"])
+        old = known.get(row)
+        u = {"receipt_id": old["receipt_id"] if old else rid("ledger", origin, r["id"]), "kind": "usage", "day": day,
              "boundary": boundary, "money": money, "model": r.get("model", ""), "fresh": max(0, (r.get("in") or 0) - (r.get("cached") or 0) - (r.get("cache_write") or 0)),
              "cache_read": r.get("cached") or 0, "cache_write": r.get("cache_write") or 0, "output": r.get("out") or 0,
              "usd": round(float(r.get("usd") or 0), 6), "calls": r.get("requests") or 1, "failed": (r.get("exit") or 0) != 0}
         if r.get("usage") in ("unknown", "partial") or str(u["model"]).startswith("cli:") and r.get("usage") is None and not (r.get("in") or r.get("out")):
             u["unreported"] = u["calls"]  # zeros here mean that no count was given
-        old = cur.get(u["receipt_id"])
-        if old and chash(old) == chash(u):
+        same = old and chash(old) == chash(u)
+        if same and old.get("origin"):
             continue
-        if record(u):
+        if old and not same and old.get("origin") != origin:  # another ledger's row, or a receipt from before origins that this row does not match
+            refused += 1
+            continue
+        u.update(origin=origin, row=row)
+        if same:  # a receipt from before origins: it keeps its id and revision and only gets its origin
+            _append(receipts_path(), {**old, "origin": origin, "row": row})
+        elif record(u):
             n += 1
+        known[row] = u
+    if warn and (bad or refused):
+        print(f"warning: {len(bad) + refused} row(s) of {p.name} not imported: malformed, impossible amounts or date, or in conflict with a receipt "
+              "from another ledger", file=sys.stderr)
     return n
 
 

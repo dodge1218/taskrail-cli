@@ -10,7 +10,8 @@ import contextlib, json, os, re, shutil, stat, sys, time, unicodedata
 from pathlib import Path
 from typing import Any
 
-from . import verify
+from . import safedir, verify
+from .safedir import Spot
 
 MAX_FILES, MAX_MB = 10_000, 256  # TASKRAIL_COPY_MAX_FILES / TASKRAIL_COPY_MAX_MB; larger projects take turns
 _NOISE = verify.UNBOUND_DIRS - {".git"}
@@ -209,18 +210,13 @@ def discarded(copy: Path, before: dict[str, tuple], declared: list[str]) -> list
 
 
 # ---------------------------------------------------------------- delivery
-def _move(src: Path, dst: Path) -> None:
-    """Move without replacing anything. Windows: another program (a virus scanner) may hold the file for a moment."""
+def _move(src: Spot, dst: Spot) -> None:
+    """Move without replacing anything and through no link (safedir.py). Windows: another program (a virus scanner) may hold the file for a moment."""
     end = time.monotonic() + 3
     while True:
         try:
-            if os.name != "nt" and src.is_file():
-                os.link(src, dst)  # fails when something is there; rename would replace it
-                src.unlink()
-            else:
-                if os.path.lexists(dst):
-                    raise FileExistsError(f"{dst.name} exists")
-                os.rename(src, dst)
+            with safedir.hold(src) as a, safedir.hold(dst) as b:
+                safedir.move(a, src.name, b, dst.name)
             return
         except PermissionError:
             if os.name != "nt" or time.monotonic() > end:
@@ -250,16 +246,14 @@ def deliver(root: Path, place: Path, base: dict[str, str | None], record) -> tup
     (place / "old").mkdir(exist_ok=True)
     try:
         for i, d in enumerate(todo):
-            target = root / d
+            target, old = Spot(root, d), Spot(place, f"old/{i}")
             if plan["had"][i]:
-                _still_straight(root, d)
-                _move(target, place / "old" / str(i))
+                _move(target, old)
                 if verify.deliverable_digests(place / "old", [str(i)])[str(i)] != base[d]:
                     raise FileExistsError(f"{d} changed at the last moment")
-            _still_straight(root, d)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            _still_straight(root, d)
-            _move(copy / d, target)
+            with safedir.hold(target, make=True):
+                pass
+            _move(Spot(copy, d), target)
     except OSError as exc:
         plan["left"] = undo(root, place, plan)
         record(plan)
@@ -274,17 +268,12 @@ def kept(place: Path, plan: dict[str, Any]) -> str:
             "make the path a normal, writable one, or move the earlier contents where you want them")
 
 
-def _still_straight(root: Path, d: str) -> None:
-    """Directly before each move. Another program of the same user could still win the moment in between on purpose (docs/TRUST_BOUNDARY.md)."""
-    if not _straight(root, d):
-        raise FileExistsError(f"{d} or a folder above it was replaced by a link")
-
-
-def _same(a: Path, b: Path) -> bool:
-    try:
-        return a.is_file() and os.path.samefile(a, b)
-    except OSError:
-        return False
+def _drop_second(keep: Spot, drop: Spot) -> None:
+    """One file under two names: remove the second name."""
+    with contextlib.suppress(FileNotFoundError), safedir.hold(drop) as b, safedir.hold(keep) as a:
+        x, y = a.stat(keep.name), b.stat(drop.name)
+        if x and y and stat.S_ISREG(x.st_mode) and os.path.samestat(x, y):
+            b.unlink(drop.name)
 
 
 def undo(root: Path, place: Path, plan: dict[str, Any]) -> list[str]:
@@ -292,21 +281,17 @@ def undo(root: Path, place: Path, plan: dict[str, Any]) -> list[str]:
     in the middle: one file under two names is a move that was cut off. What somebody else wrote there meanwhile stays."""
     left = []
     for i, d in reversed(list(enumerate(plan["items"]))):
-        target, old, mine = root / d, place / "old" / str(i), place / "project" / d
+        target, old, mine = Spot(root, d), Spot(place, f"old/{i}"), Spot(place / "project", d)
         try:
-            _still_straight(root, d)
-            if _same(mine, target):
-                target.unlink()
-            if _same(old, target):
-                old.unlink()
+            _drop_second(mine, target)
+            _drop_second(target, old)
             if not os.path.lexists(mine) and os.path.lexists(target) and verify.deliverable_digests(root, [d])[d] == plan["new"][i]:
-                mine.parent.mkdir(parents=True, exist_ok=True)
-                _still_straight(root, d)
+                with safedir.hold(mine, make=True):
+                    pass
                 _move(target, mine)
             if os.path.lexists(old):
                 if os.path.lexists(target):
                     raise FileExistsError(d)
-                _still_straight(root, d)
                 _move(old, target)
         except OSError:
             left.append(d)

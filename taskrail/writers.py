@@ -184,9 +184,8 @@ def _end_orphan(claim: dict[str, Any]) -> None:
     if claim.get("host") != platform.node() or not pid or not _process_alive(pid, claim.get("worker_started")):
         return
     if os.name == "nt":
-        import subprocess
-        with contextlib.suppress(OSError, subprocess.SubprocessError):
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True, timeout=20, creationflags=0x08000000)
+        from .proctree import taskkill
+        taskkill(pid)
     else:
         import signal
         with contextlib.suppress(OSError):

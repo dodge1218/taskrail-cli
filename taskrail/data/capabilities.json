@@ -1,6 +1,6 @@
 {
  "registry_version": "2026-12-21",
- "taskrail_version": "0.2.1",
+ "taskrail_version": "0.2.2",
  "note": "The one authoritative list of what this installed version supports. Skills, README and `taskrail help` are checked against it by tests/test_skillpack_sync.py.",
  "commands": [
   {

@@ -20,7 +20,7 @@ Make it your first step: the worker reads the files, so do not read them yoursel
 **If it returns a numbered list**, nothing has started. Show the list unchanged with its `taskrail authorize --request ...` line
 and end your turn. Do not ask with another tool. After the answer: `taskrail_do` with only `task_id`.
 - A no you hear in the chat ("everything except 4"): first `taskrail__taskrail_permission` with `request` and `refuse: [4]`.
-- A yes to a worker or check counts only from the user's own prompt or terminal. You cannot pass it on.
+- A yes to a worker or check counts only from the user's own terminal. You cannot pass it on.
 - Leave refused items out, do not work around them, name them in your report. `CANNOT BE BLOCKED`: respecting a no is up to you.
 
 **If the check still fails**, call it again with `task_id` and `instructions` (what is still wrong), while budget is left and the

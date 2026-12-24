@@ -52,7 +52,7 @@ Use this when the user asks for work to be done through TaskRail. It needs no ro
 3. If TaskRail refuses, read why. An approved command under the wrong argument: call it correctly. Permission missing: over
    MCP call `taskrail_permission` once; it makes one numbered list, and the user may answer "all except 4". Show the list
    unchanged, record a no from the chat with `request` and `refuse`, go on with the allowed items and report what was left out.
-   A yes counts only from the user's own prompt or terminal. Never run `taskrail authorize` yourself. Budget used up or an approved file
+   A yes counts only from the user's own terminal. Never run `taskrail authorize` yourself. Budget used up or an approved file
    changed: stop and report. Do not do the work without TaskRail unless the user agrees.
 4. If the proof fails, give the worker every reason it lists, at once, run it again on the same task, then make the proof again,
    while the budget and the user's limit on attempts allow it. Never change the check. If you write a check, let it print every

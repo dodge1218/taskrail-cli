@@ -5,7 +5,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from taskrail import authorization, consent, mcp_server  # noqa: E402
-from tests.test_consent import Case, ELICIT  # noqa: E402
+from tests.test_consent import Case  # noqa: E402
 
 NEEDS_FIX = "import pathlib, sys\nt = pathlib.Path('worker.txt').read_text(encoding='utf-8') if pathlib.Path('worker.txt').exists() else ''\nprint('bad order: empty') if 'correction' not in t else None\nsys.exit('bad order: empty' if 'correction' not in t else 0)\n"
 
@@ -80,20 +80,6 @@ class Do(Case):
         text = self.do(ask_first=True)[1]
         self.assertIn("Nothing has started", text); self.assertEqual(self.ran(), [])
         self.assertIn("Verification: verified", self.do(task_id=text.split("for task ")[1].split(":")[0])[1])
-
-    def test_the_clients_own_prompt_answers_inside_the_call(self):
-        self.known()
-        p = subprocess.Popen([sys.executable, "-m", "taskrail.mcp_server"], cwd=self.p, env=self.env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
-        def send(m): p.stdin.write(json.dumps({"jsonrpc": "2.0", **m}) + "\n"); p.stdin.flush()
-        try:
-            send({"id": 0, "method": "initialize", "params": ELICIT}); p.stdout.readline()
-            send({"id": 1, "method": "tools/call", "params": {"name": "taskrail_do", "arguments": {"goal": "g", "check_command": [self.check], "deliverable": ["worker.txt"], "max_minutes": 1}}})
-            q = json.loads(p.stdout.readline()); self.assertEqual(q["method"], "elicitation/create"); self.assertEqual(self.ran(), [])
-            send({"id": q["id"], "result": {"action": "accept", "content": {"answer": "all"}}})
-            r = json.loads(p.stdout.readline())["result"]
-        finally:
-            p.stdin.close(); p.wait(30); p.stdout.close()
-        self.assertFalse(r["isError"], r); self.assertIn("Verification: verified", r["content"][0]["text"]); self.assertEqual(len(self.ran()), 1)
 
     def test_a_failed_check_goes_back_to_the_worker_once_with_its_reason(self):
         (self.d / "check.py").write_text(NEEDS_FIX, encoding="utf-8")

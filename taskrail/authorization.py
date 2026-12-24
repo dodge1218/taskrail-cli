@@ -17,6 +17,7 @@ import os
 import re
 import shlex
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -190,6 +191,9 @@ def stored(root) -> tuple[dict, str]:
         raise SystemExit("Not authorized: the permission file is damaged. " + HOW + "taskrail authorize --help")
     if rec.get("project") != _project(root):
         raise SystemExit("Not authorized: the permission belongs to another project folder. " + HOW + "taskrail authorize --help")
+    for a in rec.get("answers", {}).values():
+        if a.get("by") == "in the client's own prompt":  # 0.2.1 took a yes over the MCP connection, where the program at the other end could give it to itself
+            a["grant"] = None
     return rec, hashlib.sha256(raw).hexdigest()
 
 
@@ -217,9 +221,9 @@ _CHOSEN: dict = {}  # task id: the permission worker_command() used, for begin()
 _AGENT: dict = {}  # task id: the approved OpenClaw agent call it started, for close_agent()
 
 
-def begin(root, task: dict, command: str | None, copy=None) -> str | None:
+def begin(root, task: dict, command: str | None, copy=None, hold: Hold | None = None) -> str | None:
     """Last step before an agent's worker starts (command None: the worker agent). Returns the one permission this start rests on. If it is for
-    one start, it is used up here, once, also when two runs ask at the same moment."""
+    one start, it is used up here, once, also when two runs ask at the same moment. hold: keeps the approved files as they are until it is released."""
     if not from_agent():
         return None
     found, digest = sources(root, task.get("id"))
@@ -229,6 +233,8 @@ def begin(root, task: dict, command: str | None, copy=None) -> str | None:
             raise SystemExit(USED if any(x.get("used") for x in found) else GONE)
     else:
         s = _allowed(root, task["execution"]["budget"], command, task.get("id"), copy=copy)
+    if hold:
+        hold.take(root, copy, s["files"].get(WORKER if command is None else command, {}))
     _still(root, digest, task.get("id"), s["source"])
     if s.get("one_start"):
         try:
@@ -268,6 +274,86 @@ def _unchanged(rec: dict, name: str) -> None:
                              + "name the worker, command or check again with taskrail authorize, or run setup-openclaw again")
 
 
+class Hold:
+    """The approved files stay the ones that were compared, from the comparison until release() or the end of this object.
+    Windows: each file is kept open so that nobody can write, replace, rename or delete it, or rename a folder above it.
+    POSIX has no such lock. There a script is refused if another user could change it, or any folder or link on the way to it."""
+
+    def __init__(self) -> None:
+        self.open: list = []
+
+    def take(self, root, copy, files: dict) -> None:
+        for f, digest in files.items():
+            for p in filter(None, (f, _in_copy(root, copy, f))):  # an absolute path starts the original, a relative one the copy
+                try:
+                    if os.name == "nt":
+                        self.open.append(_open_locked(p))
+                        same = hashlib.sha256(self.open[-1].read()).hexdigest() == digest
+                    else:
+                        data = Path(p).read_bytes()
+                        where = None if data[:4] in BINARY else _others_can_change(p)
+                        if where:
+                            raise SystemExit(f"Not authorized: other users can change {where}, so {p} may not stay what the user approved. Nothing was started. "
+                                             "The user can take that right away (chmod go-w, or chown), or keep the script in a folder of their own.")
+                        same = _digest(p) == digest  # read after the look at the rights
+                except OSError as exc:
+                    raise SystemExit(f"Not authorized: {p} cannot be kept unchanged while it runs ({exc.strerror or type(exc).__name__}). Nothing was started; "
+                                     "close the program that is writing to it, then run the task again.") from None
+                if not same:
+                    raise SystemExit(f"Not authorized: {p} changed since the user approved it. Nothing was started. " + HOW + "allow it again with taskrail authorize")
+
+    def release(self) -> None:
+        while self.open:
+            self.open.pop().close()
+
+    __del__ = release
+
+
+# ELF and Mach-O. A compiled program is not refused for its place: the libraries beside it were never recorded either
+BINARY = {b"\x7fELF", b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"}
+
+
+def _open_locked(path):
+    """Windows: open for reading while others may only read. Fails if somebody has it open for writing."""
+    import ctypes, msvcrt
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateFileW.restype = wintypes.HANDLE
+    k.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    h = k.CreateFileW(str(path), 0x80000000, 1, None, 3, 0x80, None)  # GENERIC_READ, FILE_SHARE_READ only, OPEN_EXISTING
+    if h == wintypes.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    return os.fdopen(msvcrt.open_osfhandle(h, os.O_RDONLY | os.O_BINARY), "rb")
+
+
+def _others_can_change(path) -> str | None:
+    """POSIX: the first file, folder or link on the way to `path` that a user other than this one and root could change or replace."""
+    import grp, pwd
+    me, trusted = os.geteuid(), {0, *([80] if sys.platform == "darwin" else [])}  # macOS: the group admin can become root anyway
+    try:  # the private group many systems give each user
+        user, group = pwd.getpwuid(me), grp.getgrgid(pwd.getpwuid(me).pw_gid)
+        if group.gr_name == user.pw_name and not set(group.gr_mem) - {user.pw_name}:
+            trusted.add(group.gr_gid)
+    except KeyError:
+        pass
+    todo, seen = [os.path.abspath(path)], set()
+    while todo:
+        p = todo.pop()
+        if p in seen:
+            continue
+        seen.add(p)
+        st = os.lstat(p)
+        if st.st_uid not in (0, me):
+            return p
+        if stat.S_ISLNK(st.st_mode):
+            todo.append(os.path.join(os.path.dirname(p), os.readlink(p)))  # not normalised: ".." counts from where a link leads
+        elif not (stat.S_ISDIR(st.st_mode) and st.st_mode & stat.S_ISVTX) and (st.st_mode & 0o002 or st.st_mode & 0o020 and st.st_gid not in trusted):
+            return p  # in a sticky folder such as /tmp nobody can replace what belongs to somebody else
+        if os.path.dirname(p) != p:
+            todo.append(os.path.dirname(p))
+    return None
+
+
 def require_same_files(root, copy, command: str, task_id=None) -> None:
     """For a worker in a private copy of the project: the approved script it will start there is the approved one."""
     _first([s for s in sources(root, task_id)[0] if command in s["commands"]], lambda s: _same_files(root, copy, s["files"].get(command, {})))
@@ -275,11 +361,18 @@ def require_same_files(root, copy, command: str, task_id=None) -> None:
 
 def _same_files(root, copy, files: dict) -> None:
     for f, digest in files.items():
+        p = _in_copy(root, copy, f)
+        if p and _digest(p) != digest:
+            raise SystemExit(f"Not authorized: {f} changed since the project was copied. Nothing was started; run the task again.")
+
+
+def _in_copy(root, copy, f: str) -> Path | None:
+    """Where the private copy of the project has this file; None if there is no copy or the file is not in the project."""
+    if copy and os.path.realpath(copy) != os.path.realpath(root):
         for base in {os.path.abspath(root), os.path.realpath(root)}:
             if os.path.normcase(f).startswith(os.path.normcase(base).rstrip(os.sep) + os.sep):  # by the name it is started with, as the worker will
-                if _digest(Path(copy) / os.path.relpath(f, base)) != digest:
-                    raise SystemExit(f"Not authorized: {f} changed since the project was copied. Nothing was started; run the task again.")
-                break
+                return Path(copy) / os.path.relpath(f, base)
+    return None
 
 
 def _budget(rec: dict, task: dict) -> None:
@@ -315,8 +408,7 @@ def _allowed(root, budget: dict, command: str, task_id=None, source=None, copy=N
     def fit(s):
         _unchanged(s, command)
         _budget(s, {"execution": {"budget": budget}})
-        if copy and os.path.realpath(copy) != os.path.realpath(root):
-            _same_files(root, copy, s["files"].get(command, {}))
+        _same_files(root, copy, s["files"].get(command, {}))
     s = _first(fits, fit)
     _still(root, digest, task_id, s["source"])
     return s
@@ -345,17 +437,20 @@ def _still(root, digest: str, task_id, source: str) -> dict:
     raise SystemExit("Not authorized: the permission has expired. " + HOW + "taskrail authorize --help")
 
 
-def require_check(root, command, task_id=None) -> None:
-    """The same for checks: an unlisted check would be a way to run any command."""
+def require_check(root, command, task_id=None) -> Hold | None:
+    """The same for checks: an unlisted check would be a way to run any command. The caller keeps the result until the check has ended."""
     if not from_agent():
-        return
+        return None
     found, digest = sources(root, task_id)
     refused(found[0], command, f"this check, so it was not run: {command}")
     fits = [s for s in found if command in s["checks"]]
     if not fits:
         raise SystemExit(f"Not authorized: this check is not one the user approved; it was not run: {command}\n" + HOW + "taskrail authorize --check \"...\" (exactly this text)")
     s = _first(fits, lambda s: _unchanged(s, command))
+    hold = Hold()
+    hold.take(root, None, s["files"].get(command, {}))
     _still(root, digest, task_id, s["source"])
+    return hold
 
 
 def last_words(rec: dict, task_id) -> dict[str, bool]:
@@ -539,11 +634,13 @@ def launch() -> int:
     """Started by the hardware queue when it is this run's turn."""
     p = json.loads(sys.argv[1])
     from .shell import shell_argv
+    hold = Hold()  # until the worker has ended (Windows)
     try:
         argv, shell, _ = shell_argv(p["command"])
         if p["agent"]:
             project = p.get("project") or Path.cwd()  # the worker may start in a private copy of it
-            _allowed(project, p["budget"], p["command"], p.get("task"), source=p.get("source"), copy=Path.cwd())
+            s = _allowed(project, p["budget"], p["command"], p.get("task"), source=p.get("source"), copy=Path.cwd())
+            hold.take(project, Path.cwd(), s["files"].get(p["command"], {}))
         from .cli import pid_alive
         from .proctree import started
         if not pid_alive(p["runner"]) or started(p["runner"]) != p["started"]:  # gone, or its number now belongs to another process
@@ -556,7 +653,10 @@ def launch() -> int:
             if hasattr(signal, s):
                 signal.signal(getattr(signal, s), signal.SIG_DFL)
         os.execvp(argv[0], argv)
-    return subprocess.call(argv, shell=shell)
+    try:
+        return subprocess.call(argv, shell=shell)
+    finally:
+        hold.release()
 
 
 def _mark(rec: dict, entry: str) -> str:
@@ -726,6 +826,7 @@ def main() -> int:
     """Started by TaskRail as the worker process: build the approved call again from the permission file and run it with token counting."""
     from . import usage_wrap
     text = Path(sys.argv[1]).read_text(encoding="utf-8")
+    hold = Hold()
     try:
         rec = _still(Path.cwd(), *sys.argv[2:5])
         argv = worker_argv(Path.cwd(), text + told(Path.cwd(), sys.argv[3]), rec)
@@ -734,8 +835,12 @@ def main() -> int:
             if _short(_launcher(argv)) != sys.argv[6]:
                 raise SystemExit("The approved worker changed after its sandbox was looked at. Nothing was started.")
             argv = on_agent(argv, sys.argv[5])
+        hold.take(Path.cwd(), None, rec["files"].get(WORKER, {}))
         _still(Path.cwd(), *sys.argv[2:5])  # the run may have waited for its turn
     except SystemExit as exc:
         _refuse(exc)
-    return usage_wrap.main(["--format", "openclaw", "--", *argv])
+    try:
+        return usage_wrap.main(["--format", "openclaw", "--", *argv])
+    finally:
+        hold.release()
 

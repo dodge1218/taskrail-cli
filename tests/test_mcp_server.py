@@ -100,7 +100,7 @@ class TaskRailMcpServerTest(unittest.TestCase):
         self.assertEqual(initialize["result"]["protocolVersion"], "2025-06-18")
         self.assertEqual(initialize["result"]["capabilities"], {"tools": {}})
         self.assertEqual(initialize["result"]["serverInfo"]["name"], "taskrail")
-        self.assertEqual(initialize["result"]["serverInfo"]["version"], "0.2.1")
+        self.assertEqual(initialize["result"]["serverInfo"]["version"], "0.2.2")
 
         self.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
 

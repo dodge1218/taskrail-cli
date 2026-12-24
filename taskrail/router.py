@@ -27,7 +27,7 @@ import argparse, datetime, hashlib, http.client, json, os, pathlib, re, subproce
 
 from . import guarded, money, oai_messages, redact, routerconfig, usagefile
 from .shell import find_bash
-from .ledgerio import LedgerUnreliable, append_line, read_ledger, require_reliable  # noqa: F401  (append_line re-exported)
+from .ledgerio import LedgerUnreliable, append_line, check_history, read_ledger, require_reliable  # noqa: F401  (append_line re-exported)
 
 TOOLS = [
     {"type": "function", "name": "list_dir", "description": "List files in a directory (relative to root).",
@@ -53,12 +53,13 @@ GUARDED_PROMPT = (" When you already know several shell commands you will run in
 # for the built-in file tool, NOT a sandbox: use OS permissions and a credential-free workspace for untrusted workers.
 _BACKUP = r"(\.(bak|old|orig|save|swp|backup|copy|\d+))*~?$"  # an editor's or a careful person's copy of a secret is a secret
 _DATA_EXT = r"\.(json|ya?ml|toml|ini|cfg|csv|txt)"  # credentials.py and secrets.py are ordinary source files
-DENY_PATH = re.compile(r"(^|[\\/])(\.secrets|\.git|\.ssh|\.aws|\.gnupg)([\\/]|$)|(^|[\\/])\.env(rc)?([._-][^\\/]*)?~?$|\.env" + _BACKUP +
+DENY_PATH = re.compile(r"(^|[\\/])(\.secrets|\.git|\.ssh|\.aws|\.gnupg|ledger-checkpoints)([\\/]|$)|(^|[\\/])\.env(rc)?([._-][^\\/]*)?~?$|\.env" + _BACKUP +
                        r"|(^|[\\/])(id_(rsa|dsa|ed25519|ecdsa)(_sk)?|auth\.json|[._](netrc|npmrc|pypirc|git-credentials|pgpass)"
                        r"|credentials([_-][\w-]*)?(" + _DATA_EXT + r")?|(client_)?secrets?([_-][\w-]*)?" + _DATA_EXT + ")" + _BACKUP +
                        r"|\.(pem|key|p12|pfx)" + _BACKUP, re.I)
 MAX_READ_BYTES = 2_000_000
-DENY_CMD = re.compile(r"\.secrets|\bcodex\b|git\s+push|rm\s+-rf\s+[/~]|curl\s+.*(-d|--data|-F|--upload)|wget\s+--post", re.I)
+DENY_CMD = re.compile(r"\.secrets|\bcodex\b|git\s+push|rm\s+-rf\s+[/~]|curl\s+.*(-d|--data|-F|--upload)|wget\s+--post"
+                      r"|ledger-checkpoints|\bledgerio\b.*\baccept\b", re.I)  # the owner's decision about the ledger; a denylist, not a boundary
 CLIP = 6000
 ACCEPT_TIMEOUT_S = 900  # --accept-cmd; the same default as the `tests` verification profile
 SYSTEM_PROMPT = ("You are a careful engineering agent working in a local project. Use the tools to inspect, change and "
@@ -212,12 +213,14 @@ class Agent:
         return max(self.usd(inp, 0, out), self.usd(inp, 0, out, write=inp) if writes else 0.0) + self.searches_allowed() * WEB_SEARCH_USD
 
     def check(self, est_tokens):
+        limit = self.acct.get("limit", "none")
         try:
-            haircut = require_reliable(self.log, free=self.free)  # paid calls stop if the ledger has unreviewed malformed records
+            haircut = require_reliable(self.log, free=self.free, history=False)  # paid calls stop if the ledger has unreviewed malformed records
+            if limit != "none":  # the limit is counted from the ledger (also a free account's: above it calls may cost money), so no row may be lost
+                check_history(self.log)
         except LedgerUnreliable as ex:
             raise OverflowError(str(ex))
         today = datetime.datetime.now(datetime.timezone.utc).date()  # ledger rows are dated in UTC
-        limit = self.acct.get("limit", "none")
         if limit == "none":
             return
         if limit == "daily_token_cap":

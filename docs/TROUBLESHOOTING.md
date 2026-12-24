@@ -9,6 +9,7 @@
 | task shows `interrupted` | the previous runner died (kill, reboot). Check the worker pid in the checkpoint, then `taskrail run` again |
 | `task ... is already running` | a live runner owns the task; wait for it or stop it |
 | paid calls blocked: ledger unreliable | a ledger has a torn or malformed record; see the `*.quarantine.jsonl` file, then `python -m taskrail.ledgerio accept LEDGER --note "..." --haircut-usd N` |
+| ledger is shorter than before, or has changed in its earlier part | rows that TaskRail had seen are gone, also after you deleted or rotated the file yourself. Restore it, or look at the provider's usage page and run the same `accept` with the missing dollars; then start the router again |
 | `The 'MODEL' model is not supported when using Codex with a ChatGPT account` | the CLI's default model is not available to that login; add `-m <supported model>` to the lane's `cmd` |
 | resource report says `Data quality: partial` | something is estimated or unavailable (see the lines under it); it is never silently exact |
 | footer shows `Weekly allowance: unavailable` | the provider exposes no allowance telemetry for that lane; nothing is guessed |

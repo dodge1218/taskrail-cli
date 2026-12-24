@@ -12,7 +12,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import secrets
+import stat
 import sys
 import time
 from collections import Counter, defaultdict
@@ -51,6 +54,33 @@ def _disp(name: str) -> str:
 SAFE_NAME = re.compile(r"^[A-Za-z0-9_.:\-]{1,64}$")
 MAX_LINE_BYTES = 8 * 1024 * 1024   # a single transcript record larger than this is skipped, not parsed
 MAX_TOKENS_FIELD = 10**10          # a per-call token count above this is treated as corrupt (0), never trusted
+MAX_ROW_USD = 10**9                # a spend row above this is treated as malformed
+# totals for one audit, far above real histories; a run that reaches one stops reading and says so in the report. Change with --limit.
+LIMITS = {"files": 200_000, "bytes": 1 << 40, "records": 500_000_000, "calls": 20_000_000}  # calls: retained model and tool calls
+
+
+class Budget:
+    """What one audit has read and what it had to leave out."""
+
+    def __init__(self, limits=None):
+        self.limits, self.used, self.hit = {**LIMITS, **(limits or {})}, Counter(), []
+        self.links = self.unreadable = self.oversized = 0
+
+    def take(self, what: str, n: int = 1) -> bool:
+        if self.used[what] + n > self.limits[what]:
+            if what not in self.hit:
+                self.hit.append(what)
+            return False
+        self.used[what] += n
+        return True
+
+    def full(self) -> bool:
+        """Stop reading. The files limit only ends the search: the files found before it are still read."""
+        return any(k != "files" for k in self.hit)
+
+    def report(self) -> dict:
+        return {"partial": bool(self.hit or self.unreadable), "limits_reached": {k: self.limits[k] for k in self.hit}, "links_skipped": self.links,
+                "unreadable_skipped": self.unreadable, "oversized_records_skipped": self.oversized}
 
 
 def _int(v):
@@ -78,12 +108,60 @@ def _h(s: str) -> str:
     return hashlib.sha256(s.encode("utf8", "replace")).hexdigest()[:12]
 
 
+def _key(s: str) -> str:
+    """An id from a log as a dictionary key: a very long one is kept as its hash."""
+    return s if len(s) <= 256 else "long:" + _h(s)
+
+
+def _is_link(st) -> bool:
+    """A symbolic link, a Windows junction or another name surrogate (lstat result). Cloud-storage placeholders are not links."""
+    return stat.S_ISLNK(st.st_mode) or bool(getattr(st, "st_reparse_tag", 0) & 0x20000000)
+
+
+class NotRegular(OSError):
+    """The path is a link, goes through one, or is not a regular file. It was not read."""
+
+
+def _open_regular(path):
+    """Open for reading without following a link. `path` lies below a folder whose own links are already resolved."""
+    st = os.lstat(path)
+    if _is_link(st) or not stat.S_ISREG(st.st_mode):
+        raise NotRegular("not a regular file")
+    f = os.fdopen(os.open(path, os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)), "rb")
+    try:  # what was opened, and that no folder on the way became a link meanwhile
+        st = os.fstat(f.fileno())
+        if (not stat.S_ISREG(st.st_mode) or os.path.normcase(os.path.realpath(path)) != os.path.normcase(path)
+                or (os.name != "nt" and not os.path.samestat(st, os.lstat(path)))):
+            raise NotRegular("not a regular file")
+    except BaseException:
+        f.close()
+        raise
+    return f
+
+
+def _lines(f, budget):
+    """The records of an open file, each at most MAX_LINE_BYTES; a longer one is dropped in small pieces, never held in memory."""
+    while not budget.full():
+        raw = f.readline(MAX_LINE_BYTES + 1)
+        if not raw or not budget.take("bytes", len(raw)) or not budget.take("records"):
+            return
+        if len(raw) <= MAX_LINE_BYTES:
+            yield raw
+            continue
+        budget.oversized += 1
+        while raw and not raw.endswith(b"\n"):
+            raw = f.readline(1 << 16)
+            if not budget.take("bytes", len(raw)):
+                return
+
+
 def _ts(v) -> float:
     if not isinstance(v, str) or len(v) < 19:
         return 0.0
     try:
         import datetime as dt
-        return dt.datetime.fromisoformat(v.replace("Z", "+00:00")).timestamp()
+        t = dt.datetime.fromisoformat(v.replace("Z", "+00:00")).timestamp()
+        return t if 0 < t < 4102444800 else 0.0  # before 1970 or after 2099: no real record, and some systems cannot turn it back into a date
     except Exception:
         return 0.0
 
@@ -169,13 +247,15 @@ class FileData(dict):
     """source, role, session, calls[], tools[], span/active/idle seconds, tags[], bytes."""
 
 
-def parse_file(path: Path, source: str, role: str, session: str, tags: dict[str, list[bytes]]) -> FileData:
+def parse_file(f, source: str, role: str, session: str, tags: dict[str, list[bytes]], budget: Budget) -> FileData:
+    """f: the open transcript."""
     fd = FileData(source=source, role=role, session=session, calls=[], tools=[], span=0.0, active=0.0, idle=0.0,
-                  tags=[], bytes=path.stat().st_size, dup_records=0, no_usage=0, schema=SCHEMA)
+                  tags=[], bytes=0, dup_records=0, no_usage=0, schema=SCHEMA)
     found = set()
+    size, records, oversized = budget.used["bytes"], budget.used["records"], budget.oversized
     parse = _parse_claude if source == "claude" else _parse_codex
-    with open(path, "rb") as f:
-        parse(f, fd, tags, found)
+    parse(f, fd, tags, found, budget)
+    fd["bytes"], fd["records"], fd["oversized"] = budget.used["bytes"] - size, budget.used["records"] - records, budget.oversized - oversized
     fd["tags"] = sorted(found)
     return fd
 
@@ -195,16 +275,13 @@ def _tick(fd, state, t):
     fd["span"] = t - state["first"]
 
 
-def _parse_claude(f, fd, tags, found):
+def _parse_claude(f, fd, tags, found, budget):
     calls: dict[str, list] = {}      # key -> call row
     order: list[str] = []
     uses: dict[str, dict] = {}       # tool_use_id -> tool row
     st: dict = {}
     prev_nonassistant = 0.0
-    for raw in f:
-        if len(raw) > MAX_LINE_BYTES:
-            fd["oversized"] = fd.get("oversized", 0) + 1
-            continue
+    for raw in _lines(f, budget):
         for name, needles in tags.items():
             if name not in found and any(nd in raw for nd in needles):
                 found.add(name)
@@ -229,7 +306,7 @@ def _parse_claude(f, fd, tags, found):
                 for b in c:
                     if isinstance(b, dict) and b.get("type") == "tool_result":
                         tid = b.get("tool_use_id")
-                        row = uses.get(tid) if isinstance(tid, str) else None
+                        row = uses.get(_key(tid)) if isinstance(tid, str) else None
                         if row is not None and row["rh"] == "":
                             body = b.get("content")
                             row["rchars"] = _text_len(body)
@@ -241,7 +318,7 @@ def _parse_claude(f, fd, tags, found):
         if not isinstance(u, dict):
             fd["no_usage"] += 1
             continue
-        key = f"{m.get('id')}|{d.get('requestId')}"
+        key = _key(f"{m.get('id')}|{d.get('requestId')}")
         fresh = _int(u.get("input_tokens"))
         wr = _int(u.get("cache_creation_input_tokens"))
         rd = _int(u.get("cache_read_input_tokens"))
@@ -254,6 +331,8 @@ def _parse_claude(f, fd, tags, found):
             r["w1"] = max(r["w1"], w1)
             idx = r["i"]
         else:
+            if not budget.take("calls"):
+                break
             idx = len(order)
             order.append(key)
             lat = (t - prev_nonassistant) if (t and prev_nonassistant and 0 <= t - prev_nonassistant <= 1800) else -1.0
@@ -263,29 +342,28 @@ def _parse_claude(f, fd, tags, found):
             for b in c:
                 if isinstance(b, dict) and b.get("type") == "text":
                     calls[key]["tx"] += _text_len(b.get("text"))      # length only; text is never stored
-                if isinstance(b, dict) and b.get("type") == "tool_use" and isinstance(b.get("id"), str) and b.get("id") not in uses:
+                if isinstance(b, dict) and b.get("type") == "tool_use" and isinstance(b.get("id"), str) and _key(b["id"]) not in uses:
+                    if not budget.take("calls"):
+                        break
                     calls[key]["tu"] += 1
                     name = b.get("name")
                     name = name if isinstance(name, str) and name else "?"  # a non-string tool name must not abort the audit
                     ih, cmd = _norm_input(b.get("input"))
-                    uses[b["id"]] = dict(ci=idx, name=name if SAFE_NAME.match(name) else "other", ih=ih, rh="", rchars=0,
+                    uses[_key(b["id"])] = dict(ci=idx, name=name if SAFE_NAME.match(name) else "other", ih=ih, rh="", rchars=0,
                                          t=t, wait=0.0, fl=_flags(name, cmd), err=False,
                                          sh=_shape(cmd) if name in ("Bash", "PowerShell") else "")
     fd["calls"] = [calls[k] for k in order]
     fd["tools"] = list(uses.values())
 
 
-def _parse_codex(f, fd, tags, found):
+def _parse_codex(f, fd, tags, found, budget):
     rec_calls, cnt_calls = {}, {}    # token_usage_record rows / token_count rows (use one source per file)
     rec_order, cnt_order = [], []
     uses: dict[str, dict] = {}
     st: dict = {}
     model = "?"
     prev_nonassistant = 0.0
-    for raw in f:
-        if len(raw) > MAX_LINE_BYTES:
-            fd["oversized"] = fd.get("oversized", 0) + 1
-            continue
+    for raw in _lines(f, budget):
         for name, needles in tags.items():
             if name not in found and any(nd in raw for nd in needles):
                 found.add(name)
@@ -306,20 +384,24 @@ def _parse_codex(f, fd, tags, found):
             model = _model(p.get("model")) if p.get("model") else model
         elif typ == "token_usage_record":
             u = p.get("usage") if isinstance(p.get("usage"), dict) else {}
-            key = str(p.get("response_id") or f"{p.get('turn_id')}|{u.get('total_tokens')}|{len(rec_order)}")
+            key = _key(str(p.get("response_id") or f"{p.get('turn_id')}|{u.get('total_tokens')}|{len(rec_order)}"))
             if key in rec_calls:
                 fd["dup_records"] += 1
                 continue
+            if not budget.take("calls"):
+                break
             rec_calls[key] = _codex_row(len(rec_order), key, t, model, u, prev_nonassistant)
             rec_order.append(key)
-        elif typ == "event_msg" and p.get("type") == "token_count" and p.get("info"):
+        elif typ == "event_msg" and p.get("type") == "token_count" and isinstance(p.get("info"), dict):
             info = p["info"]
-            u = info.get("last_token_usage") or {}
-            tot = info.get("total_token_usage") or {}
-            key = f"{tot.get('total_tokens')}|{tot.get('input_tokens')}|{tot.get('output_tokens')}"
+            u = info.get("last_token_usage") if isinstance(info.get("last_token_usage"), dict) else {}
+            tot = info.get("total_token_usage") if isinstance(info.get("total_token_usage"), dict) else {}
+            key = _key(f"{tot.get('total_tokens')}|{tot.get('input_tokens')}|{tot.get('output_tokens')}")
             if key in cnt_calls:
                 fd["dup_records"] += 1
                 continue
+            if not budget.take("calls"):
+                break
             cnt_calls[key] = _codex_row(len(cnt_order), key, t, model, u, prev_nonassistant)
             cnt_order.append(key)
         elif typ == "response_item":
@@ -329,12 +411,14 @@ def _parse_codex(f, fd, tags, found):
                 name = p.get("name")
                 name = name if isinstance(name, str) and name else "?"  # a non-string tool name must not abort the audit
                 ih, cmd = _norm_input(p.get("arguments") if pt == "function_call" else p.get("input"))
-                if isinstance(cid, str) and cid and cid not in uses:
-                    uses[cid] = dict(ci=-1, name=name if SAFE_NAME.match(name) else "other", ih=ih, rh="", rchars=0,
+                if isinstance(cid, str) and cid and _key(cid) not in uses:
+                    if not budget.take("calls"):
+                        break
+                    uses[_key(cid)] = dict(ci=-1, name=name if SAFE_NAME.match(name) else "other", ih=ih, rh="", rchars=0,
                                      t=t, wait=0.0, fl=_flags(name, cmd), seq=len(rec_order) if rec_calls or not cnt_calls else len(cnt_order))
             elif pt in ("function_call_output", "custom_tool_call_output"):
                 cid_out = p.get("call_id")
-                row = uses.get(cid_out) if isinstance(cid_out, str) else None
+                row = uses.get(_key(cid_out)) if isinstance(cid_out, str) else None
                 prev_nonassistant = t or prev_nonassistant
                 if row is not None and row["rh"] == "":
                     body = p.get("output")
@@ -706,55 +790,98 @@ def analyze(files: list[FileData], prices: dict) -> dict:
 # ------------------------------------------------------------------ discovery
 def _sniff(p: Path) -> str:
     try:
-        with open(p, "rb") as f:
+        with _open_regular(p) as f:
             head = f.read(4096)
     except OSError:
         return "claude"
     return "codex" if (b'"session_meta"' in head or b'"ordinal"' in head) else "claude"
 
 
-def discover(paths: list[str]) -> list[tuple[Path, str, str, str]]:
-    out = []
-    roots = [Path(p).expanduser() for p in paths] or [Path("~/.claude/projects").expanduser(), Path("~/.codex/sessions").expanduser()]
-    for root in roots:
-        cands = [root] if root.is_file() else (sorted(root.rglob("*.jsonl")) if root.exists() else [])
-        for p in cands:
-            if "subagents" in p.parts:
-                out.append((p, "claude", "subagent", p.parent.parent.name))
-            else:
-                out.append((p, _sniff(p), "main", p.stem))
+def _walk(top: str, budget: Budget) -> list[str]:
+    """Regular *.jsonl files below `top`. Links below it are counted and left out: they can lead to files the user did not name."""
+    out, todo = [], [top]
+    while todo:
+        try:
+            with os.scandir(todo.pop()) as entries:
+                for e in entries:
+                    named = (e.name.lower() if os.name == "nt" else e.name).endswith(".jsonl")
+                    if not named and not e.is_dir():
+                        continue
+                    st = os.lstat(e.path)
+                    if _is_link(st):
+                        budget.links += 1
+                    elif stat.S_ISDIR(st.st_mode):
+                        todo.append(e.path)
+                    elif named and not stat.S_ISREG(st.st_mode):
+                        budget.unreadable += 1
+                    elif named:
+                        if not budget.take("files"):
+                            return out
+                        out.append(e.path)
+        except OSError:
+            budget.unreadable += 1
     return out
 
 
-def load_all(paths, tags, cache_dir, since, progress=None):
-    files, cache = [], Path(cache_dir) if cache_dir else None
+def discover(paths: list[str], budget: Budget | None = None) -> list[tuple[Path, str, str, str]]:
+    out, budget = [], budget or Budget()
+    roots = [Path(p).expanduser() for p in paths] or [Path("~/.claude/projects").expanduser(), Path("~/.codex/sessions").expanduser()]
+    for root in roots:
+        real = os.path.realpath(root)  # a root the user named may itself be a link; names (session, role) come from the path as given
+        if root.is_file():
+            found = [(root, Path(real))] if budget.take("files") else []
+        else:
+            found = sorted((root / os.path.relpath(p, real), Path(p)) for p in _walk(real, budget)) if root.exists() else []
+        for p, at in found:
+            if "subagents" in p.parts:
+                out.append((at, "claude", "subagent", p.parent.parent.name))
+            else:
+                out.append((at, _sniff(at), "main", p.stem))
+    return out
+
+
+def load_all(paths, tags, cache_dir, since, progress=None, budget=None):
+    files, cache = [], Path(os.path.realpath(cache_dir)) if cache_dir else None
+    budget = budget or Budget()
     if cache:
         cache.mkdir(parents=True, exist_ok=True)
     tagspec = _h(json.dumps(sorted((k, sorted(x.decode("utf8", "replace") for x in v)) for k, v in tags.items())))
-    for n, (p, src, role, sess) in enumerate(discover(paths)):
-        st = p.stat()
-        if since and st.st_mtime < since:
+    for n, (p, src, role, sess) in enumerate(discover(paths, budget)):
+        if budget.full():
+            break
+        try:
+            with _open_regular(p) as f:
+                st = os.fstat(f.fileno())
+                if since and st.st_mtime < since:
+                    continue
+                fd = _load_one(f, st, src, role, sess, tags, tagspec, cache / (_h(str(p)) + ".json") if cache else None, budget)
+        except OSError:
+            budget.unreadable += 1
             continue
-        ck = cache / (_h(str(p.resolve())) + ".json") if cache else None
-        fd = None
-        if ck and ck.exists():
-            try:
-                with open(ck, encoding="utf8") as cf:
-                    cached = json.load(cf)
-                if cached.get("sig") == [st.st_size, int(st.st_mtime), tagspec, SCHEMA]:
-                    fd = FileData(cached["fd"])
-            except Exception:
-                fd = None
-        if fd is None:
-            fd = parse_file(p, src, role, sess, tags)
-            if ck:
-                with open(ck, "w", encoding="utf8") as cf:
-                    json.dump({"sig": [st.st_size, int(st.st_mtime), tagspec, SCHEMA], "fd": fd}, cf)
-        fd["path_id"] = _h(str(p.resolve()))
+        fd["path_id"] = _h(str(p))
         files.append(fd)
         if progress and n % 25 == 0:
             progress(n)
     return files
+
+
+def _load_one(f, st, src, role, sess, tags, tagspec, ck, budget):
+    sig = [st.st_size, int(st.st_mtime), tagspec, SCHEMA]
+    if ck:
+        try:
+            with _open_regular(ck) as cf:
+                cached = json.load(cf)
+            if cached.get("sig") == sig:
+                fd = FileData(cached["fd"])
+                if all([budget.take("bytes", fd["bytes"]), budget.take("records", fd.get("records", 0)), budget.take("calls", len(fd["calls"]) + len(fd["tools"]))]):
+                    budget.oversized += fd.get("oversized", 0)
+                    return fd
+        except Exception:
+            pass
+    fd = parse_file(f, src, role, sess, tags, budget)
+    if ck and not budget.full():  # a file read only in part is not cached
+        _write_file(ck.parent, ck.name, json.dumps({"sig": sig, "fd": fd}))
+    return fd
 
 
 def _window_files(files, start, end):
@@ -824,13 +951,14 @@ def period_bounds(period=None, start=None, end=None, now=None):
     return (now - span).timestamp(), now.timestamp(), f"last {period}"
 
 
-def run_audit(paths, tag_specs, prices, cache_dir=None, since=None, progress=None, start=None, end=None):
+def run_audit(paths, tag_specs, prices, cache_dir=None, since=None, progress=None, start=None, end=None, limits=None):
     tags = {}
     for spec in tag_specs:
         name, _, needle = spec.partition("=")
         if name and needle:
             tags.setdefault(name, []).append(needle.encode("utf8"))
-    files = load_all(paths, tags, cache_dir, since if since is not None else start, progress)  # mtime < start: no record can be in the window
+    budget = Budget(limits)
+    files = load_all(paths, tags, cache_dir, since if since is not None else start, progress, budget)  # mtime < start: no record can be in the window
     untimed = 0
     if start is not None or end is not None:
         files, untimed = _window_files(files, start, end)
@@ -840,7 +968,7 @@ def run_audit(paths, tag_specs, prices, cache_dir=None, since=None, progress=Non
     for f in files:
         f["tags"] = sorted(by_session[(f["source"], f["session"])])
     res = {"schema": SCHEMA, "overall": analyze(files, prices), "by_tag": {}, "by_source": {}, "coverage": coverage(files, start, end),
-           "untimed_calls_excluded": untimed}
+           "untimed_calls_excluded": untimed, "input": budget.report()}
     for tg in tags:
         sub_files = [f for f in files if tg in f["tags"]]
         if sub_files:
@@ -877,23 +1005,103 @@ def anonymize_models(res: dict, prices: dict) -> dict:
 # ------------------------------------------------------------------ billing join (optional, numeric only)
 def spend_log_summary(path: str) -> dict:
     """Cash actually settled by a TaskRail spend ledger: settle rows only (reservations are holds, not charges)."""
-    cash, free, n, bad = 0.0, 0.0, 0, 0
-    with open(path, encoding="utf8", errors="replace") as lf:
-        lines = lf.readlines()
-    for line in lines:
+    cash, free, n, bad, budget = 0.0, 0.0, 0, 0, Budget()
+    with open(path, "rb") as lf:
+        for raw in _lines(lf, budget):
+            try:
+                r = json.loads(raw.decode("utf8", "replace"))
+            except Exception:
+                bad += 1
+                continue
+            if not isinstance(r, dict):
+                bad += 1
+                continue
+            if r.get("kind") != "settle":
+                continue
+            usd, account = r.get("usd"), r.get("account")
+            usd = 0 if usd is None else usd
+            if isinstance(usd, bool) or not isinstance(usd, (int, float)) or not 0 <= usd <= MAX_ROW_USD or not isinstance(account, (str, type(None))):
+                bad += 1  # also NaN and infinity
+                continue
+            n += 1
+            if account == "free":
+                free += usd
+            else:
+                cash += usd
+    return {"settle_rows": n, "cash_usd": round(cash, 2), "free_allocation_list_usd": round(free, 2), "unparseable_lines": bad + budget.oversized,
+            "partial": bool(budget.hit)}
+
+
+# ------------------------------------------------------------------ writing the report
+class OutputRefused(OSError):
+    """The output folder or a report file is a link or not a plain file. Nothing was written through it."""
+
+
+def _check_out(out: Path) -> None:
+    """Refuse a linked output folder or report file. A relative folder is checked from the current directory down, because a checkout can
+    hold those entries; for an absolute one the folders above it are the user's own choice."""
+    for p in ([out] if out.is_absolute() else [q for q in [out, *out.parents] if q.parts]) + [out / "audit.json", out / "audit.md"]:
         try:
-            r = json.loads(line)
-        except Exception:
-            bad += 1
+            st = os.lstat(p)
+        except (FileNotFoundError, NotADirectoryError):
             continue
-        if r.get("kind") != "settle":
-            continue
-        n += 1
-        if r.get("account") == "free":
-            free += float(r.get("usd") or 0)
-        else:
-            cash += float(r.get("usd") or 0)
-    return {"settle_rows": n, "cash_usd": round(cash, 2), "free_allocation_list_usd": round(free, 2), "unparseable_lines": bad}
+        report = p.parent == out and p != out
+        if _is_link(st) or not (stat.S_ISREG if report else stat.S_ISDIR)(st.st_mode):
+            raise OutputRefused(f"{p} is a link or not a plain {'file' if report else 'folder'}; nothing was written there. Remove it or choose another folder with --out.")
+
+
+def _open_folder(out: Path) -> int:
+    """POSIX: create the folder and return a descriptor for it, one step at a time and without following a link in a checked step."""
+    if out.is_absolute():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        at, steps = str(out.parent), [out.name] if out.name else []
+    else:
+        at, steps = ".", list(out.parts)
+    fd = os.open(at, os.O_RDONLY | os.O_DIRECTORY)
+    for step in steps:
+        try:
+            try:
+                os.mkdir(step, dir_fd=fd)
+            except FileExistsError:
+                pass
+            nxt = os.open(step, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+        finally:
+            os.close(fd)
+        fd = nxt
+    return fd
+
+
+def _write_file(folder: Path, name: str, text: str, dir_fd: int | None = None) -> None:
+    """Write a new file and move it over `name`: an existing link there is replaced, never followed."""
+    at = (lambda n: n) if dir_fd is not None else (lambda n: str(folder / n))
+    tmp = f".{name}.{secrets.token_hex(8)}.tmp"
+    fd = os.open(at(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o666, dir_fd=dir_fd)
+    try:
+        with os.fdopen(fd, "w", encoding="utf8") as f:
+            f.write(text)
+        os.replace(at(tmp), at(name), src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+    except BaseException:
+        os.unlink(at(tmp), dir_fd=dir_fd)
+        raise
+
+
+def write_reports(out: Path, texts: dict[str, str]) -> None:
+    _check_out(out)
+    if os.name == "nt":  # no folder descriptors: check again after creating it
+        out.mkdir(parents=True, exist_ok=True)
+        _check_out(out)
+        for name, text in texts.items():
+            _write_file(out, name, text)
+        return
+    try:
+        fd = _open_folder(out)
+    except OSError as e:
+        raise OutputRefused(f"cannot open the output folder {out} without following a link: {e.strerror}. Choose another folder with --out.") from e
+    try:
+        for name, text in texts.items():
+            _write_file(out, name, text, fd)
+    finally:
+        os.close(fd)
 
 
 # ------------------------------------------------------------------ rendering
@@ -901,15 +1109,34 @@ def _n(x):
     return f"{int(x):,}"
 
 
+def input_warnings(i: dict | None) -> list[str]:
+    """Plain sentences about input that was left out."""
+    if not i:
+        return []
+    out = []
+    if i["limits_reached"]:
+        out.append("PARTIAL COVERAGE: reading stopped at a limit (" + ", ".join(f"{k} {_n(v)}" for k, v in i["limits_reached"].items())
+                   + "). Every total below is too low. Raise it with --limit NAME=N or audit fewer paths.")
+    if i["unreadable_skipped"]:
+        out.append(f"PARTIAL COVERAGE: {_n(i['unreadable_skipped'])} files or folders could not be read as regular files and were skipped.")
+    if i["links_skipped"]:
+        out.append(f"{_n(i['links_skipped'])} links below the audited folders were not followed. Name a linked folder itself to audit it.")
+    if i["oversized_records_skipped"]:
+        out.append(f"{_n(i['oversized_records_skipped'])} records over {_n(MAX_LINE_BYTES)} bytes were skipped.")
+    return out
+
+
 def render_md(res: dict, billing: str, spend: dict | None, title="TaskRail context-efficiency audit") -> str:
     o = res["overall"]
     t, s, c, ca, tl, sb, lt, op = o["tokens"], o["scope"], o["context"], o["cache"], o["tools"], o["subagents"], o["latency_s"], o["opportunities_ranked"]
     L = [f"# {title}", "",
          "Generated locally by `taskrail audit`. No network, no credentials, no model calls. Contains numbers and tool/model names only: no prompts, code, paths or outputs.", "",
+         *([*(f"- {w}" for w in input_warnings(res.get("input"))), ""] if input_warnings(res.get("input")) else []),
          *(["## Window and coverage", f"- Window: {res['window']['label']} (UTC). Evidence: {res['coverage']['statement']}.",
             f"- Missing intervals inside the window: {res['coverage'].get('missing_interval_count', 0)} (missing evidence, never counted as zero use).",
             *( [f"- Previous equal window: {_n(res['compare_previous']['previous_tokens'])} tokens vs {_n(res['compare_previous']['current_tokens'])} now; "
-                f"previous coverage: {res['compare_previous']['previous_coverage']['statement']}."] if res.get('compare_previous') else []), ""]
+                f"previous coverage: {res['compare_previous']['previous_coverage']['statement']}."
+                + (" The previous window was read only in PART." if res['compare_previous'].get('previous_input', {}).get('partial') else "")] if res.get('compare_previous') else []), ""]
            if res.get("window") and res.get("coverage") else []),
          "## Scope and deduplication",
          f"- Files: {_n(s['files'])} ({_n(s['bytes_read'])} bytes), sessions: {_n(s['sessions'])}, model calls after dedup: {_n(s['calls_after_dedup'])}",
@@ -923,7 +1150,9 @@ def render_md(res: dict, billing: str, spend: dict | None, title="TaskRail conte
          f"- API-equivalent at list prices: **${o['api_equivalent_usd']:,.2f}** (assumed price table; cache-write prices are assumptions; see method)",
          "- API-equivalent by token type (priced models): " + ", ".join(f"{k.replace('_', ' ')} ${v:,.2f}" for k, v in o["api_equivalent_usd_by_token_type"].items()),
          "- Billed cash: " + ("not observable from transcripts (billing mode `%s`)." % billing) +
-         (f" TaskRail ledger settled cash (a different population: only calls routed through TaskRail; not comparable with the API-equivalent figure): ${spend['cash_usd']:,.2f} over {spend['settle_rows']} rows (settle rows only), free-allocation list value ${spend['free_allocation_list_usd']:,.2f}." if spend else ""),
+         (f" TaskRail ledger settled cash (a different population: only calls routed through TaskRail; not comparable with the API-equivalent figure): ${spend['cash_usd']:,.2f} over {spend['settle_rows']} rows (settle rows only), free-allocation list value ${spend['free_allocation_list_usd']:,.2f}."
+          + (f" {_n(spend['unparseable_lines'])} malformed rows were skipped." if spend.get("unparseable_lines") else "")
+          + (" The ledger was read only in PART (size limit)." if spend.get("partial") else "") if spend else ""),
          ] + ([f"- Unpriced models (excluded from $): {json.dumps(o['unpriced_tokens_by_model'])}"] if o["unpriced_tokens_by_model"] else []) + [
          "", "## Context", f"- First-call (fixed) context, median: main {_n(c['first_call_context_median_main'])} tokens, subagent {_n(c['first_call_context_median_subagent'])} tokens",
          f"- Context growth per call: median {_n(c['growth_per_call_median'])}, p90 {_n(c['growth_per_call_p90'])} tokens; compactions/resets detected: {_n(c['compactions_or_resets'])}",
@@ -1007,7 +1236,20 @@ def main(argv=None) -> int:
     ap.add_argument("--to", dest="date_to", help="window end YYYY-MM-DD (UTC, inclusive)")
     ap.add_argument("--compare", choices=["previous"], help="also audit the equally long window just before, and report the change")
     ap.add_argument("--json", action="store_true", help="print the JSON result to stdout as well")
+    ap.add_argument("--limit", action="append", default=[], metavar="NAME=N", help="stop reading at this total and report partial coverage; NAME: " + ", ".join(f"{k} ({v:,})" for k, v in LIMITS.items()))
     a = ap.parse_args(argv)
+    limits = {}
+    for spec in a.limit:
+        name, _, num = spec.partition("=")
+        if name not in LIMITS or not re.fullmatch(r"[0-9]{1,18}", num):
+            ap.error(f"--limit takes NAME=N with NAME one of {', '.join(LIMITS)}")
+        limits[name] = int(num)
+    out = Path(a.out)
+    try:
+        _check_out(out)  # before the long part; write_reports checks again
+    except OutputRefused as e:
+        print(f"taskrail-audit: {e}", file=sys.stderr)
+        return 2
     since = None
     if a.since:
         import datetime as dt
@@ -1015,13 +1257,13 @@ def main(argv=None) -> int:
     start, end, label = period_bounds(a.period, a.date_from, a.date_to)
     t0 = time.time()
     res = run_audit(a.paths, a.tag, load_prices(a.prices), a.cache, since,
-                    progress=lambda n: print(f"  parsed {n} files...", file=sys.stderr), start=start, end=end)
+                    progress=lambda n: print(f"  parsed {n} files...", file=sys.stderr), start=start, end=end, limits=limits)
     res["window"] = {"label": label, "start_utc": start, "end_utc": end, "timezone": "UTC"}
     if a.compare and start is not None and end is not None:
-        prev = run_audit(a.paths, a.tag, load_prices(a.prices), a.cache, None, start=start - (end - start), end=start)
+        prev = run_audit(a.paths, a.tag, load_prices(a.prices), a.cache, None, start=start - (end - start), end=start, limits=limits)
         cur_t, prev_t = res["overall"]["tokens"]["total_processed"], prev["overall"]["tokens"]["total_processed"]
         res["compare_previous"] = {"previous_tokens": prev_t, "current_tokens": cur_t, "previous_api_equivalent_usd": prev["overall"].get("api_equivalent_usd"),
-                                   "current_api_equivalent_usd": res["overall"].get("api_equivalent_usd"), "previous_coverage": prev["coverage"],
+                                   "current_api_equivalent_usd": res["overall"].get("api_equivalent_usd"), "previous_coverage": prev["coverage"], "previous_input": prev["input"],
                                    "note": "a change is only meaningful where both windows have comparable coverage"}
     if a.anonymize_models:
         res = anonymize_models(res, load_prices(a.prices))
@@ -1029,16 +1271,20 @@ def main(argv=None) -> int:
     res["billing_mode"] = a.billing
     res["spend_log"] = spend
     res["observer_seconds"] = round(time.time() - t0, 1)
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
     title = a.title
     if a.raw:
         print(redact.RAW_WARNING, file=sys.stderr)
     else:  # names the user or a tool chose (tags, title, tool and model names) can carry private text
         res, title = redact.redact(res), redact.redact_text(title)
     res["redaction"] = {"redacted": not a.raw, "notice": redact.RAW_WARNING if a.raw else redact.NOTICE}
-    (out / "audit.json").write_text(json.dumps(res, indent=1, sort_keys=True), encoding="utf8")
-    (out / "audit.md").write_text(render_md(res, a.billing, spend, title) + f"\n## Redaction\n{res['redaction']['notice']}\n", encoding="utf8")
+    try:
+        write_reports(out, {"audit.json": json.dumps(res, indent=1, sort_keys=True),
+                            "audit.md": render_md(res, a.billing, spend, title) + f"\n## Redaction\n{res['redaction']['notice']}\n"})
+    except OutputRefused as e:
+        print(f"taskrail-audit: {e}", file=sys.stderr)
+        return 2
+    for w in input_warnings(res["input"]):
+        print(f"taskrail-audit: {w}", file=sys.stderr)
     if a.json:
         print(json.dumps(res, sort_keys=True))
     else:

@@ -312,7 +312,7 @@ def run(args, selfcheck=self_check, interactive=None) -> int:
         say("     To be asked every time instead, add --ask-before-worker.")
     else:
         say("  3. Allow no worker now. TaskRail refuses a worker until you allow it. The agent asks you with a numbered list before every start, and your yes")
-        say("     holds for one start. Only you can answer, in your client's own prompt or in your terminal: taskrail authorize --request ID")
+        say("     holds for one start. Only you can answer, in your terminal: taskrail authorize --request ID")
     for c in kept:
         say(f"     Allowed earlier and kept: {c}")
     for c in more.get("refused", []):

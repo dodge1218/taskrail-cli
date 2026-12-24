@@ -107,18 +107,30 @@ def active_or_legacy_artifact_path(root: Path, name: str) -> Path:
 
 def _load_state_json(path: Path) -> dict[str, Any]:
     """Read a state file. A file that is not valid JSON (damaged, edited by hand, or hostile: 100000 nested brackets) is a
-    refusal with the file's name, not a traceback; nothing proceeds on a state file that cannot be read."""
+    refusal with the file's name, not a traceback; nothing proceeds on a state file that cannot be read.
+    Every read of a stored task comes through here, so this is also where a task file that holds another task is refused."""
     end = time.monotonic() + (0.5 if os.name == "nt" else 0)
     try:
         while True:
             try:
-                return json.loads(verify._patiently(path, lambda: path.read_text(encoding="utf-8")))
+                data = json.loads(verify._patiently(path, lambda: path.read_text(encoding="utf-8")))
+                break
             except ValueError:  # Windows: it may be in the middle of being written in place (verify._replace); look again briefly
                 if time.monotonic() >= end:
                     raise
                 time.sleep(0.02)
     except (ValueError, RecursionError):
         raise SystemExit(f"State file is not valid JSON and was not used: {path} (damaged, or nested too deeply to read). Restore it from a copy, or remove it if it can be regenerated.")
+    if path.parent.name == TASKS_DIR and path.parent.parent.name == STATE_DIR:
+        _same_task(data, path.stem, path)
+    return data
+
+
+def _same_task(task: Any, task_id: str, path: Path) -> None:
+    """The task that was chosen must be the one that was read: a decision about one task must never land on another."""
+    found = task.get("id") if isinstance(task, dict) else None
+    if found != task_id:
+        raise SystemExit(f"Task file {path} holds task {found!r}, not {task_id}, and was not used. Restore the file of task {task_id} from a copy.")
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -339,6 +351,7 @@ def read_task(root: Path) -> dict[str, Any]:
     legacy_task = state_path(root, TASK_SPEC)
     if legacy_task.exists():
         task = read_json(legacy_task)
+        _same_task(task, path.stem, legacy_task)
         write_task(root, task)
         return task
     raise SystemExit(f"Missing active task file: {path}")
@@ -1394,8 +1407,10 @@ def _dispatch_queue_adapter(root: Path, selected: dict[str, Any], quiet: bool, r
 
 
 def command_init(args: argparse.Namespace) -> int:
+    """Creates what is missing and never changes what exists: an agent may call this, and the project's policy is its owner's."""
     root = current_root()
     taskrail_dir = state_path(root)
+    existed = taskrail_dir.exists()
     taskrail_dir.mkdir(exist_ok=True)
     state_path(root, TASKS_DIR).mkdir(exist_ok=True)
     state = {
@@ -1409,10 +1424,18 @@ def command_init(args: argparse.Namespace) -> int:
             "default_max_no_progress_checkpoints": 2,
         },
     }
-    write_json(state_path(root, "state.json"), state)
-    write_json(state_path(root, POLICY_FILE), {"proof": DEFAULT_PROOF_POLICY})
-    append_event(root, "initialized", {"name": state["name"]})
-    print(f"Initialized TaskRail state at {taskrail_dir}")
+    created = []
+    for name, data in (("state.json", state), (POLICY_FILE, {"proof": DEFAULT_PROOF_POLICY})):
+        with contextlib.suppress(FileExistsError), open(state_path(root, name), "x", encoding="utf-8") as f:  # "x": never over a file made meanwhile
+            f.write(json.dumps(data, indent=2, sort_keys=True) + "\n")
+            created.append(name)
+    if created:
+        append_event(root, "initialized", {"name": state["name"]})
+    if existed:
+        print(f"TaskRail is already initialized at {taskrail_dir}. "
+              + (f"Created what was missing: {', '.join(created)}; nothing else was changed." if created else "Nothing was changed."))
+    else:
+        print(f"Initialized TaskRail state at {taskrail_dir}")
     return 0
 
 
@@ -2718,7 +2741,8 @@ def _run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adap
             print(f"Isolation required, but not available: {exc}. Nothing was started, and nothing runs outside the sandbox instead. See: taskrail isolate --check", file=sys.stderr)
             return 2
         session["isolated"] = True
-    source = authorization.begin(root, task, None if authorized else command, held.cwd)
+    hold = authorization.Hold()
+    source = authorization.begin(root, task, None if authorized else command, held.cwd, hold)
     before = json.loads(json.dumps(task["execution"]))
     task["execution"]["state"] = "running"
     task["execution"]["adapter"] = adapter
@@ -2744,6 +2768,7 @@ def _run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adap
             # the queue may wait: at its turn the gate checks that this run still exists and, for an agent, the permission again
             worker_argv = authorization.launch_argv(task, command, project=root, agent=authorization.from_agent() and not authorized, source=source)
             worker_argv, worker_shell = zenmod.queue_argv(zen_rec["zen_path"], run_id, worker_argv, zen_rec["mib"], zen_rec["cores"], zenmod.wait_s()), False
+            hold.release()  # not during the wait; the gate compares the files again and holds them itself
         # launched with the worker's own environment (signing credentials removed); nothing it starts outlives it
         completed = run_tree(worker_argv, shell=worker_shell, cwd=held.cwd, env=worker_env, timeout=timeout_seconds,
                              on_start=lambda pid: (held.worker(pid), _record_worker_pid(root, task, pid)))
@@ -2757,6 +2782,8 @@ def _run_adapter(root: Path, task: dict[str, Any], context: dict[str, Any], adap
         stdout = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode(errors="replace")
         stderr = exc.stderr if isinstance(exc.stderr, str) else (exc.stderr or b"").decode(errors="replace")
         lifecycle = exc
+    finally:
+        hold.release()
     leftover = list(getattr(lifecycle, "leftover", None) or [])
     containment = getattr(lifecycle, "containment", None)
     if leftover and not killed:
@@ -3582,7 +3609,7 @@ def run_acceptance_command(root: Path, check: dict[str, Any], index: int, task_i
             "reason": "missing command",
         }
     try:
-        authorization.require_check(root, command, task_id or active_task_id(root))
+        hold = authorization.require_check(root, command, task_id or active_task_id(root))
     except authorization.Refused as exc:  # the other checks still run; without this one the result is never "verified"
         return {"name": check.get("name") or f"acceptance_{index}", "type": "command", "command": command, "status": "not_run", "reason": str(exc)}
     run_id = f"check-{index}-{time.time_ns()}"
@@ -3607,6 +3634,9 @@ def run_acceptance_command(root: Path, check: dict[str, Any], index: int, task_i
         stdout = exc.stdout if isinstance(exc.stdout, str) else (exc.stdout or b"").decode(errors="replace")
         stderr = exc.stderr if isinstance(exc.stderr, str) else (exc.stderr or b"").decode(errors="replace")
         timed_out = True
+    finally:
+        if hold:
+            hold.release()
     stdout_path.write_text(stdout, encoding="utf-8")
     stderr_path.write_text(stderr, encoding="utf-8")
     low = stderr.lower()
@@ -3680,7 +3710,7 @@ def command_approve(args: argparse.Namespace) -> int:
             raise SystemExit("--accept-unverified needs --note explaining why the work is accepted without verified evidence.")
     # The approval is an authority record of its own (hashed, signed and sealed like a verification record); the copies
     # in the proof packet and the task file are for display. `taskrail gate` decides from the record alone.
-    record = verify.record_approval(state_path(root), root, task, policy, args.by, args.note, unverified)
+    record = verify.record_approval(state_path(root), root, task, policy, args.by, args.note, unverified, expected_id=task_id)
     now = record["approved_at"]
     proof["approval"] = record
     task["approval"]["binding"] = record["binding"]
@@ -4935,12 +4965,15 @@ def command_gate(args: argparse.Namespace) -> int:
     task_path = task_file_path(root, task_id)
     if not task_path.exists():
         blocked("task_missing", f"task {task_id} does not exist, so nothing can be approved for it.")
-    task = read_json(task_path)
+    try:
+        task = read_json(task_path)
+    except SystemExit as exc:
+        blocked("task_unusable", str(exc))
     proof_path = task_artifact_path(root, PROOF_PACKET, task_id)
     if not proof_path.exists() and task_id == active_task_id(root):
         proof_path = active_or_legacy_artifact_path(root, PROOF_PACKET)
     proof = read_json(proof_path)
-    if proof.get("task_id") != task_id or task.get("id") != task_id:
+    if proof.get("task_id") != task_id:
         blocked("proof_mismatch", f"the proof packet is for task {proof.get('task_id')!r}, not for task {task_id}. Run `taskrail proof` for this task.")
     record = verify.load_approval(state_path(root), task_id)
     if not record and (proof.get("approval") or {}).get("status") != "approved":

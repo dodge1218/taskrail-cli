@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from . import authorization, boundary
+from . import authorization, boundary, proctree, safedir
 from .projectcopy import _straight
 
 NAME = "worker_in_openshell"
@@ -120,7 +120,7 @@ def _run(argv: list[str], env: dict, timeout: float) -> tuple[int, bytes, str]:
     def end():
         late.append(1)
         if os.name == "nt":
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=_QUIET)
+            proctree.taskkill(p.pid)
         else:
             with contextlib.suppress(OSError):
                 os.killpg(p.pid, signal.SIGKILL)
@@ -381,14 +381,13 @@ def _take(rec: dict, name: str, wanted: list[str], into: Path, env: dict) -> tup
         target = into / rel
         if not _straight(into, rel) or target.is_dir():
             raise Problem(f"{rel} cannot be written into the project")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        tmp = target.with_name(f".{target.name}.{uuid.uuid4().hex[:8]}.tmp")
-        tmp.write_bytes(data)
-        os.replace(tmp, target)
+        with safedir.hold(safedir.Spot(into, rel), make=True) as held:  # another worker may change the project's folders meanwhile
+            held.write(target.name, data)
         back.append({"path": rel, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
     for rel in rec["inputs"]:  # deleted by the worker inside a declared folder
         if rel.casefold() not in {f.casefold() for f in files} and any(rel.startswith(c + "/") and any(f.startswith(c + "/") for f in files) for c in clean):
-            (into / rel).unlink(missing_ok=True)
+            with contextlib.suppress(FileNotFoundError), safedir.hold(safedir.Spot(into, rel)) as held:
+                held.unlink(rel.rsplit("/", 1)[-1])
     return back, [c for c in clean if not any(b["path"] == c or b["path"].startswith(c + "/") for b in back)]
 
 

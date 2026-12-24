@@ -52,7 +52,8 @@ def kill_tree(proc, grace=1.0):
     if proc.poll() is not None and os.name == "nt":
         return
     if os.name == "nt":
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+        from .proctree import taskkill
+        taskkill(proc.pid)
     else:
         for sig in (signal.SIGTERM, signal.SIGKILL):
             try:

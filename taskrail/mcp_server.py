@@ -9,19 +9,17 @@ read (docs/TRUST_BOUNDARY.md).
 
 from __future__ import annotations
 
-import collections
 import json
 import os
 import re
 import subprocess
 import sys
 import time
-import uuid
 from pathlib import Path
 
 PROTOCOL_VERSION = "2025-06-18"  # the newest revision this server implements
 SUPPORTED_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")  # tools/list, tools/call, ping and initialize are wire-compatible across these
-SERVER_INFO = {"name": "taskrail", "version": "0.2.1"}
+SERVER_INFO = {"name": "taskrail", "version": "0.2.2"}
 WORKDIR = "."
 
 
@@ -144,7 +142,7 @@ TOOLS = {
     },
     "taskrail_permission": {
         "description": "Ask the user for permission with one numbered list (files, worker, checks, your other uses) for the active task. Call it after taskrail_new when something is not allowed yet, or "
-                       "when you will use an outside service. It shows what is already allowed, and grants nothing itself: a person answers in the client's own prompt or in a terminal. "
+                       "when you will use an outside service. It shows what is already allowed, and grants nothing itself: a person answers in a terminal. "
                        "With `request`: read the answer. With `request` and `refuse`: record the numbers the user said no to in the chat.",
         "inputSchema": {
             "type": "object",
@@ -335,38 +333,8 @@ def tool_timeout() -> float:
         return TOOL_TIMEOUT_S
 
 
-CLIENT_ASKS = False  # the client said it can put a question to its user (MCP elicitation)
-WAITING: collections.deque = collections.deque()  # messages that arrived while a question was open
-
-
-def ask_person(message: str) -> str | None:
-    """Put a question to the person through the client's own prompt. None: no answer. The model does not see this exchange and cannot answer it."""
-    ask_id = f"taskrail-{uuid.uuid4().hex}"
-    emit({"jsonrpc": "2.0", "id": ask_id, "method": "elicitation/create", "params": {"message": message, "requestedSchema": {
-        "type": "object", "properties": {"answer": {"type": "string", "title": "Your answer", "description": "all, none, 1,3 or: all except 4"}}, "required": ["answer"]}}})
-    for line in sys.stdin:
-        try:
-            m = json.loads(line)
-        except (ValueError, RecursionError):
-            m = None
-        if not isinstance(m, dict):
-            WAITING.append(line)
-        elif "method" not in m and m.get("id") == ask_id:
-            result = m.get("result")
-            content = result.get("content") if isinstance(result, dict) and result.get("action") == "accept" else None
-            answer = content.get("answer") if isinstance(content, dict) else None
-            return answer if isinstance(answer, str) and answer.strip() else None
-        elif m.get("method") == "ping" and "id" in m:
-            emit_result(m["id"], {})
-        elif m.get("method") == "notifications/cancelled":
-            return None
-        else:
-            WAITING.append(line)
-    return None
-
-
 def permission(arguments: dict) -> str:
-    from . import authorization, boundary, consent
+    from . import consent
     if "request" in arguments:
         req = consent.read(WORKDIR, require_string(arguments["request"], "request"))
         if "refuse" in arguments:
@@ -382,23 +350,8 @@ def permission(arguments: dict) -> str:
         WORKDIR, uses=require_string_list(arguments.get("uses"), "uses"), command=require_string(arguments["command"], "command") if "command" in arguments else None,
         days=require_int(arguments["days"], "days") if "days" in arguments else None, estimate=require_string(arguments["estimate"], "estimate") if "estimate" in arguments else "",
         task_id=arguments.get("task_id")))
-    # a worker that starts this server itself would be at the other end of the question
-    if "open" not in consent.states(WORKDIR, req) or not CLIENT_ASKS or boundary.context():
-        return consent.for_agent(WORKDIR, req)
-    note = ""
-    for _ in range(3):
-        files, before = consent.pins(WORKDIR, req), consent.revision(WORKDIR)
-        answer = ask_person(note + consent.render(WORKDIR, req, consent.HOW_TO_ANSWER))
-        if answer is None:
-            return consent.for_agent(WORKDIR, req, "The user was asked in the client's own prompt and gave no answer. Nothing was changed.")
-        try:
-            yes, days = consent.parse(answer, len(req["items"]), consent._refused(WORKDIR, req))
-            consent.record(WORKDIR, req, yes, days, files, "in the client's own prompt", before)
-        except (ValueError, authorization.Changed) as exc:  # say why and ask again
-            note = f"{exc} Nothing was changed yet.\n\n"
-            continue
-        return consent.for_agent(WORKDIR, req)
-    return consent.for_agent(WORKDIR, req, "The user's answer could not be understood. Nothing was changed.")
+    # A yes is never taken over this connection: whoever is at the other end could answer its own question. It counts only from a terminal.
+    return consent.for_agent(WORKDIR, req)
 
 
 def run_cli(cli_args: list[str], timeout: float):
@@ -638,7 +591,7 @@ def server_instructions() -> str:
         "TaskRail gives a job to a separate worker on this server's machine, in this server's project folder, with limits, and runs the acceptance check itself. "
         "Your own shell and file tools may be in a sandbox that cannot see that folder: a file missing there proves nothing. Do not start the worker or the check yourself. "
         "Say in one sentence what you will do, the limits and the check, then call taskrail_do once: it does every step. The single tools are for special cases. "
-        "Only TaskRail's verdict counts. Never change the check to make it pass. Only a person can approve, a worker or check too: in the client's own prompt or in a terminal; "
+        "Only TaskRail's verdict counts. Never change the check to make it pass. Only a person can approve, a worker or check too, in a terminal; "
         "a no you hear in the chat: record it with taskrail_permission (request, refuse) before anything starts. Tokens of the approved agent are counted; another command's only if it reports them "
         f"(the user can approve it as `{wrapper()} --format openclaw|codex|claude -- COMMAND`). " + approved_worker(short=True)
     )
@@ -648,10 +601,7 @@ def handle_request(message: dict) -> dict | None:
     method = message["method"]
     params = require_object(message.get("params"), "params")
     if method == "initialize":
-        global CLIENT_ASKS
-        can = require_object(params.get("capabilities"), "capabilities").get("elicitation")
-        # {} or {"form": {}}: it can show a form. A client of an earlier protocol version cannot.
-        CLIENT_ASKS = isinstance(can, dict) and (not can or "form" in can) and params.get("protocolVersion") == PROTOCOL_VERSION
+        require_object(params.get("capabilities"), "capabilities")
         # MCP lifecycle: if the client's requested version is supported, answer with it; otherwise answer with the newest one
         # we support and let the client decide whether to continue or disconnect.
         asked = params.get("protocolVersion")
@@ -691,7 +641,7 @@ def main() -> int:
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
     sys.stdout.reconfigure(encoding="utf-8")
     while True:
-        raw_line = WAITING.popleft() if WAITING else sys.stdin.readline()
+        raw_line = sys.stdin.readline()
         if not raw_line:
             break
         line = raw_line.strip()
@@ -704,8 +654,6 @@ def main() -> int:
             continue
 
         request_id = message.get("id") if isinstance(message, dict) else None
-        if isinstance(message, dict) and "method" not in message and str(request_id).startswith("taskrail-"):
-            continue  # a late answer to a question that is no longer open
         if not isinstance(message, dict) or message.get("jsonrpc") != "2.0" or "method" not in message:
             if request_id is not None or not isinstance(message, dict):
                 emit_error(request_id, -32600, "Invalid Request")

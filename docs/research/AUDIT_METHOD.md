@@ -4,7 +4,7 @@ A local, deterministic audit of Claude Code and Codex transcripts. It makes no n
 
 ```
 taskrail-audit [PATHS...] --out DIR [--prices FILE] [--billing subscription|api|unknown]
-               [--spend-log LEDGER] [--tag NAME=TEXT] [--since YYYY-MM-DD] [--cache DIR]
+               [--spend-log LEDGER] [--tag NAME=TEXT] [--since YYYY-MM-DD] [--cache DIR] [--limit NAME=N]
 python -m taskrail.audit ...        # same thing
 ```
 
@@ -63,6 +63,8 @@ These are upper bounds on avoidable cost under their stated assumptions. They ar
 
 ## Limits
 
+- Only regular files are read. Links below a folder you name are not followed, but counted in the report; name a linked folder itself to audit it. A linked output folder or report file is refused.
+- One audit reads at most 200,000 files, 1 TiB, 500 million records and 20 million calls (`--limit NAME=N` changes it). When it reaches a limit, or cannot read a file, the report starts with PARTIAL COVERAGE.
 - Transcripts record what the client logged. Missing usage records are counted and shown, not imputed.
 - Token estimates for tool output (chars ÷ 4) are coarse. Counts of calls, cache rebuilds and provider-reported tokens are exact to the log.
 - Hashes compare results for equality only. Equal hashes mean equal text, not equal meaning.

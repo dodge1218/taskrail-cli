@@ -47,11 +47,28 @@ def _enable_subreaper() -> bool:
     return _subreaper
 
 
+PS = ("/bin/ps", "/usr/bin/ps")  # fixed places, never PATH: a worker may be able to write to a folder in it. Tests replace this value
+
+
+def taskkill(pid: int) -> None:
+    """Windows: stop a process and its children. The program comes from the system folder as Windows itself names it, not from PATH or a variable,
+    and gets none of this process's environment."""
+    import ctypes
+    buf = ctypes.create_unicode_buffer(1024)
+    if ctypes.WinDLL("kernel32").GetSystemDirectoryW(buf, 1024):
+        with contextlib.suppress(OSError, subprocess.SubprocessError):  # the caller goes on to end the process itself
+            subprocess.run([os.path.join(buf.value, "taskkill.exe"), "/F", "/T", "/PID", str(pid)], capture_output=True, timeout=20, cwd=buf.value,
+                           creationflags=subprocess.CREATE_NO_WINDOW, env={"SystemRoot": os.path.dirname(buf.value), "PATH": buf.value})
+
+
 def _ps(*args: str) -> str:
     """Output of `ps`, "" when it cannot be run. One -o per column: BSD ps takes everything after the first "=" as that column's title.
     Fixed language and time zone: `started` compares times read by processes whose settings may differ."""
+    program = next((p for p in PS if os.path.isfile(p)), None)
+    if not program:
+        return ""
     try:
-        return subprocess.run(["ps", *args], capture_output=True, text=True, errors="replace", timeout=10, env={**os.environ, "LC_ALL": "C", "TZ": "UTC"}).stdout
+        return subprocess.run([program, *args], capture_output=True, text=True, errors="replace", timeout=10, env={"PATH": "/usr/bin:/bin", "LC_ALL": "C", "TZ": "UTC"}).stdout
     except (OSError, subprocess.SubprocessError):
         return ""
 
@@ -282,7 +299,7 @@ class Tree:
             if self._job:
                 _win_terminate(self._job)
             elif self.proc is not None and self.proc.poll() is None:
-                subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.pid)], capture_output=True)
+                taskkill(self.pid)
             if self.proc is not None and self.proc.poll() is None:
                 try:
                     self.proc.kill()

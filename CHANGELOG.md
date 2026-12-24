@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.2
+
+A security and hardening release. Please update. Nothing has to be converted; these things behave differently:
+
+- **A yes counts only in a terminal.** `taskrail authorize --request ID` is the only way to allow a worker or a check. TaskRail no longer asks through the chat client's own prompt, and a yes that 0.2.1 took that way no longer counts: answer the request again in your terminal. A no in the chat still counts.
+- `taskrail init` and the MCP tools that call it change nothing that exists. They create only what is missing.
+- A task file that holds another task than its name says is refused by every command.
+- An approval also covers what kind of entry a deliverable is. A file or folder replaced by a link, also to the same content, needs a new check and approval. Approvals of plain files and folders stay valid; for deliverables that are or contain links, verify and approve again.
+- Files a worker delivers, from a private copy or from the OpenShell sandbox, are written through folders that are held open meanwhile, never through a link.
+- An approved script stays unchanged while it runs. Windows: it is locked. Linux and macOS: a script that other users could change is refused, with the folder to correct.
+- Paid router calls stop when the spend ledger is gone, shorter or changed in its earlier part. Restore it, or accept it as it is with `python -m taskrail.ledgerio accept LEDGER --note "why" --haircut-usd N`.
+- `stats --import-ledger` refuses rows with impossible amounts, and a row that another ledger already brought.
+- `taskrail-audit` reads only regular files and follows no links below the folder you name, has total limits (`--limit`) and says when it read only a part, refuses a linked output folder, and counts malformed spend rows instead of stopping.
+- `ps` and `taskkill` are started from the system folders, without this process's environment.
+
 ## 0.2.1
 
 - Tasks can demand an OpenShell sandbox (`--isolation openshell`, `taskrail isolate`): the worker starts only in the sandbox you confirmed, only declared files come out, and refusals are part of the verdict. [docs/OPENSHELL.md](docs/OPENSHELL.md)
