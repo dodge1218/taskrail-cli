@@ -71,6 +71,18 @@ class Primitives(unittest.TestCase):
         self.assertEqual(th.get("mandatory"), 0.5)
         self.assertEqual(th.get("few"), 0.5)
 
+    def test_pinned_detector_survives_adapt_under_source_kind_keys(self):
+        # OutcomeLog rows written by the bounded supervisor use "source:kind" labels (bounded.py), while the
+        # supervisor pins bare detector names. A pinned detector must not move under either spelling.
+        th = I.Thresholds(base=0.5, pinned={"template_nonconformance", "command_failing"})
+        summ = {"template_nonconformance:work": dict(fired=10, precision=0.0, missed=0),
+                "command_failing:work": dict(fired=10, precision=0.9, missed=3),
+                "objective_drift:work": dict(fired=10, precision=0.1, missed=0)}
+        ch = th.adapt(summ)
+        self.assertEqual(ch, {"objective_drift:work": (0.5, 0.55)})
+        self.assertEqual(th.get("template_nonconformance:work"), 0.5)
+        self.assertEqual(th.get("command_failing:work"), 0.5)
+
     def test_budget_tree_charges_ancestors_reserve_and_depth(self):
         root = I.BudgetNode("lane", 1000, review_reserve=0.2, max_depth=2)
         kid = root.spawn("review", 600)

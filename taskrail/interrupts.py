@@ -82,11 +82,15 @@ class Thresholds:
     def get(self, source):
         return self.per.get(source, self.base)
 
+    def is_pinned(self, source):
+        """True for a pinned detector, whether `source` is its bare name or a "source:kind" label (as OutcomeLog rows use)."""
+        return source in self.pinned or source.split(":", 1)[0] in self.pinned
+
     def adapt(self, summary, min_n=8, step=0.05):
         """Transparent rule: precision < 0.3 over >= min_n firings raises the threshold one step; precision > 0.7 with recorded misses lowers it."""
         changes = {}
         for src, s in summary.items():
-            if src in self.pinned or s["fired"] < min_n:
+            if self.is_pinned(src) or s["fired"] < min_n:
                 continue
             old = self.get(src)
             if s["precision"] < 0.3:
