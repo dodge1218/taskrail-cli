@@ -5,13 +5,35 @@ was recorded; every condition must have the same number of runs, and no run may 
 compared with their hashes in MANIFEST.json.
 What it cannot do: these are records, not proofs. Someone who invents records that fit each other, and writes a new manifest, passes. To be sure,
 run the demo yourself (README.md)."""
-import collections, hashlib, json, pathlib, re, shutil, sys, tempfile
+import collections, contextlib, hashlib, json, pathlib, re, shutil, subprocess, sys, tempfile, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "checks"))
 import boundary, work  # noqa: E402
 
 EV = HERE / "evidence"
+# Python's HTTPServer looks up this machine's own name when it starts; on some Macs that takes 35 seconds, for each of the 16 runs. The service
+# never uses the name, so here the same program starts without the lookup. The project and its checks stay as they were in the recorded runs.
+START = "import runpy, socket, sys; socket.getfqdn = lambda *a: 'localhost'; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
+
+
+@contextlib.contextmanager
+def service(source, port):
+    p = subprocess.Popen([sys.executable, "-c", START, str(source), str(port)])
+    try:
+        for _ in range(100):
+            try:
+                work.ask(port, "/", {})
+                break
+            except OSError:
+                time.sleep(0.1)
+        yield port
+    finally:
+        p.kill()
+        p.wait()
+
+
+work.service = service
 
 
 def sha(p):

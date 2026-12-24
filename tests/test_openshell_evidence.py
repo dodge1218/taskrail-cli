@@ -12,8 +12,8 @@ class Evidence(unittest.TestCase):
         shutil.copytree(DEMO, self.d, ignore=shutil.ignore_patterns("__pycache__"))
         self.runs = self.d / "evidence" / "runs"
 
-    def check(self, *args):
-        p = subprocess.run([sys.executable, str(self.d / "verify_evidence.py"), *args], capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"}, stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    def check(self, *args, **env):
+        p = subprocess.run([sys.executable, str(self.d / "verify_evidence.py"), *args], capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8", **env}, stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return p.returncode, p.stdout + p.stderr
 
     def edit(self, path, change):
@@ -22,6 +22,12 @@ class Evidence(unittest.TestCase):
     def test_the_recorded_runs_fit(self):
         code, out = self.check()
         self.assertEqual(code, 0, out); self.assertIn("Everything fits", out)
+
+    def test_it_does_not_wait_for_a_lookup_of_this_machines_name(self):  # 35 seconds for each run on some Macs
+        slow = self.d / "slow"; slow.mkdir()
+        (slow / "sitecustomize.py").write_text("import socket\ndef no(*a): raise RuntimeError('looked up the name')\nsocket.getfqdn = no\n", encoding="utf-8")
+        code, out = self.check(PYTHONPATH=str(slow))
+        self.assertEqual(code, 0, out); self.assertNotIn("looked up the name", out)
 
     def test_a_changed_file_is_found_by_its_hash(self):
         with open(self.runs / "openshell-1" / "commands.txt", "a", encoding="utf-8") as f: f.write("x")

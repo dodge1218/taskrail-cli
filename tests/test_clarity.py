@@ -192,7 +192,8 @@ class RouterMessages(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); self.addCleanup(tmp.cleanup)
         self.d = Path(tmp.name)
         (self.d / "t.md").write_text("do it", encoding="utf-8")
-        srv = http.server.HTTPServer(("127.0.0.1", 0), Provider)
+        with mock.patch("socket.getfqdn", lambda *a: "localhost"):  # this lookup takes 35 seconds on some Macs
+            srv = http.server.HTTPServer(("127.0.0.1", 0), Provider)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close); self.addCleanup(srv.shutdown)
         self.url, Provider.seen, Provider.status, Provider.reply = f"http://127.0.0.1:{srv.server_port}", [], 401, ""
