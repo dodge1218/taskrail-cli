@@ -444,7 +444,7 @@ class Parallel(unittest.TestCase):
         self.assertIn("could not be taken back", self.tr(*self.cmd("a/r"), ok=False).stderr)
         os.chmod(self.d / "b", 0o700)
         row = state / "writers" / "claims" / "run-1.json"  # the runner is gone
-        row.write_text(json.dumps({**json.loads(row.read_text()), "started": "gone"}))
+        row.write_text(json.dumps({**json.loads(row.read_text()), "started": "Wed Jan  1 00:00:00 2020"}))
         writers.clean(self.d, state)
         self.assertEqual((self.d / "b" / "r").read_text(), "old")
         self.finish(p); self.nothing_left()
