@@ -217,7 +217,7 @@ class Agent:
         try:
             haircut = require_reliable(self.log, free=self.free, history=False)  # paid calls stop if the ledger has unreviewed malformed records
             if limit != "none":  # the limit is counted from the ledger (also a free account's: above it calls may cost money), so no row may be lost
-                check_history(self.log)
+                haircut = max(haircut, check_history(self.log))
         except LedgerUnreliable as ex:
             raise OverflowError(str(ex))
         today = datetime.datetime.now(datetime.timezone.utc).date()  # ledger rows are dated in UTC

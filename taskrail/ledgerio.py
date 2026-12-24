@@ -167,11 +167,12 @@ def _retry(fn):
 
 
 def _load_checkpoint(path):
-    """(length, sha256), or None if there is none yet. One that cannot be read is not a missing one."""
+    """(length, sha256, accepted haircut), or None if there is none yet. One that cannot be read is not a missing one."""
     try:
         c = json.loads(_retry(_checkpoint_path(path).read_bytes))
-        if type(c["length"]) is int and c["length"] >= 0 and isinstance(c["sha256"], str):
-            return c["length"], c["sha256"]
+        cut = c.get("haircut_usd", 0.0)
+        if type(c["length"]) is int and c["length"] >= 0 and isinstance(c["sha256"], str) and type(cut) in (int, float) and 0 <= cut <= 1e15:
+            return c["length"], c["sha256"], float(cut)
     except FileNotFoundError:
         return None
     except (OSError, ValueError, KeyError, TypeError, RecursionError):
@@ -179,11 +180,11 @@ def _load_checkpoint(path):
     raise LedgerUnreliable(f"the checkpoint of ledger {pathlib.Path(path).name} cannot be read ({_checkpoint_path(path)})." + _ACCEPT_HINT)
 
 
-def _save_checkpoint(path, raw):
+def _save_checkpoint(path, raw, haircut):
     p = _checkpoint_path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_name(f"{p.name}.{os.getpid()}.tmp")
-    tmp.write_text(json.dumps({"ledger": _key(path), "length": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "rows": raw.count(b"\n"), "ts": _now()}), encoding="utf-8")
+    tmp.write_text(json.dumps({"ledger": _key(path), "length": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "rows": raw.count(b"\n"), "haircut_usd": haircut, "ts": _now()}), encoding="utf-8")
     _retry(lambda: os.replace(tmp, p))
 
 
@@ -203,7 +204,8 @@ _ACCEPT_HINT = (" Restore the ledger, or, after a look at the provider's own usa
 
 
 def check_history(path):
-    """Raise LedgerUnreliable if rows that were in the ledger before are gone or changed. Writes nothing."""
+    """Raise LedgerUnreliable if rows that were in the ledger before are gone or changed. Returns the haircut the owner accepted, which thus
+    outlives its note beside the ledger. Writes nothing."""
     marks = [_SEEN.get(_key(path)), _load_checkpoint(path)]  # before the ledger is read: others may append meanwhile
     raw = _bytes(path)
     for mark in marks:
@@ -212,6 +214,7 @@ def check_history(path):
             raise LedgerUnreliable(f"ledger {pathlib.Path(path).name} {what}: recorded spend is missing, so the remaining budget cannot be established."
                                    + _ACCEPT_HINT)
     _SEEN[_key(path)] = (len(raw), hashlib.sha256(raw).hexdigest())
+    return marks[1][2] if marks[1] else 0.0
 
 
 def _advance(path, held, data):
@@ -222,9 +225,10 @@ def _advance(path, held, data):
     _SEEN[_key(path)] = (len(raw), hashlib.sha256(raw).hexdigest())
     if held:  # without the lock an older state could overwrite a newer one; the next row brings it up to date
         try:
-            if not _holds(raw, _load_checkpoint(path)):
+            mark = _load_checkpoint(path)
+            if not _holds(raw, mark):
                 return False
-            _save_checkpoint(path, raw)
+            _save_checkpoint(path, raw, mark[2] if mark else 0.0)
         except LedgerUnreliable:
             return False
         except OSError as ex:  # the row is written and this process remembers it; only later runs lose the comparison
@@ -347,9 +351,7 @@ def require_reliable(path, free=False, history=True):
             f"(line {lines}); remaining budget cannot be established. Preserved in "
             f"{pathlib.Path(path).name}.quarantine.jsonl. Review, then: python ledgerio.py accept <ledger> "
             f"--note ... --haircut-usd N")
-    if history:
-        check_history(path)
-    return st["haircut_usd"]
+    return max(st["haircut_usd"], check_history(path)) if history else st["haircut_usd"]
 
 
 def accept(path, note, haircut_usd=None):
@@ -358,7 +360,8 @@ def accept(path, note, haircut_usd=None):
     if not note or not note.strip():
         raise ValueError("accept needs a note recording how the malformed or missing records were assessed")
     if haircut_usd is None:
-        haircut_usd = status(path)["haircut_usd"]
+        mark = _load_checkpoint(path)
+        haircut_usd = max(status(path)["haircut_usd"], mark[2] if mark else 0.0)
     if not 0 <= float(haircut_usd) <= 1e15:  # also refuses nan, which no cap comparison would survive
         raise ValueError("the haircut must be a number of dollars, 0 or more")
     flag = _flag_path(path)
@@ -366,7 +369,7 @@ def accept(path, note, haircut_usd=None):
         if not held:
             raise OSError("ledger busy: could not take the ledger lock; retry")
         raw = _bytes(path)
-        _save_checkpoint(path, raw)
+        _save_checkpoint(path, raw, float(haircut_usd))
         _SEEN.pop(_key(path), None)
     with file_lock(flag):
         state = json.loads(flag.read_text(encoding="utf-8")) if flag.exists() else {

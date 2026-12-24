@@ -82,6 +82,9 @@ class History(Base):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.new_process()
         self.refused(self.agent(), "credit exhausted")  # 6 recorded + 95 for the lost rows
+        note = self.log.with_name(self.log.name + ".unreliable"); kept = note.read_bytes(); note.unlink()
+        self.refused(self.agent(), "credit exhausted")  # the amount does not depend on the note beside the ledger
+        note.write_bytes(kept)
         ledgerio.accept(self.log, "the provider shows less", 1)
         self.agent().call([])
         ledgerio.accept(self.log, "again")

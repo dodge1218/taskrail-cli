@@ -6,6 +6,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from taskrail import authorization, cli, proctree, shell  # noqa: E402
 from tests.test_authorization import Base  # noqa: E402
+from tests.test_scan_files import link  # noqa: E402
 
 NT = os.name == "nt"
 TASK = {"id": "t", "execution": {"budget": {"max_tokens": 1000, "max_minutes": 1}}}
@@ -92,6 +93,26 @@ class ApprovedScript(Base):
             r = cli.run_acceptance_command(self.p, {"command": check}, 1, "t")
         self.assertEqual((Path(r["stdout_path"]).read_text(encoding="utf-8").strip(), denied), ("good", [1]))
         (self.p / "c.py").write_text("free again", encoding="utf-8")
+
+    @unittest.skipUnless(NT, "POSIX refuses links that others can change")
+    def test_a_script_reached_through_a_junction_in_the_project_is_refused(self):
+        for d, text in (("tools", "good"), ("evil", "other")):
+            (self.p / d).mkdir(); (self.p / d / "s.py").write_text(f"open('ran.txt', 'w').write('{text}')", encoding="utf-8")
+        cmd = f'"{sys.executable}" tools/s.py'.replace("\\", "/")
+        self.grant(commands=[cmd], checks=[self.check])
+        hold = authorization.Hold(); files = authorization.load(self.p)["files"][cmd]
+        hold.take(self.p, self.p, files); self.assertTrue(hold.open); hold.release()  # an ordinary folder is fine
+        (self.p / "tools").rename(self.p / "real")
+        link(self.p / "real", self.p / "tools")  # same contents, but the way there can be turned while the script is held
+        for hold_of in (lambda: authorization.Hold().take(self.p, None, files), lambda: authorization.begin(self.p, TASK, cmd, self.p, authorization.Hold())):
+            with self.assertRaisesRegex(SystemExit, "through a link"):
+                hold_of()
+
+    @unittest.skipUnless(NT, "Windows only")
+    def test_a_project_that_is_itself_reached_through_a_junction_works(self):
+        way = self.d / "way"; link(self.p, way)
+        files = {str(way / "w.py"): authorization._digest(self.p / "w.py"), str(self.p / "w.py"): authorization._digest(self.p / "w.py")}
+        hold = authorization.Hold(); hold.take(way, None, files); self.assertEqual(len(hold.open), 2); hold.release()
 
     @unittest.skipUnless(NT, "Windows holds the file")
     def test_a_script_somebody_is_writing_to_is_refused(self):

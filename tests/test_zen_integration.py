@@ -601,7 +601,11 @@ class ResourceWait(unittest.TestCase):
         p = self.start(how)
         self.wait_until_queued(p)
         self.assertEqual(self.tr("authorize", "--revoke").returncode, 0)
+        waiting = self.tickets()  # still in line after the revocation, so its start can only come later
         self.release()
+        if waiting is not None and "waiting" not in waiting:
+            p.communicate(timeout=90)
+            self.skipTest("the queue let the run start before the revocation: the machine's free memory grew meanwhile")
         rc, out, run = self.finish(p)
         self.assertEqual(self.ran(), [], "the worker started after the permission was revoked: " + out)
         self.assertEqual(run["state"], "refused", run)

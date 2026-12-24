@@ -56,7 +56,7 @@ MAX_LINE_BYTES = 8 * 1024 * 1024   # a single transcript record larger than this
 MAX_TOKENS_FIELD = 10**10          # a per-call token count above this is treated as corrupt (0), never trusted
 MAX_ROW_USD = 10**9                # a spend row above this is treated as malformed
 # totals for one audit, far above real histories; a run that reaches one stops reading and says so in the report. Change with --limit.
-LIMITS = {"files": 200_000, "bytes": 1 << 40, "records": 500_000_000, "calls": 20_000_000}  # calls: retained model and tool calls
+LIMITS = {"files": 200_000, "bytes": 1 << 40, "records": 500_000_000, "calls": 3_000_000}  # calls: retained model and tool calls
 
 
 class Budget:

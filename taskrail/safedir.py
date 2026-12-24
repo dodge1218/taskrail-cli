@@ -96,9 +96,11 @@ def _hold_posix(spot: Spot, make: bool, stack: contextlib.ExitStack) -> Held:
         except FileNotFoundError:
             raise
         except OSError as exc:
+            link = False
             with contextlib.suppress(OSError):
-                if stat.S_ISLNK(os.stat(part, dir_fd=fd, follow_symlinks=False).st_mode):
-                    raise _linked(spot.rel) from exc
+                link = stat.S_ISLNK(os.stat(part, dir_fd=fd, follow_symlinks=False).st_mode)
+            if link:
+                raise _linked(spot.rel) from exc
             raise
         stack.callback(os.close, fd)
     return Held(Path(spot).parent, fd)

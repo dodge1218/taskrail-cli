@@ -9,8 +9,8 @@ A security and hardening release. Please update. Nothing has to be converted; th
 - A task file that holds another task than its name says is refused by every command.
 - An approval also covers what kind of entry a deliverable is. A file or folder replaced by a link, also to the same content, needs a new check and approval. Approvals of plain files and folders stay valid; for deliverables that are or contain links, verify and approve again.
 - Files a worker delivers, from a private copy or from the OpenShell sandbox, are written through folders that are held open meanwhile, never through a link.
-- An approved script stays unchanged while it runs. Windows: it is locked. Linux and macOS: a script that other users could change is refused, with the folder to correct.
-- Paid router calls stop when the spend ledger is gone, shorter or changed in its earlier part. Restore it, or accept it as it is with `python -m taskrail.ledgerio accept LEDGER --note "why" --haircut-usd N`.
+- An approved script stays unchanged while it runs. Windows: it is locked, and refused when it is reached through a link inside the project. So an approved command can no longer rewrite the script file it names (a formatter started as `black app.py`): name the folder instead. Linux and macOS: a script that other users could change is refused, with the folder to correct.
+- Paid router calls stop when the spend ledger is gone, shorter or changed in its earlier part. Restore it, or accept it as it is with `python -m taskrail.ledgerio accept LEDGER --note "why" --haircut-usd N`. The amount you accepted is remembered with the ledger's checkpoint, not only beside the ledger.
 - `stats --import-ledger` refuses rows with impossible amounts, and a row that another ledger already brought.
 - `taskrail-audit` reads only regular files and follows no links below the folder you name, has total limits (`--limit`) and says when it read only a part, refuses a linked output folder, and counts malformed spend rows instead of stopping.
 - `ps` and `taskkill` are started from the system folders, without this process's environment.

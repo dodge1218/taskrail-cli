@@ -276,7 +276,8 @@ def _unchanged(rec: dict, name: str) -> None:
 
 class Hold:
     """The approved files stay the ones that were compared, from the comparison until release() or the end of this object.
-    Windows: each file is kept open so that nobody can write, replace, rename or delete it, or rename a folder above it.
+    Windows: each file is kept open so that nobody can write, replace, rename or delete it, or rename a folder above it. That holds the real
+    file, not a link on the way to it, so a file reached through a link inside the project is refused.
     POSIX has no such lock. There a script is refused if another user could change it, or any folder or link on the way to it."""
 
     def __init__(self) -> None:
@@ -288,6 +289,9 @@ class Hold:
                 try:
                     if os.name == "nt":
                         self.open.append(_open_locked(p))
+                        if _through_link(self.open[-1], p, (root, copy)):
+                            raise SystemExit(f"Not authorized: {p} is reached through a link (junction) inside the project, which can be turned to another file while it runs. "
+                                             "Nothing was started. The user can allow the command with the real path instead.")
                         same = hashlib.sha256(self.open[-1].read()).hexdigest() == digest
                     else:
                         data = Path(p).read_bytes()
@@ -324,6 +328,20 @@ def _open_locked(path):
     if h == wintypes.HANDLE(-1).value:
         raise ctypes.WinError(ctypes.get_last_error())
     return os.fdopen(msvcrt.open_osfhandle(h, os.O_RDONLY | os.O_BINARY), "rb")
+
+
+def _through_link(held, path, folders) -> bool:
+    """Windows: is the open file elsewhere than its path below one of these folders says? Asked of the open file, so nobody can change the answer."""
+    import msvcrt
+    from .safedir import _final_nt
+    real = _final_nt(msvcrt.get_osfhandle(held.fileno()))
+    real = "\\\\" + real[8:] if real.startswith("\\\\?\\UNC\\") else real.removeprefix("\\\\?\\")
+    path = os.path.abspath(path)
+    for base in {b for d in folders if d for b in (os.path.abspath(d), os.path.realpath(d))}:
+        if os.path.normcase(path).startswith(os.path.normcase(base).rstrip(os.sep) + os.sep):
+            if os.path.normcase(os.path.join(os.path.realpath(base), os.path.relpath(path, base))) != os.path.normcase(real):
+                return True
+    return False
 
 
 def _others_can_change(path) -> str | None:
